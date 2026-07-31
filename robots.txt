@@ -8,6 +8,7 @@ Disallow: /studio-editor.html
 Disallow: /gallery-manager.html
 Disallow: /reviews-manager.html
 Disallow: /setup-whatsapp.html
+Disallow: /payment-demo.html
 Disallow: /api/
 
 Sitemap: https://weddingclicks.us/sitemap.xml
