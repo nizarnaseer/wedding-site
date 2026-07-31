@@ -623,6 +623,13 @@
     document.getElementById('successText').textContent   =
       'Hi ' + first + '! Your ' + time + ' slot on ' + dateF + ' (Concept ' + concept.charAt(0) + ') has been reserved. ' +
       'The photographer will WhatsApp you at ' + phone + ' with the RM 50 deposit link. Selamat Hari Raya Aidiladha! 🌙';
+
+    // Register Service Worker for PWA compatibility on subpage
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
   }
 </script>
 

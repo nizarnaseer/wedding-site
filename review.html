@@ -163,6 +163,13 @@
     document.getElementById('formSection').style.display = 'none';
     document.getElementById('thankYou').style.display = 'block';
   });
+
+  // Register Service Worker for PWA compatibility on subpage
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
