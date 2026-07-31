@@ -222,8 +222,11 @@ function buildGallery(filter = 'all') {
       const teasers = album.teasers || [];
       const div     = document.createElement('div');
       div.className = `gallery-item${album.layout ? ' ' + album.layout : ''}`;
-      
+      const firstTeaser = teasers[0] || {};
+      const imgAlt = `${album.title} - ${album.category} Photography at ${album.venue || 'Malaysia'} by Nizar Naseer Studio`;
+
       div.innerHTML = `
+        <img src="${firstTeaser.src || ''}" alt="${imgAlt}" style="display:none;" />
         <div class="gallery-bg-layer layer-1" style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:1;z-index:1;"></div>
         <div class="gallery-bg-layer layer-2" style="position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;z-index:1;transition:opacity 1.2s ease-in-out;"></div>
         <div class="gallery-placeholder" style="position:relative;z-index:2;">${album.title}</div>
