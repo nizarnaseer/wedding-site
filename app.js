@@ -166,22 +166,33 @@ function setElBg(el, localSrc, fallbackSrc, gradient) {
   lazyBgObserver.observe(el);
 }
 
+function optimizeCloudinaryUrl(url) {
+  if (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+    if (!url.includes('f_auto') && !url.includes('q_auto')) {
+      return url.replace('/upload/', '/upload/f_auto,q_auto/');
+    }
+  }
+  return url;
+}
+
 function setElBgDirect(el, localSrc, fallbackSrc, gradient) {
   el.style.backgroundSize  = 'cover';
   el.style.backgroundPosition = 'center';
+  const optLocal = optimizeCloudinaryUrl(localSrc);
+  const optFallback = optimizeCloudinaryUrl(fallbackSrc);
   const tryLoad = (src, onFail) => {
     const img = new Image();
     img.onload  = () => { el.style.backgroundImage = `url('${src}')`; };
     img.onerror = onFail;
     img.src = src;
   };
-  if (localSrc) {
-    tryLoad(localSrc, () => {
-      if (fallbackSrc) tryLoad(fallbackSrc, () => { el.style.background = gradient; });
+  if (optLocal) {
+    tryLoad(optLocal, () => {
+      if (optFallback) tryLoad(optFallback, () => { el.style.background = gradient; });
       else el.style.background = gradient;
     });
-  } else if (fallbackSrc) {
-    tryLoad(fallbackSrc, () => { el.style.background = gradient; });
+  } else if (optFallback) {
+    tryLoad(optFallback, () => { el.style.background = gradient; });
   } else {
     el.style.background = gradient;
   }
