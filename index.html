@@ -136,9 +136,62 @@
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   </noscript>
-  <link rel="stylesheet" href="styles.min.css" />
+  <link rel="preload" href="styles.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link rel="stylesheet" href="styles.min.css" />
+  </noscript>
+
+  <!-- ═══ INLINE CRITICAL CSS (Core Web Vitals FCP Optimization) ═══ -->
+  <style>
+    :root {
+      --gold: #c9a96e; --gold-light: #e8d5a3; --dark: #0a0a0a; --dark2: #111;
+      --border: rgba(255,255,255,0.08); --text: #e8e4df; --muted: #888;
+    }
+    body {
+      background: #0a0a0a; color: #e8e4df; font-family: 'Inter', sans-serif;
+      margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
+      -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+    }
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,10,0.75); backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto; padding: 20px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600;
+      letter-spacing: 4px; text-transform: uppercase; text-decoration: none; color: var(--text);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; list-style: none; gap: 32px; }
+    .nav-links a {
+      font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; color: var(--muted);
+    }
+    .nav-cta {
+      font-size: 0.76rem; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; color: #000; background: var(--gold);
+      padding: 8px 20px; border-radius: 20px;
+    }
+    #hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1208 50%, #0a0a0a 100%);
+    }
+    .hero-content { position: relative; z-index: 10; text-align: center; max-width: 800px; padding: 0 20px; }
+    .hero-eyebrow { font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 300; line-height: 1.1; margin-bottom: 24px; color: var(--text); }
+  </style>
 </head>
 <body>
+
+<a href="#work" class="skip-link">Skip to main content</a>
 
 <!-- Hidden form: Netlify detects this and stores all booking submissions -->
 <form name="booking-enquiry" data-netlify="true" netlify-honeypot="bot-field" hidden>

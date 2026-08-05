@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
 
   const url   = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return res.status(500).json({ error: 'Redis env vars not set' });
+  if (!url || !token) return res.status(200).json({ success: false, error: 'Redis env vars not set', fallback: true });
 
   // Read key parameter from query (GET) or body (POST)
   let body = req.body;
@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
       }
       return res.status(200).json(data);
     } catch (e) {
-      return res.status(500).json({ error: e.message });
+      return res.status(200).json({ success: false, error: e.message, fallback: true });
     }
   }
 
