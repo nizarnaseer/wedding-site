@@ -215,6 +215,7 @@ ul { list-style: none; }
   grid-auto-flow: dense;
   grid-auto-rows: 280px;
   gap: 12px;
+  min-height: 600px;
 }
 .gallery-item {
   position: relative; overflow: hidden; border-radius: 8px;
@@ -780,8 +781,8 @@ ul { list-style: none; }
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(201,169,110,0.3);
 }
-/* Push hero content down past nav (64px) + sticky banner (~112px) */
-#hero { padding-top: 112px; }
+/* Push hero content down past nav (64px) */
+#hero { padding-top: 64px; }
 
 @media(max-width:768px) {
   #rayaPromoBanner { top: 56px; padding: 8px 12px; }
@@ -795,7 +796,7 @@ ul { list-style: none; }
   .raya-promo-content h3 { font-size: 0.95rem; }
   .raya-promo-content p  { display: none; }
   .raya-promo-btn { width: 100%; text-align: center; padding: 10px; }
-  #hero { padding-top: 200px; }
+  #hero { padding-top: 56px; }
 }
 
 /* ── BANNER CLOSE BUTTON ── */
@@ -921,6 +922,16 @@ ul { list-style: none; }
   gap: 24px;
   max-width: 1100px;
   margin: 0 auto;
+  min-height: 250px;
+}
+#behold-widget-container {
+  min-height: 220px;
+  width: 100%;
+}
+@media (max-width: 768px) {
+  #behold-widget-container {
+    min-height: 120px;
+  }
 }
 .review-card {
   background: rgba(255,255,255,0.02);
