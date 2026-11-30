@@ -185,7 +185,13 @@
     .footer-socials a:hover { color: var(--gold); }
     .footer-socials svg { width: 18px; height: 18px; }
 
-    @media(max-width:600px){.form-grid{grid-template-columns:1fr;}.hero{padding:120px 20px 60px;}.site-footer{padding:40px 20px;}}
+    .nav-right{display:flex;align-items:center;gap:14px;}
+    .lang-toggle{background:rgba(201,169,110,0.1);border:1px solid rgba(201,169,110,0.3);color:var(--gold);padding:5px 12px;border-radius:20px;font-size:0.72rem;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+    .lang-toggle:hover{background:rgba(201,169,110,0.2);}
+    .slot-sub{display:block;font-size:0.58rem;color:var(--muted);margin-top:3px;font-weight:400;}
+    .slot-btn.selected .slot-sub{color:rgba(201,169,110,0.85);}
+    .slot-policy-note{font-size:0.72rem;color:var(--muted);line-height:1.6;margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid var(--border);}
+    @media(max-width:600px){nav{padding:14px 16px;}.slot-grid{grid-template-columns:repeat(2,1fr);}.booking-card{padding:24px 18px;}.form-grid{grid-template-columns:1fr;}.hero{padding:120px 20px 60px;}.site-footer{padding:40px 20px;}}
 
     /* Copy protection styles */
     body {
@@ -206,27 +212,30 @@
 
 <nav>
   <div class="nav-logo">Nizar Naseer <span>STUDIO</span></div>
-  <a href="index.html" class="nav-back">← Back to Website</a>
+  <div class="nav-right">
+    <button type="button" class="lang-toggle" id="studioLangBtn" onclick="toggleStudioLang()">🌐 BM</button>
+    <a href="index.html" class="nav-back" id="navBackLink">← Back to Website</a>
+  </div>
 </nav>
 
 <!-- HERO -->
 <div class="hero">
-  <div class="hero-badge">🌙 Raya Haji Special</div>
-  <h1>Studio Portrait<br/><em>Family Sessions</em></h1>
-  <p>Celebrate Hari Raya Aidiladha with timeless family portraits. Professional studio lighting, curated backdrops, and memories that last a lifetime.</p>
+  <div class="hero-badge" id="heroBadge">🌙 Raya Studio Special</div>
+  <h1 id="heroTitle">Studio Portrait<br/><em>Family Sessions</em></h1>
+  <p id="heroSub">Celebrate Hari Raya with timeless family portraits. Professional studio lighting, curated backdrops, and memories that last a lifetime.</p>
   <div class="hero-pills">
-    <div class="pill"><span>⏱</span>30 Minutes Per Session</div>
-    <div class="pill"><span>💳</span>RM 50 Deposit</div>
-    <div class="pill"><span>📸</span>4 Studio Concepts</div>
-    <div class="pill"><span>🗓</span>Choose Your Slot</div>
+    <div class="pill"><span>⏱</span><b id="pillDuration" style="font-weight:500;">20 Min Shoot + 10 Min Buffer</b></div>
+    <div class="pill"><span>💳</span><b id="pillDeposit" style="font-weight:500;">RM 50 Deposit</b></div>
+    <div class="pill"><span>📸</span><b id="pillConcepts" style="font-weight:500;">4 Studio Concepts</b></div>
+    <div class="pill"><span>🗓</span><b id="pillSlots" style="font-weight:500;">Live Slot Availability</b></div>
   </div>
 </div>
 
 <!-- CONCEPTS -->
 <section>
-  <p class="section-label">Step 1 — Choose Your Style</p>
-  <h2 class="section-title">Pick a Concept</h2>
-  <p style="color:var(--muted);font-size:0.85rem;margin-bottom:32px;margin-top:-24px;">Click a concept to select it. Then choose your date &amp; time slot below.</p>
+  <p class="section-label" id="step1Label">Step 1 — Choose Your Style</p>
+  <h2 class="section-title" id="step1Title">Pick a Concept</h2>
+  <p id="step1Desc" style="color:var(--muted);font-size:0.85rem;margin-bottom:32px;margin-top:-24px;">Click a concept to select it. Then choose your date &amp; time slot below.</p>
   <div class="concepts-grid" id="conceptsGrid">
 
     <div class="concept-card" id="card-A" data-concept="A" data-name="Minimalist White" onclick="selectConcept('A','Minimalist White',this)">
@@ -348,8 +357,18 @@
   const W3F_KEY = (window.STUDIO_CONFIG || {}).web3forms_key || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
   const PHOTOGRAPHER_WA = '601118736810';
   let selectedConceptKey = '';
-  // Load from localStorage immediately so slots are blocked on page load
   let bookedSlots = JSON.parse(localStorage.getItem('studioBookedSlots') || '[]');
+  let studioLang = localStorage.getItem('studio_lang') || 'en';
+
+  let studioScheduleConfig = {
+    startHour: 9,
+    endHour: 18,
+    durationMins: 20,
+    bufferMins: 10,
+    depositAmount: 50,
+    refPrefix: 'RAYA',
+    photographers: ['Nizar']
+  };
 
   const CONCEPTS = [
     { key: 'A', name: 'Minimalist White' },
@@ -358,15 +377,140 @@
     { key: 'D', name: 'Classic Dark' },
   ];
 
-  // All time labels (9am–6pm 30-min slots)
-  const ALL_TIMES = [];
-  (function(){
-    var fmt = function(hh,mm){ var ap=hh<12?'AM':'PM'; var h12=hh===0?12:hh>12?hh-12:hh; return h12+':'+String(mm).padStart(2,'0')+' '+ap; };
-    for(var h=9;h<18;h++) for(var m of [0,30]){
-      var hE=m===30?h+1:h, mE=m===30?0:30;
-      ALL_TIMES.push(fmt(h,m)+' – '+fmt(hE,mE));
+  // Dynamic slot generation based on duration + buffer (e.g. 20 min shoot + 10 min buffer = 30 min turnover)
+  let ALL_TIMES = [];
+  function generateTimeSlots() {
+    ALL_TIMES = [];
+    const step = (studioScheduleConfig.durationMins || 20) + (studioScheduleConfig.bufferMins || 10);
+    const startMins = (studioScheduleConfig.startHour || 9) * 60;
+    const endMins = (studioScheduleConfig.endHour || 18) * 60;
+
+    const toTimeStr = function(totalMins) {
+      let hh = Math.floor(totalMins / 60);
+      let mm = totalMins % 60;
+      let ap = hh < 12 ? 'AM' : 'PM';
+      let h12 = hh === 0 ? 12 : (hh > 12 ? hh - 12 : hh);
+      return h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap;
+    };
+
+    for (let cur = startMins; cur + studioScheduleConfig.durationMins <= endMins; cur += step) {
+      let shootEnd = cur + studioScheduleConfig.durationMins;
+      let bufferEnd = cur + step;
+      ALL_TIMES.push({
+        label: toTimeStr(cur) + ' – ' + toTimeStr(shootEnd),
+        startTime: toTimeStr(cur),
+        shootEnd: toTimeStr(shootEnd),
+        bufferUntil: toTimeStr(bufferEnd),
+        startTime24: String(Math.floor(cur/60)).padStart(2,'0') + ':' + String(cur%60).padStart(2,'0'),
+        endTime24: String(Math.floor(shootEnd/60)).padStart(2,'0') + ':' + String(shootEnd%60).padStart(2,'0'),
+        rawMins: cur
+      });
     }
-  })();
+  }
+  generateTimeSlots();
+
+  // Load live schedule config from Redis
+  fetch('/api/settings?key=studio_schedule_config')
+    .then(r => r.json())
+    .then(cfg => {
+      if (cfg && !cfg.fallback && cfg.durationMins) {
+        studioScheduleConfig = Object.assign(studioScheduleConfig, cfg);
+        generateTimeSlots();
+        updateStudioHeroPills();
+        refreshTimeSlots();
+        refreshAvailabilityBadges();
+      }
+    })
+    .catch(() => {});
+
+  function updateStudioHeroPills() {
+    const d = studioScheduleConfig.durationMins || 20;
+    const b = studioScheduleConfig.bufferMins || 10;
+    const dep = studioScheduleConfig.depositAmount || 50;
+    const elPillDur = document.getElementById('pillDuration');
+    const elPillDep = document.getElementById('pillDeposit');
+    if (elPillDur) {
+      elPillDur.textContent = studioLang === 'bm'
+        ? `${d} Minit Sesi + ${b} Minit Rehat/Buffer`
+        : `${d} Min Shoot + ${b} Min Buffer`;
+    }
+    if (elPillDep) {
+      elPillDep.textContent = `RM ${dep} Deposit`;
+    }
+  }
+
+  // Bilingual text dictionary
+  const STUDIO_I18N = {
+    en: {
+      toggleBtn: '🌐 BM',
+      back: '← Back to Website',
+      heroBadge: '🌙 Raya Studio Special',
+      heroTitle: 'Studio Portrait<br/><em>Family Sessions</em>',
+      heroSub: 'Celebrate Hari Raya with timeless family portraits. Professional studio lighting, curated backdrops, and memories that last a lifetime.',
+      step1Label: 'Step 1 — Choose Your Style',
+      step1Title: 'Pick a Concept',
+      step1Desc: 'Click a concept to select it. Then choose your date & time slot below.',
+      step2Label: 'Step 2 — Reserve Your Slot',
+      step2Title: 'Book a Session',
+      noConceptWarning: '⬆ Please select a concept above before choosing your time slot.',
+      policyTitle: '⚠️ Studio Concept Slot Policy',
+      policyText: '• A <strong>RM 50 deposit</strong> secures your designated time slot & concept.<br/>• Strictly 1 family per slot to maintain prompt buffer & hygiene.<br/>• Balance payment settled upon arrival at studio.',
+      lblDate: 'Session Date *',
+      lblSlot: 'Time Slot *',
+      selectDateFirst: 'Select your concept and date above to see available slots.',
+      bookBtn: 'Reserve My Session — RM 50 Deposit',
+      disclaimer: 'You will receive WhatsApp confirmation with payment details.'
+    },
+    bm: {
+      toggleBtn: '🌐 EN',
+      back: '← Kembali ke Laman Utama',
+      heroBadge: '🌙 Pakej Khas Studio Raya',
+      heroTitle: 'Sesi Potret Studio<br/><em>Keluarga Raya</em>',
+      heroSub: 'Abadikan kenangan Hari Raya Aidiladha bersama keluarga tersayang. Pencahayaan studio profesional, set hiasan eksklusif, dan kualiti gambar terindah.',
+      step1Label: 'Langkah 1 — Pilih Tema & Konsep',
+      step1Title: 'Pilih Konsep Anda',
+      step1Desc: 'Klik konsep pilihan anda di atas, kemudian pilih tarikh & slot masa di bawah.',
+      step2Label: 'Langkah 2 — Tempah Slot Anda',
+      step2Title: 'Tempah Sesi Studio',
+      noConceptWarning: '⬆ Sila pilih salah satu konsep di atas sebelum memilih slot masa.',
+      policyTitle: '⚠️ Polisi Slot Tempahan Studio',
+      policyText: '• <strong>Deposit RM 50</strong> diperlukan untuk mengesahkan slot masa & konsep pilihan anda.<br/>• 1 keluarga bagi setiap slot demi kelancaran masa & keselesaan.<br/>• Baki bayaran dijelaskan setibanya di studio.',
+      lblDate: 'Tarikh Sesi *',
+      lblSlot: 'Slot Masa *',
+      selectDateFirst: 'Sila pilih konsep dan tarikh di atas untuk melihat slot yang masih kosong.',
+      bookBtn: 'Tempah Sesi Saya — Deposit RM 50',
+      disclaimer: 'Anda akan menerima pengesahan rasmi melalui WhatsApp berserta butiran pembayaran.'
+    }
+  };
+
+  function applyStudioLang() {
+    const t = STUDIO_I18N[studioLang] || STUDIO_I18N.en;
+    document.getElementById('studioLangBtn').textContent = t.toggleBtn;
+    document.getElementById('navBackLink').textContent = t.back;
+    document.getElementById('heroBadge').textContent = t.heroBadge;
+    document.getElementById('heroTitle').innerHTML = t.heroTitle;
+    document.getElementById('heroSub').textContent = t.heroSub;
+    document.getElementById('step1Label').textContent = t.step1Label;
+    document.getElementById('step1Title').textContent = t.step1Title;
+    document.getElementById('step1Desc').textContent = t.step1Desc;
+    const s2Label = document.querySelector('#bookingSection .section-label');
+    if (s2Label) s2Label.textContent = t.step2Label;
+    const s2Title = document.querySelector('#bookingSection .section-title');
+    if (s2Title) s2Title.textContent = t.step2Title;
+    const w = document.getElementById('noConceptWarning');
+    if (w) w.textContent = t.noConceptWarning;
+    const bBtn = document.querySelector('.btn-book');
+    if (bBtn) bBtn.textContent = t.bookBtn;
+    updateStudioHeroPills();
+  }
+
+  function toggleStudioLang() {
+    studioLang = studioLang === 'en' ? 'bm' : 'en';
+    localStorage.setItem('studio_lang', studioLang);
+    applyStudioLang();
+    refreshTimeSlots();
+  }
+  applyStudioLang();
 
   // Load booked slots — localStorage is instant, API syncs on top
   fetch('/api/studio-slots')
@@ -437,15 +581,19 @@
     grid.style.display = 'grid';
     if (msg) msg.style.display = 'none';
     var available = 0;
-    ALL_TIMES.forEach(function(label) {
+    ALL_TIMES.forEach(function(item) {
+      var label = typeof item === 'object' ? item.label : item;
       var slotKey = date + '|' + label + '|' + concept;
       var booked  = bookedSlots.some(function(s){ return s.key === slotKey; });
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'slot-btn' + (booked ? ' booked' : '');
-      btn.innerHTML = label.replace(' – ', '<br/><span style="opacity:.6;font-size:0.6rem;">to</span> ').replace(' – ', '<br/>')
-        .replace(/(\d+:\d+ (?:AM|PM)) – (\d+:\d+ (?:AM|PM))/, '$1<br/><small style="opacity:.5">to</small><br/>$2');
-      btn.innerHTML = '<span style="font-size:0.72rem;">' + label + '</span>';
+
+      var subText = typeof item === 'object' && item.bufferUntil
+        ? `<span class="slot-sub">${studioLang === 'bm' ? 'Rehat/Buffer kpd' : 'Buffer until'} ${item.bufferUntil}</span>`
+        : '';
+
+      btn.innerHTML = `<span style="font-size:0.75rem;font-weight:600;">${label}</span>${subText}`;
       if (booked) {
         btn.setAttribute('data-tip', 'Already booked for Concept ' + concept.charAt(0));
         btn.disabled = true;
@@ -455,6 +603,11 @@
           document.querySelectorAll('.slot-btn').forEach(function(b){ b.classList.remove('selected'); });
           btn.classList.add('selected');
           hidden.value = label;
+          if (typeof item === 'object') {
+            btn.dataset.start24 = item.startTime24 || '';
+            btn.dataset.end24 = item.endTime24 || '';
+            btn.dataset.buffer = item.bufferUntil || '';
+          }
         });
       }
       grid.appendChild(btn);
@@ -473,7 +626,10 @@
       if (!el) return;
       if (!date) { el.textContent = ''; return; }
       var conceptKey = c.key + ' - ' + c.name;
-      var booked = ALL_TIMES.filter(function(t){ return bookedSlots.some(function(s){ return s.key === date+'|'+t+'|'+conceptKey; }); }).length;
+      var booked = ALL_TIMES.filter(function(t){
+        var lbl = typeof t === 'object' ? t.label : t;
+        return bookedSlots.some(function(s){ return s.key === date+'|'+lbl+'|'+conceptKey; });
+      }).length;
       var free   = ALL_TIMES.length - booked;
       el.textContent = free > 0 ? free + ' slots available' : 'Fully booked';
       el.style.color  = free > 0 ? '#22c55e' : '#ef4444';
@@ -515,6 +671,13 @@
     const dateF = new Date(date + 'T00:00:00').toLocaleDateString('en-MY', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
     const clientWA = '60' + phone.replace(/^0/,'');
 
+    const selectedBtn = document.querySelector('.slot-btn.selected');
+    const start24 = selectedBtn?.dataset?.start24 || '';
+    const end24 = selectedBtn?.dataset?.end24 || '';
+    const bufferUntil = selectedBtn?.dataset?.buffer || '';
+
+    let ref = genRef();
+
     // 1. Check availability locally first (instant, no API needed)
     const btn = document.querySelector('.btn-book');
     btn.textContent = '⏳ Checking…';
@@ -533,7 +696,15 @@
       const bookRes = await fetch('/api/studio-slots', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date, time, concept, ref, name }),
+        body: JSON.stringify({
+          date, time, concept, name, phone, email, pax, notes,
+          refPrefix: studioScheduleConfig.refPrefix || 'RAYA',
+          startTime24: start24,
+          endTime24: end24,
+          bufferUntil: bufferUntil,
+          durationMins: studioScheduleConfig.durationMins || 20,
+          bufferMins: studioScheduleConfig.bufferMins || 10
+        }),
       });
       const bookJ = await bookRes.json();
       if (!bookJ.ok) {
@@ -548,13 +719,20 @@
         refreshAvailabilityBadges();
         return;
       }
+      if (bookJ.ref) {
+        ref = bookJ.ref; // Use clean sequential ID from server (e.g. RAYA-0040)
+      }
     } catch(e) {
       // API not deployed or network error — proceed with localStorage only
       console.warn('Slot API unavailable, using localStorage:', e.message);
     }
 
     // ALWAYS lock this slot locally (works even without API)
-    bookedSlots.push({ key: slotKey, date, time, concept, ref, name });
+    bookedSlots.push({
+      key: slotKey, date, time, concept, ref, name, phone, email, pax, notes,
+      status: 'Pending', shootStatus: 'Upcoming',
+      startTime24: start24, endTime24: end24, bufferUntil: bufferUntil
+    });
     localStorage.setItem('studioBookedSlots', JSON.stringify(bookedSlots));
     refreshTimeSlots();
     refreshAvailabilityBadges();
