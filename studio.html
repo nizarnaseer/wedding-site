@@ -742,11 +742,15 @@
     const gcalTitle = encodeURIComponent('[STD-' + ref + '] ' + name + ' — ' + concept);
     const gcalLink  = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + gcalTitle + '&dates=' + gcalDate + '/' + gcalDate + '&details=' + encodeURIComponent('Studio Session\nRef: ' + ref + '\nClient: ' + name + '\nPhone: ' + phone + '\nConcept: ' + concept + '\nPax: ' + pax);
 
+    const paymentLink = `${window.location.origin}/payment-demo.html?ref=${ref}&name=${encodeURIComponent(name)}&phone=${phone}&email=${encodeURIComponent(email)}&date=${date}&studio=1&desc=${encodeURIComponent('Raya Studio Concept ' + concept)}&amount=${studioScheduleConfig.depositAmount || 50}&return=${encodeURIComponent(window.location.href)}`;
+
     const ownerMsg =
       '📸 *New Studio Session*\n━━━━━━━━━━━━━━\nRef: *' + ref + '*\n\n' +
       '👤 Client: *' + name + '*\n📱 Phone: ' + phone + '\n📧 Email: ' + email + '\n\n' +
       '🗓 Date: *' + dateF + '*\n⏱ Time: *' + time + '*\n🎨 Concept: *' + concept + '*\n👥 Pax: ' + pax + '\n📝 Notes: ' + notes + '\n\n' +
-      '━━━━━━━━━━━━━━\n💳 Send client RM 50 deposit link\n📅 Add to Calendar: ' + gcalLink;
+      '━━━━━━━━━━━━━━\n' +
+      '💳 Client Payment Link:\n' + paymentLink + '\n\n' +
+      '📅 Add to Calendar: ' + gcalLink;
 
     window.open('https://wa.me/' + PHOTOGRAPHER_WA + '?text=' + encodeURIComponent(ownerMsg), '_blank');
 
@@ -795,12 +799,13 @@
       }),
     }).catch(() => {});
 
-    // 4. Show success
+    // 4. Show success with Direct Pay Now Button
     document.getElementById('bookingForm').style.display = 'none';
     document.getElementById('successMsg').style.display  = 'block';
-    document.getElementById('successText').textContent   =
-      'Hi ' + first + '! Your ' + time + ' slot on ' + dateF + ' (Concept ' + concept.charAt(0) + ') has been reserved. ' +
-      'The photographer will WhatsApp you at ' + phone + ' with the RM 50 deposit link. Selamat Hari Raya Aidiladha! 🌙';
+    document.getElementById('successText').innerHTML   =
+      'Hi ' + first + '! Your ' + time + ' slot on ' + dateF + ' (Concept ' + concept.charAt(0) + ') has been reserved.<br/><br/>' +
+      '<a href="' + paymentLink + '" class="btn-book" style="display:inline-block;text-decoration:none;max-width:320px;padding:12px 24px;font-size:1rem;margin:12px 0;">💳 Pay Deposit Now (RM ' + (studioScheduleConfig.depositAmount || 50) + ')</a><br/>' +
+      '<small style="color:var(--muted);font-size:0.75rem;">(Testing Mode enabled: You can simulate instant FPX/Card deposit payment)</small>';
 
     // Register Service Worker for PWA compatibility on subpage
     if ('serviceWorker' in navigator) {

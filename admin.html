@@ -1806,6 +1806,24 @@
             <button class="btn-sm btn-sm-gold" onclick="saveWhatsAppSettings()" style="margin-top:14px;width:100%;justify-content:center">💾 Save WhatsApp Credentials</button>
             <button class="btn-sm" onclick="sendTestWhatsAppAlert()" style="margin-top:10px;width:100%;justify-content:center;background:transparent;">🧪 Send Test WhatsApp Alert</button>
           </div>
+
+          <!-- Minute-Based Reminder Simulation Tester -->
+          <div class="card-box">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:12px;color:var(--gold)">⏱️ Minute-Based Payment Reminder Tester</h3>
+            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+              Test customer & photographer payment reminders in <strong>minutes</strong> instead of waiting days. Simulate an upcoming due balance notification immediately.
+            </p>
+            <div class="field-group">
+              <label>Reminder Interval (Minutes)</label>
+              <input type="number" id="testReminderMinutesInput" value="1" min="1" max="60"/>
+            </div>
+            <div class="field-group" style="margin-top:10px;">
+              <label>Target Booking Ref (Optional, or leave empty for all pending)</label>
+              <input type="text" id="testReminderRefInput" placeholder="e.g. WC-xxx or RAYA-xxx"/>
+            </div>
+            <button class="btn-sm btn-sm-gold" onclick="runMinuteReminderTest()" style="margin-top:14px;width:100%;justify-content:center;">⚡ Trigger Minute-Based Reminders Now</button>
+            <div id="testReminderResultBox" style="font-size:0.75rem;color:var(--muted);margin-top:10px;display:none;background:rgba(255,255,255,0.02);padding:10px;border-radius:6px;border:1px solid var(--border);"></div>
+          </div>
         </div>
       </section>
 
@@ -3390,6 +3408,39 @@
       }
     } catch(err) {
       alert('Failed to sync settings to database: ' + err.message);
+    }
+  }
+
+  async function runMinuteReminderTest() {
+    const mins = parseInt(document.getElementById('testReminderMinutesInput')?.value, 10) || 1;
+    const ref = (document.getElementById('testReminderRefInput')?.value || '').trim();
+    const box = document.getElementById('testReminderResultBox');
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML = '⏳ Triggering minute-based payment reminder check…';
+    }
+
+    try {
+      let url = `/api/payment-reminders?test=1&minutes=${mins}`;
+      if (ref) url += `&ref=${encodeURIComponent(ref)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (res.ok) {
+        showToast(`✅ Reminders evaluated! Sent: ${data.sent || 0}`);
+        if (box) {
+          box.innerHTML = `
+            <strong>Status:</strong> Success<br/>
+            <strong>Reminders Dispatched:</strong> ${data.sent || 0}<br/>
+            <strong>Log:</strong><br/>
+            ${(data.log && data.log.length) ? data.log.map(l => '• ' + l).join('<br/>') : 'No pending bookings matched the minute threshold.'}
+          `;
+        }
+      } else {
+        throw new Error(data.error || 'Server error');
+      }
+    } catch(err) {
+      if (box) box.innerHTML = `<span style="color:var(--red);">Error: ${err.message}</span>`;
+      alert('Reminder test error: ' + err.message);
     }
   }
 

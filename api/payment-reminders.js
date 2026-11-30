@@ -28,11 +28,46 @@ async function sendEmail(to, subject, message) {
   });
 }
 
+async function sendWhatsApp(phone, msg) {
+  let openwaUrl = process.env.OPENWA_API_URL;
+  let openwaKey = process.env.OPENWA_API_KEY;
+  let openwaSession = process.env.OPENWA_SESSION_ID || 'default';
+  let callmebotKey = process.env.CALLMEBOT_API_KEY;
+
+  if (openwaUrl && openwaKey) {
+    try {
+      const chatId = phone.includes('@') ? phone : `${phone}@c.us`;
+      const endpoint = `${openwaUrl.replace(/\/$/, '')}/api/sessions/${openwaSession}/messages/send-text`;
+      await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'X-API-Key': openwaKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId, text: msg })
+      });
+      return true;
+    } catch {}
+  }
+  if (callmebotKey) {
+    try {
+      const clean = phone.replace(/[^0-9]/g, '');
+      await fetch(`https://api.callmebot.com/whatsapp.php?phone=${clean}&text=${encodeURIComponent(msg)}&apikey=${callmebotKey}`);
+      return true;
+    } catch {}
+  }
+  return false;
+}
+
 module.exports = async (req, res) => {
   const siteUrl           = process.env.SITE_URL || 'https://weddingclicks.us';
   const photographerEmail = process.env.PHOTOGRAPHER_EMAIL || 'muhd.nizar1999@gmail.com';
   const photographerPhone = process.env.PHOTOGRAPHER_PHONE || '601118736810';
 
+  // Read query params for testing:
+  // e.g. /api/payment-reminders?test=1&minutes=1 (or targetRef=WC-xxxx)
+  const isTestMode = req.query?.test === '1' || req.query?.mode === 'test' || req.query?.minutes !== undefined;
+  const testWindowMinutes = parseInt(req.query?.minutes, 10) || 2; // Default: remind if booked/due within 2 minutes for testing
+  const targetRef = req.query?.ref;
+
+  const now = new Date();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -44,6 +79,8 @@ module.exports = async (req, res) => {
     const log = [];
 
     for (const id of ids) {
+      if (targetRef && id !== targetRef) continue;
+
       const raw = await redis('GET', `booking:${id}`);
       if (!raw) continue;
       const b = JSON.parse(raw);
@@ -51,16 +88,63 @@ module.exports = async (req, res) => {
       // Skip already fully paid or cancelled bookings
       if (b.paymentStatus === 'full_paid' || b.paymentStatus === 'cancelled') continue;
 
-      // Parse event date
+      // Calculate time difference
       const evtDate = new Date(b.eventDate);
       evtDate.setHours(0, 0, 0, 0);
       const daysUntil = Math.round((evtDate - today) / (1000 * 60 * 60 * 24));
+
+      // Minute-based test calculation:
+      const bookedTime = new Date(b.storedAt || b.bookedAt || now).getTime();
+      const minutesSinceBooking = Math.max(0, Math.floor((now.getTime() - bookedTime) / (1000 * 60)));
+
+      // In test mode: trigger reminder if minutesSinceBooking >= testWindowMinutes OR if explicitly forced
+      const triggerTestReminder = isTestMode && (!b.reminderTestSent || targetRef === id);
 
       const firstName  = (b.couple || b.clientName || '').split(' ')[0].split('&')[0].trim() || 'Client';
       const displayName = b.couple || b.clientName || 'Client';
       const balance    = b.balance || (b.totalAmount - b.depositAmount) || 0;
       const balanceStr = `RM ${balance.toLocaleString()}`;
       const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${b.bookingId}&couple=${encodeURIComponent(b.couple||b.clientName)}&name=${encodeURIComponent(b.clientName)}&email=${encodeURIComponent(b.clientEmail)}&phone=${encodeURIComponent(b.clientPhone)}&pkg=${encodeURIComponent(b.packageName)}&total=${b.totalAmount}&date=${encodeURIComponent(b.eventDate)}&location=${encodeURIComponent(b.location||'')}`;
+
+      // ── TEST MODE (MINUTES-BASED) REMINDER ──────────────────────────────
+      if (triggerTestReminder) {
+        const testSub = `⚡ [Test Reminder (${testWindowMinutes}m)] Balance Payment Due — ${b.packageName} (${b.bookingId})`;
+        const testMsg =
+`Assalamualaikum ${firstName},
+
+[TEST REMINDER: Minute-Based Simulation]
+Your balance payment of ${balanceStr} for ${b.packageName} is due.
+
+📋 Booking Ref : ${b.bookingId}
+📦 Package     : ${b.packageName}
+📅 Event Date  : ${b.eventDate}
+💰 Balance Due : ${balanceStr}
+
+Please make payment and share receipt with Nizar Naseer Studio.
+WhatsApp: +${photographerPhone}
+Website: ${siteUrl}`;
+
+        await sendEmail(b.clientEmail, testSub, testMsg);
+
+        // Notify client & photographer
+        const clientWa =
+          `⚡ *Balance Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\n` +
+          `Assalamualaikum ${firstName}! Gentle reminder that your balance payment of ${balanceStr} for *${b.packageName}* is due.\n` +
+          `Ref: ${b.bookingId}\nDate: ${b.eventDate}\n\n` +
+          `Kindly transfer to secure your session. Thank you! — Nizar Naseer Studio`;
+
+        if (b.clientPhone) {
+          await sendWhatsApp(b.clientPhone, clientWa);
+        }
+        await sendWhatsApp(photographerPhone, `🔔 *Sent ${testWindowMinutes}m Test Reminder to Client*\nRef: ${b.bookingId}\nClient: ${displayName} (${b.clientPhone})\nBalance: ${balanceStr}`);
+
+        b.reminderTestSent = true;
+        b.lastReminderAt = new Date().toISOString();
+        await redis('SET', `booking:${id}`, JSON.stringify(b));
+        log.push(`[TEST] ${testWindowMinutes}-min reminder → ${b.clientEmail} & WA ${b.clientPhone}`);
+        sent++;
+        continue;
+      }
 
       // ── 7 DAYS BEFORE: Full payment request ──────────────────────────────
       if (daysUntil === 7 && !b.reminder7Sent) {

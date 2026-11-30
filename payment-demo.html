@@ -245,6 +245,11 @@
   const desc   = p.get('desc')   || 'Photography Package Deposit';
   const amount = parseFloat(p.get('amount') || '100');
   const returnUrl = p.get('return') || 'index.html';
+  const clientName  = p.get('name')  || '';
+  const clientPhone = p.get('phone') || '';
+  const clientEmail = p.get('email') || '';
+  const eventDate   = p.get('date')  || '';
+  const isStudio    = p.get('studio') === '1' || ref.startsWith('RAYA') || ref.startsWith('STD');
 
   /* ── Populate ── */
   document.getElementById('sumRef').textContent    = ref;
@@ -330,6 +335,104 @@
     document.querySelectorAll('.step')[1].querySelector('.step-num').textContent = '✓';
     document.querySelectorAll('.step-line')[1].classList.add('done');
     document.querySelectorAll('.step')[2].className = 'step active';
+
+    // ── Sync Dummy Payment To Backend & Fire WhatsApp + Email Alerts ──
+    syncDummyPaymentRecord(txnId, now);
+  }
+
+  async function syncDummyPaymentRecord(txnId, txnTime) {
+    try {
+      // 1. Sync status to Redis booking_statuses
+      const statuses = JSON.parse(localStorage.getItem('booking_statuses') || '{}');
+      statuses[ref] = 'approved';
+      localStorage.setItem('booking_statuses', JSON.stringify(statuses));
+
+      fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'booking_statuses', value: statuses })
+      }).catch(() => {});
+
+      // 2. If Studio Concept slot, update studio_slots
+      if (isStudio) {
+        try {
+          const slotsRes = await fetch('/api/studio-slots');
+          if (slotsRes.ok) {
+            const data = await slotsRes.json();
+            const slot = (data.slots || []).find(s => s.ref === ref || s.key.includes(ref));
+            if (slot) {
+              fetch('/api/studio-slots', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  action: 'update_slot',
+                  key: slot.key,
+                  updates: { status: 'Confirmed', paidBalance: amount, depositPaidAt: new Date().toISOString() }
+                })
+              }).catch(() => {});
+            }
+          }
+        } catch(e) {}
+      }
+
+      // 3. Store in booking database for payment-reminders tracking
+      const bookingData = {
+        bookingId: ref,
+        clientName: clientName || 'Test Customer',
+        clientEmail: clientEmail || 'client@example.com',
+        clientPhone: clientPhone || '601118736810',
+        packageName: desc,
+        eventDate: eventDate || new Date(Date.now() + 10 * 60 * 1000).toISOString().split('T')[0], // default 10m ahead if not given
+        totalAmount: amount * 5, // example total
+        depositAmount: amount,
+        paymentStatus: 'deposit_paid',
+        paidAt: new Date().toISOString(),
+        notify: false
+      };
+      fetch('/api/store-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingData)
+      }).catch(() => {});
+
+      // 4. Alert Photographer via WhatsApp
+      const waPhotographerMsg =
+        `💵 *DEPOSIT RECEIVED (DUMMY FPX / TEST)*\n` +
+        `━━━━━━━━━━━━━━\n` +
+        `📋 Ref: *${ref}*\n` +
+        `👤 Client: *${clientName || 'Valued Customer'}*\n` +
+        `📱 Phone: ${clientPhone || '—'}\n` +
+        `📦 Item: *${desc}*\n` +
+        `💰 Amount Paid: *RM ${amount.toFixed(2)}*\n` +
+        `🧾 Txn ID: \`${txnId}\`\n` +
+        `⏱ Time: ${txnTime}\n` +
+        `━━━━━━━━━━━━━━\n` +
+        `Slot has been automatically marked Confirmed & Active!`;
+
+      fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'notify_whatsapp', message: waPhotographerMsg })
+      }).catch(() => {});
+
+      // 5. Send Email Receipt via Web3Forms
+      const w3fKey = localStorage.getItem('web3forms_key') || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
+      if (w3fKey && clientEmail) {
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: w3fKey,
+            subject: `🧾 Payment Receipt: ${ref} (RM ${amount.toFixed(2)}) — Nizar Naseer Studio`,
+            from_name: 'Nizar Naseer Studio Payments',
+            to: clientEmail,
+            message: `Hi ${clientName || 'Customer'}!\n\nYour deposit payment of RM ${amount.toFixed(2)} has been successfully verified.\n\nTxn ID: ${txnId}\nReference: ${ref}\nDescription: ${desc}\nDate: ${txnTime}\n\nThank you for choosing Nizar Naseer Studio!`
+          })
+        }).catch(() => {});
+      }
+    } catch(err) {
+      console.warn("Sync payment background err:", err);
+    }
   }
 </script>
 

@@ -1333,6 +1333,8 @@ function submitBooking(e) {
     const PHOTOGRAPHER = '601118736810';
     const w3fKey = localStorage.getItem('web3forms_key') || W3F_FALLBACK_KEY;
 
+    const paymentLink = `${window.location.origin}/payment-demo.html?ref=${ref}&name=${encodeURIComponent(name)}&phone=${phone}&email=${encodeURIComponent(email)}&date=${selectedDates[0]}&desc=${encodeURIComponent('Deposit: ' + activePackage.name)}&amount=${DEPOSIT_AMOUNT}&return=${encodeURIComponent(window.location.href)}`;
+
     const waMsg =
       `✅ *New Direct Booking*\n` +
       `━━━━━━━━━━━━━━\n` +
@@ -1346,7 +1348,8 @@ function submitBooking(e) {
       `📅 Dates:\n${eventDetails.map(e => '  ' + e).join('\n')}\n` +
       `📝 Notes: ${notes || 'None'}\n` +
       `━━━━━━━━━━━━━━\n` +
-      `💳 Awaiting RM ${DEPOSIT_AMOUNT} deposit from client to confirm slot.`;
+      `💳 Deposit Payment Link:\n${paymentLink}\n` +
+      `Awaiting RM ${DEPOSIT_AMOUNT} deposit to confirm slot.`;
 
     /* Email */
     if (w3fKey) {
@@ -1406,9 +1409,10 @@ function submitBooking(e) {
       }),
     }).catch(() => {});
 
-    document.getElementById('confirmMsg').textContent =
-      `Thank you, ${first}! Your ${activePackage.name} (${selectedDates.length} day${selectedDates.length>1?'s':''}) is confirmed. ` +
-      `Please complete the RM ${DEPOSIT_AMOUNT} deposit to fully secure your date. The photographer has been notified.`;
+    document.getElementById('confirmMsg').innerHTML =
+      `Thank you, ${first}! Your ${activePackage.name} (${selectedDates.length} day${selectedDates.length>1?'s':''}) is confirmed.<br/><br/>` +
+      `<a href="${paymentLink}" class="btn btn-solid" style="display:inline-block;padding:12px 28px;text-decoration:none;margin:10px 0;">💳 Pay Deposit Now (RM ${DEPOSIT_AMOUNT})</a><br/>` +
+      `<small style="color:var(--muted);font-size:0.75rem;">(Testing Mode: Pay via Dummy FPX / Card gateway to test immediate alert & reminders)</small>`;
   }
 
   /* 3️⃣ Save to Netlify Forms (always — for admin dashboard) */
