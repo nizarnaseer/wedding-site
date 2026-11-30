@@ -87,9 +87,30 @@ async function sendWhatsApp(msg) {
   return false;
 }
 
+// Rate limiting: max 30 requests per minute per IP
+const ipRequests = new Map();
+function isRateLimited(req) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
+  if (ip === 'unknown') return false;
+  const now = Date.now();
+  const record = ipRequests.get(ip) || { count: 0, resetAt: now + 60000 };
+  if (now > record.resetAt) {
+    record.count = 1;
+    record.resetAt = now + 60000;
+  } else {
+    record.count++;
+  }
+  ipRequests.set(ip, record);
+  return record.count > 30;
+}
+
 module.exports = async (req, res) => {
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v));
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (isRateLimited(req)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again in a minute.' });
+  }
 
   // GET — mark full payment received
   if (req.method === 'GET') {

@@ -1,9 +1,30 @@
+// Rate limiting: max 40 requests per minute per IP
+const ipRequests = new Map();
+function isRateLimited(req) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'unknown';
+  if (ip === 'unknown') return false;
+  const now = Date.now();
+  const record = ipRequests.get(ip) || { count: 0, resetAt: now + 60000 };
+  if (now > record.resetAt) {
+    record.count = 1;
+    record.resetAt = now + 60000;
+  } else {
+    record.count++;
+  }
+  ipRequests.set(ip, record);
+  return record.count > 40;
+}
+
 // api/studio-slots.js — GET (read slots) and POST (book/update/manage Studio Concept slots) via Upstash Redis
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (isRateLimited(req)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again in a minute.' });
+  }
 
   const url   = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;

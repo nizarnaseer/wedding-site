@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>404 — Page Not Found | Nizar Naseer Studio</title>
+  <meta name="robots" content="noindex, follow"/>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#070707;
+      --card-bg:rgba(18,18,20,0.85);
+      --gold:#c9a96e;
+      --gold-light:#e8d5a3;
+      --gold-glow:rgba(201,169,110,0.18);
+      --text:#f3f1ec;
+      --muted:#8e8a83;
+      --border:rgba(201,169,110,0.22);
+    }
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Inter',sans-serif;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:30px 20px;
+      overflow-x:hidden;
+      position:relative;
+    }
+    /* Subtle background ambient light */
+    body::before{
+      content:'';
+      position:absolute;
+      top:20%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      width:500px;
+      height:500px;
+      background:radial-gradient(circle,rgba(201,169,110,0.08) 0%,rgba(7,7,7,0) 70%);
+      pointer-events:none;
+      z-index:0;
+    }
+    .error-container{
+      position:relative;
+      z-index:1;
+      width:100%;
+      max-width:580px;
+      text-align:center;
+      background:linear-gradient(170deg,rgba(24,24,27,0.92),rgba(12,12,14,0.95));
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:50px 36px;
+      box-shadow:0 24px 60px rgba(0,0,0,0.7), 0 0 40px var(--gold-glow);
+      backdrop-filter:blur(16px);
+    }
+    .brand-eyebrow{
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.1rem;
+      letter-spacing:4px;
+      text-transform:uppercase;
+      color:var(--gold);
+      margin-bottom:24px;
+      display:inline-block;
+    }
+    .error-code{
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(5rem,14vw,7.5rem);
+      font-weight:300;
+      line-height:0.9;
+      color:transparent;
+      background:linear-gradient(135deg,var(--gold-light) 0%,var(--gold) 50%,#876932 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      margin-bottom:12px;
+      letter-spacing:-2px;
+    }
+    h1{
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(1.6rem,4vw,2.1rem);
+      font-weight:300;
+      margin-bottom:14px;
+      color:#fff;
+    }
+    p{
+      font-size:0.92rem;
+      color:var(--muted);
+      line-height:1.7;
+      margin-bottom:34px;
+      font-weight:300;
+    }
+    .links-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:28px;
+    }
+    .btn-action{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:13px 18px;
+      border-radius:12px;
+      font-size:0.85rem;
+      font-weight:500;
+      text-decoration:none;
+      transition:all 0.25s ease;
+    }
+    .btn-gold{
+      background:var(--gold);
+      color:#0a0a0a;
+      font-weight:600;
+    }
+    .btn-gold:hover{
+      background:var(--gold-light);
+      transform:translateY(-2px);
+      box-shadow:0 8px 24px rgba(201,169,110,0.35);
+    }
+    .btn-outline{
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.12);
+      color:var(--text);
+    }
+    .btn-outline:hover{
+      border-color:var(--gold);
+      color:var(--gold-light);
+      background:rgba(201,169,110,0.06);
+      transform:translateY(-2px);
+    }
+    .btn-full{
+      grid-column:1 / -1;
+    }
+    .whatsapp-link{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:0.8rem;
+      color:var(--gold);
+      text-decoration:none;
+      transition:color 0.2s;
+    }
+    .whatsapp-link:hover{
+      color:var(--gold-light);
+      text-decoration:underline;
+    }
+    .footer-copy{
+      margin-top:30px;
+      font-size:0.75rem;
+      color:#555;
+    }
+    @media (max-width:480px){
+      .error-container{padding:38px 20px;}
+      .links-grid{grid-template-columns:1fr;}
+      .btn-full{grid-column:auto;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="error-container">
+    <span class="brand-eyebrow">Nizar Naseer Studio</span>
+    <div class="error-code">404</div>
+    <h1>A Moment Lost in Time</h1>
+    <p>
+      The page you are looking for may have been moved, renamed, or never existed.<br/>
+      Let's guide you back to where memories are made.
+    </p>
+
+    <div class="links-grid">
+      <a href="/" class="btn-action btn-gold">
+        <span>🏠 Return to Homepage</span>
+      </a>
+      <a href="/studio.html" class="btn-action btn-outline">
+        <span>📸 Raya Studio Session</span>
+      </a>
+      <a href="/#packages" class="btn-action btn-outline btn-full">
+        <span>📦 Explore Wedding &amp; Portrait Packages</span>
+      </a>
+    </div>
+
+    <div>
+      <a href="https://wa.me/601118736810?text=Hi%20Nizar%20Naseer%20Studio!%20I%20came%20across%20a%20missing%20page%20on%20weddingclicks.us" target="_blank" rel="noopener" class="whatsapp-link">
+        <span>💬 Contact Photographer on WhatsApp (+60 11-1873 6810) →</span>
+      </a>
+    </div>
+
+    <div class="footer-copy">
+      © 2026 Nizar Naseer Studio. All rights reserved.
+    </div>
+  </div>
+
+</body>
+</html>
