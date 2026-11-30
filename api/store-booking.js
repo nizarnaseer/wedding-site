@@ -154,9 +154,24 @@ module.exports = async (req, res) => {
     }
 
     if (!ref) return res.status(400).json({ error: 'Missing ref' });
-    const raw = await redis('GET', `booking:${ref}`);
+    let cleanRef = ref.trim();
+    let raw = await redis('GET', `booking:${cleanRef}`);
+    if (!raw) raw = await redis('GET', `booking:${cleanRef.toUpperCase()}`);
+    if (!raw) raw = await redis('GET', `booking:${cleanRef.toLowerCase()}`);
+    if (!raw) {
+      try {
+        const ids = await redis('SMEMBERS', 'booking-ids');
+        if (ids && Array.isArray(ids)) {
+          const matchId = ids.find(id => id.toLowerCase() === cleanRef.toLowerCase() || id.toLowerCase().includes(cleanRef.toLowerCase()));
+          if (matchId) {
+            cleanRef = matchId;
+            raw = await redis('GET', `booking:${cleanRef}`);
+          }
+        }
+      } catch {}
+    }
     if (!raw) return res.status(404).json({ error: 'Booking not found' });
-    const booking = JSON.parse(raw);
+    const booking = typeof raw === 'string' ? JSON.parse(raw) : raw;
 
     const siteUrl = process.env.SITE_URL || 'https://weddingclicks.us';
     const photographerEmail = process.env.PHOTOGRAPHER_EMAIL || 'muhd.nizar1999@gmail.com';

@@ -33,4 +33,12 @@ window.STUDIO_CONFIG = {
   cloudinary_cloud_name:    'dh5vjsskl',
   cloudinary_upload_preset: 'Weddingclicks',
 
+  /* ── 5. BANKING & PAYMENTS ─────────────────────────────────── */
+  bank_name:    'Maybank',
+  bank_account: '158172900000',
+  bank_holder:  'Nizar Naseer',
+
 };
+
+// Compatibility alias
+window.SITE_CONFIG = window.STUDIO_CONFIG;
