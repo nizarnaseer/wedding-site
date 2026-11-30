@@ -15,17 +15,21 @@ async function redis(...args) {
 }
 
 async function sendEmail(to, subject, message) {
-  const web3Key = process.env.WEB3FORMS_KEY;
+  const web3Key = process.env.WEB3FORMS_KEY || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
   if (!web3Key) return;
-  await fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      access_key: web3Key,
-      to, subject, message,
-      from_name: 'Nizar Naseer Studio',
-    }),
-  });
+  try {
+    await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        access_key: web3Key,
+        to, subject, message,
+        from_name: 'Nizar Naseer Studio',
+      }),
+    });
+  } catch (e) {
+    console.warn('sendEmail error:', e.message);
+  }
 }
 
 async function sendWhatsApp(phone, msg) {
@@ -77,6 +81,7 @@ module.exports = async (req, res) => {
 
     let sent = 0;
     const log = [];
+    const dispatchedList = [];
 
     for (const id of ids) {
       if (targetRef && id !== targetRef) continue;
@@ -104,44 +109,54 @@ module.exports = async (req, res) => {
       const displayName = b.couple || b.clientName || 'Client';
       const balance    = b.balance || (b.totalAmount - b.depositAmount) || 0;
       const balanceStr = `RM ${balance.toLocaleString()}`;
-      const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${b.bookingId}&couple=${encodeURIComponent(b.couple||b.clientName)}&name=${encodeURIComponent(b.clientName)}&email=${encodeURIComponent(b.clientEmail)}&phone=${encodeURIComponent(b.clientPhone)}&pkg=${encodeURIComponent(b.packageName)}&total=${b.totalAmount}&date=${encodeURIComponent(b.eventDate)}&location=${encodeURIComponent(b.location||'')}`;
+      const isDepositPending = (b.paymentStatus === 'deposit_pending');
+      const depositAmt = b.depositAmount || 100;
 
       // ── TEST MODE (MINUTES-BASED) REMINDER ──────────────────────────────
       if (triggerTestReminder) {
-        const testSub = `⚡ [Test Reminder (${testWindowMinutes}m)] Balance Payment Due — ${b.packageName} (${b.bookingId})`;
-        const testMsg =
-`Assalamualaikum ${firstName},
+        const testSub = isDepositPending
+          ? `⏰ [Payment Reminder] Deposit Payment Required — ${b.packageName} (${b.bookingId})`
+          : `⚡ [Payment Reminder] Balance Payment Due — ${b.packageName} (${b.bookingId})`;
 
-[TEST REMINDER: Minute-Based Simulation]
-Your balance payment of ${balanceStr} for ${b.packageName} is due.
+        const testMsg = isDepositPending
+          ? `Assalamualaikum ${firstName},\n\n[REMINDER: Deposit Payment Pending]\nYour booking deposit of RM ${depositAmt} for ${b.packageName} is required to secure your date.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💳 Deposit Due : RM ${depositAmt}\n\nPlease complete your deposit to lock in your slot.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`
+          : `Assalamualaikum ${firstName},\n\n[REMINDER: Balance Payment Due]\nYour deposit has been verified. Gentle reminder that your remaining balance payment of ${balanceStr} for ${b.packageName} is due.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💰 Balance Due : ${balanceStr}\n\nPlease make payment and share receipt with Nizar Naseer Studio.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`;
 
-📋 Booking Ref : ${b.bookingId}
-📦 Package     : ${b.packageName}
-📅 Event Date  : ${b.eventDate}
-💰 Balance Due : ${balanceStr}
-
-Please make payment and share receipt with Nizar Naseer Studio.
-WhatsApp: +${photographerPhone}
-Website: ${siteUrl}`;
-
+        // Send email to client AND photographer copy
         await sendEmail(b.clientEmail, testSub, testMsg);
+        if (photographerEmail && photographerEmail !== b.clientEmail) {
+          await sendEmail(photographerEmail, `[COPY] ${testSub}`, testMsg);
+        }
 
-        // Notify client & photographer
-        const clientWa =
-          `⚡ *Balance Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\n` +
-          `Assalamualaikum ${firstName}! Gentle reminder that your balance payment of ${balanceStr} for *${b.packageName}* is due.\n` +
-          `Ref: ${b.bookingId}\nDate: ${b.eventDate}\n\n` +
-          `Kindly transfer to secure your session. Thank you! — Nizar Naseer Studio`;
+        // WhatsApp message
+        const clientWa = isDepositPending
+          ? `⏰ *Deposit Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${depositAmt}* for *${b.packageName}* is pending to confirm your slot.\nRef: ${b.bookingId}\nDate: ${b.eventDate}\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
+          : `⚡ *Balance Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your balance payment of ${balanceStr} for *${b.packageName}* is due.\nRef: ${b.bookingId}\nDate: ${b.eventDate}\n\nKindly transfer to secure your session. Thank you! — Nizar Naseer Studio`;
 
         if (b.clientPhone) {
           await sendWhatsApp(b.clientPhone, clientWa);
         }
-        await sendWhatsApp(photographerPhone, `🔔 *Sent ${testWindowMinutes}m Test Reminder to Client*\nRef: ${b.bookingId}\nClient: ${displayName} (${b.clientPhone})\nBalance: ${balanceStr}`);
+        await sendWhatsApp(photographerPhone, `🔔 *Sent ${testWindowMinutes}m Test Reminder*\nRef: ${b.bookingId}\nClient: ${displayName} (${b.clientPhone})\n${isDepositPending ? `Deposit: RM ${depositAmt}` : `Balance: ${balanceStr}`}`);
 
         b.reminderTestSent = true;
         b.lastReminderAt = new Date().toISOString();
         await redis('SET', `booking:${id}`, JSON.stringify(b));
         log.push(`[TEST] ${testWindowMinutes}-min reminder → ${b.clientEmail} & WA ${b.clientPhone}`);
+        
+        dispatchedList.push({
+          ref: b.bookingId,
+          clientName: displayName,
+          clientPhone: b.clientPhone,
+          clientEmail: b.clientEmail,
+          type: isDepositPending ? 'deposit_reminder' : 'balance_reminder',
+          amount: isDepositPending ? `RM ${depositAmt}` : balanceStr,
+          subject: testSub,
+          message: testMsg,
+          waMsg: clientWa,
+          waUrl: `https://wa.me/${(b.clientPhone||'').replace(/[^0-9]/g,'')}?text=${encodeURIComponent(clientWa)}`,
+          photographerWaUrl: `https://wa.me/${photographerPhone}?text=${encodeURIComponent(clientWa)}`
+        });
+
         sent++;
         continue;
       }
@@ -278,7 +293,7 @@ weddingclicks.us`;
       }
     }
 
-    return res.status(200).json({ sent, log });
+    return res.status(200).json({ ok: true, sent, log, dispatchedList });
   } catch (err) {
     console.error('[payment-reminders] Error:', err.message);
     return res.status(500).json({ error: err.message });

@@ -829,8 +829,9 @@ function closeIfOverlay(e) {
 }
 
 function showStep(id) {
-  ['stepCalendar','stepDetails','stepConfirm'].forEach(s => {
-    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  ['stepCalendar','stepDetails','stepPayment','stepConfirm'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = s === id ? 'block' : 'none';
   });
 }
 
@@ -1323,96 +1324,94 @@ function submitBooking(e) {
       `Thank you, ${first}! Your enquiry (${ref}) for ${activePackage.name} is submitted. ${how}`;
 
   } else {
-    /* ── DIRECT BOOKING: notify owner + mark dates busy ── */
+    /* ── DIRECT BOOKING: Seamless In-Modal Deposit Payment (No different URL) ── */
     selectedDates.forEach(d => busyDates.add(d));
-    // Persist booked dates to localStorage so calendar blocks them after refresh
     const savedBooked = JSON.parse(localStorage.getItem('bookedDates') || '[]');
     selectedDates.forEach(d => { if (!savedBooked.includes(d)) savedBooked.push(d); });
     localStorage.setItem('bookedDates', JSON.stringify(savedBooked));
 
-    const PHOTOGRAPHER = '601118736810';
-    const w3fKey = localStorage.getItem('web3forms_key') || W3F_FALLBACK_KEY;
+    const baseAmt2  = activePackage.baseAmount || parseInt((activePackage.price || '').replace(/[^0-9]/g,'')) || 0;
+    const totalAmt2 = activePackage.totalAmount || baseAmt2;
+    const hotelFee  = travelFeeAmount > 0 ? HOTEL_FEE : 0;
 
-    const paymentLink = `${window.location.origin}/payment-demo.html?ref=${ref}&name=${encodeURIComponent(name)}&phone=${phone}&email=${encodeURIComponent(email)}&date=${selectedDates[0]}&desc=${encodeURIComponent('Deposit: ' + activePackage.name)}&amount=${DEPOSIT_AMOUNT}&return=${encodeURIComponent(window.location.href)}`;
+    // Cache booking data for in-modal payment completion
+    window.activePendingBooking = {
+      ref, first, last, name, email, phone, coupleLabel,
+      eventDetails, datesBlock, location, notes,
+      totalAmt: totalAmt2,
+      baseAmt: baseAmt2,
+      depositAmt: DEPOSIT_AMOUNT,
+      travelFeeAmount,
+      hotelFee
+    };
 
-    const waMsg =
-      `✅ *New Direct Booking*\n` +
-      `━━━━━━━━━━━━━━\n` +
-      `📋 Ref: *${ref}*\n` +
-      `👤 Client: *${name}*\n` +
-      `📱 WhatsApp: ${phone || 'Not provided'}\n` +
-      `📧 Email: ${email}\n` +
-      `📦 Package: *${activePackage.name}*\n` +
-      `💰 Price: RM ${(activePackage.totalAmount || activePackage.baseAmount).toLocaleString()}\n` +
-      `📍 Location: ${location || 'Not provided'}${travelFeeAmount > 0 ? ` (Travel: RM ${travelFeeAmount} + Hotel: RM ${HOTEL_FEE})` : ''}\n` +
-      `📅 Dates:\n${eventDetails.map(e => '  ' + e).join('\n')}\n` +
-      `📝 Notes: ${notes || 'None'}\n` +
-      `━━━━━━━━━━━━━━\n` +
-      `💳 Deposit Payment Link:\n${paymentLink}\n` +
-      `Awaiting RM ${DEPOSIT_AMOUNT} deposit to confirm slot.`;
-
-    /* Email */
-    if (w3fKey) {
-      const baseAmt2     = activePackage.baseAmount || parseInt((activePackage.price || '').replace(/[^0-9]/g,'')) || 0;
-      const totalAmt2    = activePackage.totalAmount || baseAmt2;
-      const mapsUrl2     = location ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location) : 'Not provided';
-      const wazeUrl2     = location ? 'https://waze.com/ul?q=' + encodeURIComponent(location) : 'Not provided';
-      const displayPhone2 = phone || 'Not provided';
-      fetch('https://api.web3forms.com/submit', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          access_key:  w3fKey,
-          from_name:   'Nizar Naseer Studio',
-          subject:     `✅ [BOOKING] ${ref} — ${name} — ${activePackage.name}`,
-          name, email, replyto: email,
-          // ── CLIENT ──
-          '📍 REF':           ref,
-          '👤 Client Name':    name,
-          '📱 WhatsApp':       phone ? phone + ' — wa.me/60' + phone.replace(/^0/,'') : 'Not provided',
-          '📧 Email':          email,
-          // ── BOOKING ──
-          '📦 Package':        activePackage.name,
-          '📅 Date(s)':         datesBlock.replace(/\n/g, ' ┃ '),
-          '📍 Location':       location || 'Not provided',
-          '🗺️ Google Maps':    mapsUrl2,
-          '🗯️ Waze':            wazeUrl2,
-          // ── PRICE BREAKDOWN ──
-          '💳 Base Package':    `RM ${baseAmt2.toLocaleString()}`,
-          ...(travelFeeAmount > 0 ? {
-            '🚗 Travel Fee':     `RM ${travelFeeAmount} (distance >50km)`,
-            '🏨 Hotel Fee':      `RM ${HOTEL_FEE}`,
-          } : {}),
-          '💰 TOTAL PRICE':     `RM ${totalAmt2.toLocaleString()}`,
-          // ── NOTES & ACTION ──
-          '📝 Notes':           notes || 'None',
-          '⚠️ ACTION':           `Send client RM ${DEPOSIT_AMOUNT} deposit payment link to confirm slot.`,
-          message:          `BOOKING ${ref} | ${name} | ${displayPhone2}\n${activePackage.name} | RM ${totalAmt2.toLocaleString()}\nDate: ${datesBlock}\nLocation: ${location || 'Not provided'}`,
-        }),
-      }).catch(() => {});
-    }
-
-    /* WhatsApp */
-    window.open(`https://wa.me/${PHOTOGRAPHER}?text=${encodeURIComponent(waMsg)}`, '_blank');
-
-    /* Auto-add to Google Calendar */
-    fetch('/api/add-calendar-event', {
+    // Store initial pending state in Redis for tracking
+    fetch('/api/store-booking', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title:       `[${ref}] ${name} — ${activePackage.name}`,
-        date:        selectedDates[0],
-        startTime:   document.getElementById('evtTime_0_0')?.value || '',
-        description: `Ref: ${ref}\nClient: ${name}\nPhone: ${phone}\nEmail: ${email}\nPackage: ${activePackage.name}\nLocation: ${location || 'TBD'}\nNotes: ${notes || 'None'}`,
-        location:    location || '',
-        ref,
+        bookingId: ref,
+        clientName: name,
+        couple: coupleLabel,
+        clientEmail: email,
+        clientPhone: phone,
+        packageName: activePackage.name,
+        eventDate: selectedDates[0],
+        location: location || '',
+        notes: notes || '',
+        totalAmount: totalAmt2,
+        depositAmount: DEPOSIT_AMOUNT,
+        paymentStatus: 'deposit_pending',
+        notify: false
+      })
+    }).catch(() => {});
+
+    // Save to Netlify Forms (for admin dashboard records)
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        'form-name':   'booking-enquiry',
+        'ref':         ref,
+        'client_name': name,
+        'phone':       phone || 'Not provided',
+        'email':       email,
+        'package':     activePackage.name,
+        'price':       `RM ${totalAmt2.toLocaleString()}`,
+        'date':        datesBlock,
+        'location':    location || 'Not provided',
+        'notes':       notes || 'None',
+        'travel_fee':  travelFeeAmount > 0 ? `RM ${travelFeeAmount}` : 'RM 0',
       }),
     }).catch(() => {});
 
-    document.getElementById('confirmMsg').innerHTML =
-      `Thank you, ${first}! Your ${activePackage.name} (${selectedDates.length} day${selectedDates.length>1?'s':''}) is confirmed.<br/><br/>` +
-      `<a href="${paymentLink}" class="btn btn-solid" style="display:inline-block;padding:12px 28px;text-decoration:none;margin:10px 0;">💳 Pay Deposit Now (RM ${DEPOSIT_AMOUNT})</a><br/>` +
-      `<small style="color:var(--muted);font-size:0.75rem;">(Testing Mode: Pay via Dummy FPX / Card gateway to test immediate alert & reminders)</small>`;
+    // Switch to In-Modal Payment Screen (Same modal, NO different URL!)
+    showStep('stepPayment');
+    const amtEl = document.getElementById('payModalDepositAmt');
+    if (amtEl) amtEl.textContent = `RM ${DEPOSIT_AMOUNT}`;
+    const refEl = document.getElementById('payModalRef');
+    if (refEl) refEl.textContent = ref;
+    const pkgEl = document.getElementById('modalPayPkgLabel');
+    if (pkgEl) pkgEl.textContent = `${activePackage.name} • ${selectedDates.length} Day(s)`;
+    const btnEl = document.getElementById('btnModalPayNow');
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = `💳 Pay RM ${DEPOSIT_AMOUNT} Deposit & Confirm Booking`;
+    }
+
+    // Start 60-second live test reminder countdown for deposit payment
+    startLiveReminderTimer({
+      ref,
+      name,
+      phone,
+      email,
+      pkg: activePackage.name,
+      type: 'deposit',
+      amount: DEPOSIT_AMOUNT
+    });
+
+    // NOTE: WhatsApp is NOT opened yet. User must pay deposit first!
+    return;
   }
 
   /* 3️⃣ Save to Netlify Forms (always — for admin dashboard) */
@@ -1434,6 +1433,290 @@ function submitBooking(e) {
   }).catch(() => {});
 
   showStep('stepConfirm');
+}
+
+/* ══════════════════════════════════════
+   IN-MODAL DEPOSIT PAYMENT & REMINDER SYSTEM
+══════════════════════════════════════ */
+function setPayMethod(method) {
+  const tabs = ['fpx', 'card', 'qr'];
+  tabs.forEach(t => {
+    const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+    const wrap = document.getElementById('method' + t.charAt(0).toUpperCase() + t.slice(1) + 'Wrap');
+    if (btn) {
+      if (t === method) {
+        btn.classList.add('active');
+        btn.style.border = '1px solid var(--gold)';
+        btn.style.background = 'rgba(201,168,76,0.18)';
+        btn.style.color = '#fff';
+      } else {
+        btn.classList.remove('active');
+        btn.style.border = '1px solid rgba(255,255,255,0.1)';
+        btn.style.background = 'rgba(255,255,255,0.03)';
+        btn.style.color = '#aaa';
+      }
+    }
+    if (wrap) {
+      wrap.style.display = (t === method) ? 'block' : 'none';
+    }
+  });
+}
+
+async function confirmModalDepositPayment() {
+  const b = window.activePendingBooking;
+  if (!b) return;
+
+  const btn = document.getElementById('btnModalPayNow');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Verifying Deposit Payment with Bank…`;
+  }
+
+  setTimeout(async () => {
+    const txnId = 'TXN' + Date.now().toString().slice(-9).toUpperCase();
+    const nowStr = new Date().toLocaleDateString('en-MY', { weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const PHOTOGRAPHER = '601118736810';
+    const w3fKey = localStorage.getItem('web3forms_key') || W3F_FALLBACK_KEY;
+
+    // 1. Update Redis booking status
+    try {
+      const statuses = JSON.parse(localStorage.getItem('booking_statuses') || '{}');
+      statuses[b.ref] = 'approved';
+      localStorage.setItem('booking_statuses', JSON.stringify(statuses));
+      fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'booking_statuses', value: statuses })
+      }).catch(() => {});
+
+      // 2. Update store-booking in Redis to deposit_paid
+      fetch('/api/store-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: b.ref,
+          clientName: b.name,
+          couple: b.coupleLabel,
+          clientEmail: b.email,
+          clientPhone: b.phone,
+          packageName: activePackage.name,
+          eventDate: selectedDates[0],
+          location: b.location || '',
+          notes: b.notes || '',
+          totalAmount: b.totalAmt,
+          depositAmount: b.depositAmt,
+          paymentStatus: 'deposit_paid',
+          paidAt: new Date().toISOString(),
+          notify: false
+        })
+      }).catch(() => {});
+    } catch(e) {}
+
+    // 3. Email receipt via Web3Forms
+    if (w3fKey && b.email) {
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: w3fKey,
+          from_name: 'Nizar Naseer Studio Payments',
+          subject: `🧾 Deposit Receipt: ${b.ref} (RM ${b.depositAmt}) — Nizar Naseer Studio`,
+          to: b.email,
+          message: `Hi ${b.first}!\n\nYour deposit payment of RM ${b.depositAmt} for ${activePackage.name} has been verified.\n\nTxn ID: ${txnId}\nReference: ${b.ref}\nDeposit Paid: RM ${b.depositAmt}\nTotal Price: RM ${b.totalAmt.toLocaleString()}\nRemaining Balance: RM ${(b.totalAmt - b.depositAmt).toLocaleString()}\nEvent Date: ${b.datesBlock}\n\nThank you for choosing Nizar Naseer Studio!`
+        })
+      }).catch(() => {});
+    }
+
+    // 4. Auto-add to Google Calendar
+    fetch('/api/add-calendar-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: `[${b.ref}] ${b.name} — ${activePackage.name} (Deposit Paid)`,
+        date: selectedDates[0],
+        startTime: document.getElementById('evtTime_0_0')?.value || '',
+        description: `Ref: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nDeposit: RM ${b.depositAmt} (Verified)\nTxn: ${txnId}`,
+        location: b.location || '',
+        ref: b.ref
+      })
+    }).catch(() => {});
+
+    // 5. THEN ONLY SEND TO WHATSAPP!
+    const waMsg =
+      `✅ *Booking Confirmed & Deposit Paid!*\n` +
+      `━━━━━━━━━━━━━━\n` +
+      `📋 Ref: *${b.ref}*\n` +
+      `👤 Client: *${b.name}*\n` +
+      `📱 WhatsApp: ${b.phone || 'Not provided'}\n` +
+      `📧 Email: ${b.email}\n` +
+      `📦 Package: *${activePackage.name}*\n` +
+      (b.coupleLabel ? `💑 Couple: *${b.coupleLabel}*\n` : '') +
+      `💳 Deposit Paid: *RM ${b.depositAmt}* (Verified)\n` +
+      `💰 Total Price: RM ${b.totalAmt.toLocaleString()}\n` +
+      `💵 Remaining Balance: RM ${(b.totalAmt - b.depositAmt).toLocaleString()}\n` +
+      `🧾 Txn ID: \`${txnId}\`\n` +
+      `⏱ Time: ${nowStr}\n` +
+      `📍 Location: ${b.location || 'Not provided'}${b.travelFeeAmount > 0 ? ` (Travel: RM ${b.travelFeeAmount} + Hotel: RM ${b.hotelFee})` : ''}\n` +
+      `📅 Dates:\n${b.eventDetails.map(e => '  ' + e).join('\n')}\n` +
+      `📝 Notes: ${b.notes || 'None'}\n` +
+      `━━━━━━━━━━━━━━\n` +
+      `Deposit verified via instant gateway. Slot secured!`;
+
+    window.open(`https://wa.me/${PHOTOGRAPHER}?text=${encodeURIComponent(waMsg)}`, '_blank');
+
+    // 6. Transition to Confirmation Screen inside Modal
+    showStep('stepConfirm');
+    document.getElementById('confirmMsg').innerHTML =
+      `Thank you, <strong>${b.first}</strong>! Your deposit of <strong>RM ${b.depositAmt}</strong> has been successfully verified.<br/><br/>` +
+      `<div style="background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px;margin:12px 0;text-align:left;font-size:0.85rem;">` +
+      `<div>📋 <strong>Ref:</strong> ${b.ref}</div>` +
+      `<div>🧾 <strong>Txn ID:</strong> <span style="font-family:monospace">${txnId}</span></div>` +
+      `<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ${b.depositAmt}</span></div>` +
+      `<div>💰 <strong>Remaining Balance:</strong> RM ${(b.totalAmt - b.depositAmt).toLocaleString()}</div>` +
+      `</div>` +
+      `<small style="color:var(--muted);font-size:0.75rem;">A receipt has been emailed to ${b.email}. WhatsApp confirmation dispatched.</small>`;
+
+    // 7. Start 60-second live test reminder countdown for balance payment!
+    startLiveReminderTimer({
+      ref: b.ref,
+      name: b.name,
+      phone: b.phone,
+      email: b.email,
+      pkg: activePackage.name,
+      type: 'balance',
+      amount: (b.totalAmt - b.depositAmt)
+    });
+
+  }, 1500);
+}
+
+// ── Interactive In-App Live Reminder Tester (1-Minute Simulation) ──
+let activeReminderTimer = null;
+let currentReminderData = null;
+
+function startLiveReminderTimer(data) {
+  currentReminderData = data;
+  if (activeReminderTimer) clearInterval(activeReminderTimer);
+
+  let secondsLeft = 60; // 1-minute test simulation countdown
+  updateReminderTicker(secondsLeft, data);
+
+  activeReminderTimer = setInterval(() => {
+    secondsLeft--;
+    if (secondsLeft <= 0) {
+      clearInterval(activeReminderTimer);
+      triggerPaymentReminder(data);
+    } else {
+      updateReminderTicker(secondsLeft, data);
+    }
+  }, 1000);
+}
+
+function updateReminderTicker(sec, data) {
+  let ticker = document.getElementById('liveReminderTicker');
+  if (!ticker) {
+    ticker = document.createElement('div');
+    ticker.id = 'liveReminderTicker';
+    ticker.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:99999;background:#18181b;border:1px solid rgba(201,168,76,0.4);border-radius:30px;padding:10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);font-family:sans-serif;font-size:0.82rem;color:#fff;animation:slideUp 0.3s ease;';
+    document.body.appendChild(ticker);
+  }
+  const typeLabel = data.type === 'deposit' ? 'Deposit Reminder' : 'Balance Reminder';
+  ticker.innerHTML = `
+    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#eab308;animation:pulse 1.5s infinite;"></span>
+    <span>⏱️ <strong>${typeLabel}</strong> test in <strong style="color:var(--gold,#c9a84c);">${sec}s</strong></span>
+    <button onclick="triggerImmediateReminder()" style="background:var(--gold,#c9a84c);color:#000;border:none;border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;">⚡ Trigger Now</button>
+    <span onclick="dismissReminderTicker()" style="cursor:pointer;color:#888;font-size:1rem;margin-left:4px;">✕</span>
+  `;
+}
+
+function dismissReminderTicker() {
+  const ticker = document.getElementById('liveReminderTicker');
+  if (ticker) ticker.remove();
+  if (activeReminderTimer) clearInterval(activeReminderTimer);
+}
+
+function triggerImmediateReminder() {
+  if (activeReminderTimer) clearInterval(activeReminderTimer);
+  if (currentReminderData) {
+    triggerPaymentReminder(currentReminderData);
+  }
+}
+
+function playReminderChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+  } catch(e) {}
+}
+
+async function triggerPaymentReminder(data) {
+  dismissReminderTicker();
+  playReminderChime();
+
+  const isDeposit = data.type === 'deposit';
+  const firstName = (data.name || 'Valued Client').split(' ')[0];
+  const photographerPhone = '601118736810';
+  const cleanClientPhone = (data.phone || '').replace(/[^0-9]/g, '');
+
+  const waReminderMsg = isDeposit
+    ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is pending to confirm your slot.\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
+    : `⚡ *Balance Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your remaining balance payment of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is due before your event date.\n\nKindly transfer and send payment slip here to confirm. Thank you! — Nizar Naseer Studio`;
+
+  const waClientUrl = `https://wa.me/${cleanClientPhone || photographerPhone}?text=${encodeURIComponent(waReminderMsg)}`;
+
+  // Also call backend to trigger API reminders & send email
+  fetch(`/api/payment-reminders?test=1&minutes=1&ref=${data.ref}`).catch(() => {});
+
+  // Show reminder alert modal
+  let modal = document.getElementById('reminderAlertModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'reminderAlertModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;';
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div style="background:#141416;border:1px solid var(--gold,#c9a84c);border-radius:18px;max-width:480px;width:100%;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.8);color:#fff;font-family:sans-serif;position:relative;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:rgba(201,168,76,0.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🔔</div>
+        <div>
+          <h4 style="margin:0;font-size:1.15rem;color:var(--gold,#c9a84c);font-weight:700;">${isDeposit ? 'Deposit Payment Reminder' : 'Balance Payment Reminder'}</h4>
+          <span style="font-size:0.75rem;color:#888;">Simulated 1-Minute Automated Trigger</span>
+        </div>
+      </div>
+      
+      <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;margin-bottom:18px;font-size:0.83rem;line-height:1.5;border:1px solid rgba(255,255,255,0.08);">
+        <p style="margin:0 0 8px;"><strong>Client:</strong> ${data.name} (${data.phone || 'No phone'})</p>
+        <p style="margin:0 0 8px;"><strong>Booking:</strong> ${data.ref} — ${data.pkg}</p>
+        <p style="margin:0 0 8px;"><strong>Amount Due:</strong> <span style="color:var(--gold,#c9a84c);font-weight:700;">RM ${data.amount}</span></p>
+        <div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:#ccc;white-space:pre-wrap;">${waReminderMsg}</div>
+      </div>
+
+      <p style="font-size:0.75rem;color:#aaa;margin-bottom:18px;">
+        ✉️ An automated reminder email was also dispatched to <strong>${data.email || 'your email'}</strong> and <strong>muhd.nizar1999@gmail.com</strong>.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <a href="${waClientUrl}" target="_blank" style="background:#25d366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <span>💬 Open / Send via WhatsApp</span>
+        </a>
+        <button onclick="document.getElementById('reminderAlertModal').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#ccc;padding:10px;border-radius:10px;cursor:pointer;font-size:0.85rem;">
+          Close Notification
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 

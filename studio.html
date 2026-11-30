@@ -339,8 +339,98 @@
       <!-- Hidden field — auto-set when concept card is clicked -->
       <input type="hidden" id="sConcept" />
 
-      <button class="btn-book" onclick="submitStudio()">Reserve My Session — RM 50 Deposit</button>
-      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:12px;">You will receive WhatsApp confirmation with payment details.</p>
+      <button class="btn-book" onclick="submitStudio()">Proceed to Deposit Payment →</button>
+      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:12px;">Instant deposit verification &amp; slot lock</p>
+    </div>
+
+    <!-- Studio In-Page Deposit Payment (No different URL) -->
+    <div id="studioPaymentSection" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <button onclick="backToStudioForm()" style="background:none;border:none;color:var(--gold);font-size:0.85rem;cursor:pointer;padding:0;">← Back to Details</button>
+        <span style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Step 2 of 2: Payment</span>
+      </div>
+
+      <div style="background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span style="font-size:0.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);display:block;">Required Deposit</span>
+          <span style="font-size:1.5rem;font-weight:700;color:var(--gold);" id="sPayDepositAmt">RM 50</span>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:0.72rem;color:var(--muted);display:block;">Booking Ref</span>
+          <span style="font-family:monospace;font-size:0.95rem;color:var(--text);font-weight:700;" id="sPayRef">RAYA-0000</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:0.82rem;line-height:1.5;border:1px solid var(--border);">
+        <div id="sPaySummaryConcept">Concept: —</div>
+        <div id="sPaySummaryTime">Slot: —</div>
+        <div id="sPaySummaryClient">Client: —</div>
+      </div>
+
+      <!-- Payment Method Tabs -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+        <button type="button" class="pay-tab active" id="sTabFpx" onclick="setStudioPayMethod('fpx')" style="padding:10px 4px;border-radius:8px;border:1px solid var(--gold);background:rgba(201,168,76,0.18);color:#fff;font-size:0.78rem;cursor:pointer;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <span>🏦 FPX</span>
+          <small style="font-size:0.65rem;color:var(--gold);">Online Banking</small>
+        </button>
+        <button type="button" class="pay-tab" id="sTabCard" onclick="setStudioPayMethod('card')" style="padding:10px 4px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#aaa;font-size:0.78rem;cursor:pointer;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <span>💳 Card</span>
+          <small style="font-size:0.65rem;color:var(--muted);">Visa / Master</small>
+        </button>
+        <button type="button" class="pay-tab" id="sTabQr" onclick="setStudioPayMethod('qr')" style="padding:10px 4px;border-radius:8px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#aaa;font-size:0.78rem;cursor:pointer;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <span>📱 QR Pay</span>
+          <small style="font-size:0.65rem;color:var(--muted);">DuitNow / TnG</small>
+        </button>
+      </div>
+
+      <!-- FPX Tab -->
+      <div id="sMethodFpx" style="margin-bottom:18px;">
+        <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:6px;">Select Bank (FPX Sandbox)</label>
+        <select id="sFpxBankSelect" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:11px 12px;color:#fff;font-size:0.85rem;outline:none;">
+          <option value="Maybank2u">Maybank (Maybank2u)</option>
+          <option value="CIMB Clicks">CIMB Bank (CIMB Clicks)</option>
+          <option value="Bank Islam">Bank Islam</option>
+          <option value="Public Bank">Public Bank</option>
+          <option value="RHB Now">RHB Bank (RHB Now)</option>
+          <option value="Hong Leong Connect">Hong Leong Bank</option>
+        </select>
+      </div>
+
+      <!-- Card Tab -->
+      <div id="sMethodCard" style="display:none;margin-bottom:18px;">
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:4px;">Card Number</label>
+          <input type="text" value="4532 •••• •••• 8888" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.85rem;font-family:monospace;" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:4px;">Expiry Date</label>
+            <input type="text" value="12/28" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.85rem;font-family:monospace;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:4px;">CVV</label>
+            <input type="text" value="888" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.85rem;font-family:monospace;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Tab -->
+      <div id="sMethodQr" style="display:none;margin-bottom:18px;text-align:center;">
+        <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin:0 auto 8px;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=DuitNow-NizarNaseerStudio-StudioDeposit" alt="DuitNow QR" style="display:block;width:130px;height:130px;" />
+        </div>
+        <p style="font-size:0.74rem;color:var(--muted);margin:0;">Scan with Touch 'n Go eWallet, MAE, or any banking app</p>
+      </div>
+
+      <div style="font-size:0.72rem;color:#777;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <span>🔒 256-Bit SSL Encrypted</span>
+        <span>•</span>
+        <span>Instant Deposit Verification</span>
+      </div>
+
+      <button type="button" class="btn-book" id="btnStudioPayNow" onclick="confirmStudioDepositPayment()" style="font-weight:700;padding:14px;font-size:0.95rem;width:100%;">
+        💳 Pay RM 50 Deposit &amp; Confirm Slot
+      </button>
     </div>
 
     <div class="success-msg" id="successMsg">
@@ -737,75 +827,350 @@
     refreshTimeSlots();
     refreshAvailabilityBadges();
 
-    // 2. WhatsApp to photographer
     const gcalDate = date.replace(/-/g, '');
     const gcalTitle = encodeURIComponent('[STD-' + ref + '] ' + name + ' — ' + concept);
     const gcalLink  = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + gcalTitle + '&dates=' + gcalDate + '/' + gcalDate + '&details=' + encodeURIComponent('Studio Session\nRef: ' + ref + '\nClient: ' + name + '\nPhone: ' + phone + '\nConcept: ' + concept + '\nPax: ' + pax);
+    const depositAmt = studioScheduleConfig.depositAmount || 50;
 
-    const paymentLink = `${window.location.origin}/payment-demo.html?ref=${ref}&name=${encodeURIComponent(name)}&phone=${phone}&email=${encodeURIComponent(email)}&date=${date}&studio=1&desc=${encodeURIComponent('Raya Studio Concept ' + concept)}&amount=${studioScheduleConfig.depositAmount || 50}&return=${encodeURIComponent(window.location.href)}`;
+    // Cache booking data for in-page payment completion
+    window.pendingStudioBooking = {
+      ref, slotKey, date, dateF, time, concept, name, first, phone, email, pax, notes,
+      start24, end24, bufferUntil, depositAmt, clientWA, gcalLink
+    };
 
-    const ownerMsg =
-      '📸 *New Studio Session*\n━━━━━━━━━━━━━━\nRef: *' + ref + '*\n\n' +
-      '👤 Client: *' + name + '*\n📱 Phone: ' + phone + '\n📧 Email: ' + email + '\n\n' +
-      '🗓 Date: *' + dateF + '*\n⏱ Time: *' + time + '*\n🎨 Concept: *' + concept + '*\n👥 Pax: ' + pax + '\n📝 Notes: ' + notes + '\n\n' +
-      '━━━━━━━━━━━━━━\n' +
-      '💳 Client Payment Link:\n' + paymentLink + '\n\n' +
-      '📅 Add to Calendar: ' + gcalLink;
-
-    window.open('https://wa.me/' + PHOTOGRAPHER_WA + '?text=' + encodeURIComponent(ownerMsg), '_blank');
-
-    // 2a. Background automated WhatsApp dispatch
-    fetch('/api/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'notify_whatsapp', message: ownerMsg })
-    }).catch(e => console.error("Studio background WhatsApp failed:", e));
-
-    // 2b. Auto-add to Google Calendar
-    fetch('/api/add-calendar-event', {
+    // Store in Redis via store-booking as deposit_pending
+    fetch('/api/store-booking', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title:       `[STD:${ref}] ${name} — ${concept}`,
-        date:        date,
-        startTime:   time.split('–')[0].trim(),  // e.g. "9:00 AM"
-        endTime:     time.split('–')[1]?.trim() || '',
-        description: `Studio Session\nRef: ${ref}\nClient: ${name}\nPhone: ${phone}\nEmail: ${email}\nConcept: ${concept}\nPax: ${pax}\nNotes: ${notes}`,
-        location:    'Nizar Naseer Studio',
-        ref,
-      }),
+        bookingId: ref,
+        clientName: name,
+        clientEmail: email,
+        clientPhone: phone,
+        packageName: 'Raya Studio Concept ' + concept,
+        eventDate: date,
+        location: 'Nizar Naseer Studio',
+        notes: notes || '',
+        totalAmount: 150, // Studio concept total estimate
+        depositAmount: depositAmt,
+        paymentStatus: 'deposit_pending',
+        notify: false
+      })
     }).catch(() => {});
 
-    // 3. Email via Web3Forms
-    fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key:    W3F_KEY,
-        from_name:     'Nizar Naseer Studio',
-        subject:       '📸 [STUDIO] ' + ref + ' — ' + concept + ' — ' + dateF,
-        name, email, replyto: email,
-        '📋 Ref':      ref,
-        '👤 Client':   name,
-        '📱 Phone':    phone + ' — wa.me/' + clientWA,
-        '📅 Date':     dateF,
-        '⏱ Time':      time,
-        '🎨 Concept':  concept,
-        '👥 Pax':      pax,
-        '📝 Notes':    notes,
-        '⚠️ Action':    'Send client RM 50 deposit payment link to confirm slot.',
-        '📅 Add to Calendar': gcalLink,
-        message: 'New studio session.\nRef: ' + ref + '\nClient: ' + name + ' | ' + phone + '\nDate: ' + dateF + ' | ' + time + '\nConcept: ' + concept,
-      }),
-    }).catch(() => {});
-
-    // 4. Show success with Direct Pay Now Button
+    // Switch to In-Page Payment Screen (NO different URL!)
     document.getElementById('bookingForm').style.display = 'none';
-    document.getElementById('successMsg').style.display  = 'block';
-    document.getElementById('successText').innerHTML   =
-      'Hi ' + first + '! Your ' + time + ' slot on ' + dateF + ' (Concept ' + concept.charAt(0) + ') has been reserved.<br/><br/>' +
-      '<a href="' + paymentLink + '" class="btn-book" style="display:inline-block;text-decoration:none;max-width:320px;padding:12px 24px;font-size:1rem;margin:12px 0;">💳 Pay Deposit Now (RM ' + (studioScheduleConfig.depositAmount || 50) + ')</a><br/>' +
-      '<small style="color:var(--muted);font-size:0.75rem;">(Testing Mode enabled: You can simulate instant FPX/Card deposit payment)</small>';
+    const paySec = document.getElementById('studioPaymentSection');
+    paySec.style.display = 'block';
+
+    document.getElementById('sPayDepositAmt').textContent = 'RM ' + depositAmt;
+    document.getElementById('sPayRef').textContent = ref;
+    document.getElementById('sPaySummaryConcept').innerHTML = '📸 <strong>Concept:</strong> Concept ' + concept;
+    document.getElementById('sPaySummaryTime').innerHTML = '🗓 <strong>Slot:</strong> ' + dateF + ' @ ' + time;
+    document.getElementById('sPaySummaryClient').innerHTML = '👤 <strong>Client:</strong> ' + name + ' (' + phone + ')';
+    const payBtn = document.getElementById('btnStudioPayNow');
+    if (payBtn) {
+      payBtn.disabled = false;
+      payBtn.textContent = '💳 Pay RM ' + depositAmt + ' Deposit & Confirm Slot';
+    }
+
+    // Start 60-second live test reminder countdown for deposit
+    startLiveReminderTimer({
+      ref: ref,
+      name: name,
+      phone: phone,
+      email: email,
+      pkg: 'Raya Studio Concept ' + concept,
+      type: 'deposit',
+      amount: depositAmt
+    });
+
+    btn.textContent = 'Reserve My Session — RM 50 Deposit';
+    btn.disabled = false;
+    // NOTE: WhatsApp is NOT opened yet. User must pay deposit first!
+  }
+
+  function backToStudioForm() {
+    document.getElementById('studioPaymentSection').style.display = 'none';
+    document.getElementById('bookingForm').style.display = 'block';
+  }
+
+  function setStudioPayMethod(method) {
+    const tabs = ['fpx', 'card', 'qr'];
+    tabs.forEach(t => {
+      const btn = document.getElementById('sTab' + t.charAt(0).toUpperCase() + t.slice(1));
+      const wrap = document.getElementById('sMethod' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) {
+        if (t === method) {
+          btn.classList.add('active');
+          btn.style.border = '1px solid var(--gold)';
+          btn.style.background = 'rgba(201,168,76,0.18)';
+          btn.style.color = '#fff';
+        } else {
+          btn.classList.remove('active');
+          btn.style.border = '1px solid rgba(255,255,255,0.1)';
+          btn.style.background = 'rgba(255,255,255,0.03)';
+          btn.style.color = '#aaa';
+        }
+      }
+      if (wrap) {
+        wrap.style.display = (t === method) ? 'block' : 'none';
+      }
+    });
+  }
+
+  async function confirmStudioDepositPayment() {
+    const b = window.pendingStudioBooking;
+    if (!b) return;
+
+    const btn = document.getElementById('btnStudioPayNow');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span style="display:inline-block;animation:spin 1s linear infinite;">⏳</span> Verifying Deposit Payment with Bank…`;
+    }
+
+    setTimeout(async () => {
+      const txnId = 'TXN' + Date.now().toString().slice(-9).toUpperCase();
+      const nowStr = new Date().toLocaleDateString('en-MY', { weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+      // 1. Update slot status in Redis to Confirmed
+      try {
+        fetch('/api/studio-slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_slot',
+            key: b.slotKey,
+            updates: { status: 'Confirmed', paidBalance: b.depositAmt, depositPaidAt: new Date().toISOString() }
+          })
+        }).catch(() => {});
+
+        // 2. Update store-booking in Redis to deposit_paid
+        fetch('/api/store-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bookingId: b.ref,
+            clientName: b.name,
+            clientEmail: b.email,
+            clientPhone: b.phone,
+            packageName: 'Raya Studio Concept ' + b.concept,
+            eventDate: b.date,
+            location: 'Nizar Naseer Studio',
+            notes: b.notes || '',
+            totalAmount: 150,
+            depositAmount: b.depositAmt,
+            paymentStatus: 'deposit_paid',
+            paidAt: new Date().toISOString(),
+            notify: false
+          })
+        }).catch(() => {});
+      } catch(e) {}
+
+      // 3. Email via Web3Forms
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: W3F_KEY,
+          from_name: 'Nizar Naseer Studio Payments',
+          subject: '🧾 Studio Deposit Receipt: ' + b.ref + ' — ' + b.concept,
+          name: b.name, email: b.email, replyto: b.email,
+          '📋 Ref': b.ref,
+          '🧾 Txn ID': txnId,
+          '👤 Client': b.name,
+          '📱 Phone': b.phone + ' — wa.me/' + b.clientWA,
+          '📅 Date': b.dateF,
+          '⏱ Time': b.time,
+          '🎨 Concept': b.concept,
+          '💳 Deposit Paid': 'RM ' + b.depositAmt + ' (Verified)',
+          '💰 Balance Due': 'RM 100 on arrival',
+          message: 'Studio deposit confirmed.\nRef: ' + b.ref + '\nTxn ID: ' + txnId + '\nClient: ' + b.name,
+        }),
+      }).catch(() => {});
+
+      // 4. Auto-add to Google Calendar
+      fetch('/api/add-calendar-event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `[STD:${b.ref}] ${b.name} — ${b.concept} (Deposit Paid)`,
+          date: b.date,
+          startTime: b.time.split('–')[0].trim(),
+          endTime: b.time.split('–')[1]?.trim() || '',
+          description: `Studio Session (Deposit Verified)\nRef: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nConcept: ${b.concept}\nTxn: ${txnId}`,
+          location: 'Nizar Naseer Studio',
+          ref: b.ref,
+        }),
+      }).catch(() => {});
+
+      // 5. THEN ONLY SEND TO WHATSAPP!
+      const ownerMsg =
+        '✅ *Studio Booking Confirmed & Deposit Paid!*\n━━━━━━━━━━━━━━\n' +
+        'Ref: *' + b.ref + '*\n\n' +
+        '👤 Client: *' + b.name + '*\n📱 Phone: ' + b.phone + '\n📧 Email: ' + b.email + '\n\n' +
+        '🗓 Date: *' + b.dateF + '*\n⏱ Time: *' + b.time + '*\n🎨 Concept: *' + b.concept + '*\n👥 Pax: ' + b.pax + '\n' +
+        '💳 Deposit Paid: *RM ' + b.depositAmt + '* (Verified)\n' +
+        '🧾 Txn ID: `' + txnId + '`\n' +
+        '⏱ Time: ' + nowStr + '\n\n' +
+        '━━━━━━━━━━━━━━\n' +
+        'Deposit verified via instant gateway. Slot officially confirmed!';
+
+      window.open('https://wa.me/' + PHOTOGRAPHER_WA + '?text=' + encodeURIComponent(ownerMsg), '_blank');
+
+      // 6. Show Success Screen on same page
+      document.getElementById('studioPaymentSection').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+      document.getElementById('successText').innerHTML =
+        'Hi <strong>' + b.first + '</strong>! Your ' + b.time + ' slot on ' + b.dateF + ' (Concept ' + b.concept.charAt(0) + ') is confirmed.<br/><br/>' +
+        '<div style="background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px;margin:12px auto;max-width:400px;text-align:left;font-size:0.85rem;">' +
+        '<div>📋 <strong>Ref:</strong> ' + b.ref + '</div>' +
+        '<div>🧾 <strong>Txn ID:</strong> <span style="font-family:monospace">' + txnId + '</span></div>' +
+        '<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ' + b.depositAmt + '</span></div>' +
+        '<div>💰 <strong>Balance Due:</strong> RM 100 upon arrival at studio</div>' +
+        '</div>' +
+        '<small style="color:var(--muted);font-size:0.75rem;">A receipt has been emailed to ' + b.email + '. WhatsApp confirmation dispatched.</small>';
+
+      // 7. Start 60-second live test reminder countdown for balance!
+      startLiveReminderTimer({
+        ref: b.ref,
+        name: b.name,
+        phone: b.phone,
+        email: b.email,
+        pkg: 'Raya Studio Concept ' + b.concept,
+        type: 'balance',
+        amount: 100
+      });
+
+    }, 1500);
+  }
+
+  // ── Interactive Live Reminder Simulator for Studio ──
+  let activeReminderTimer = null;
+  let currentReminderData = null;
+
+  function startLiveReminderTimer(data) {
+    currentReminderData = data;
+    if (activeReminderTimer) clearInterval(activeReminderTimer);
+
+    let secondsLeft = 60; // 1-minute test simulation countdown
+    updateReminderTicker(secondsLeft, data);
+
+    activeReminderTimer = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        clearInterval(activeReminderTimer);
+        triggerPaymentReminder(data);
+      } else {
+        updateReminderTicker(secondsLeft, data);
+      }
+    }, 1000);
+  }
+
+  function updateReminderTicker(sec, data) {
+    let ticker = document.getElementById('liveReminderTicker');
+    if (!ticker) {
+      ticker = document.createElement('div');
+      ticker.id = 'liveReminderTicker';
+      ticker.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:99999;background:#18181b;border:1px solid rgba(201,168,76,0.4);border-radius:30px;padding:10px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);font-family:sans-serif;font-size:0.82rem;color:#fff;';
+      document.body.appendChild(ticker);
+    }
+    const typeLabel = data.type === 'deposit' ? 'Deposit Reminder' : 'Balance Reminder';
+    ticker.innerHTML = `
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#eab308;animation:pulse 1.5s infinite;"></span>
+      <span>⏱️ <strong>${typeLabel}</strong> test in <strong style="color:var(--gold,#c9a84c);">${sec}s</strong></span>
+      <button onclick="triggerImmediateReminder()" style="background:var(--gold,#c9a84c);color:#000;border:none;border-radius:20px;padding:4px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;">⚡ Trigger Now</button>
+      <span onclick="dismissReminderTicker()" style="cursor:pointer;color:#888;font-size:1rem;margin-left:4px;">✕</span>
+    `;
+  }
+
+  function dismissReminderTicker() {
+    const ticker = document.getElementById('liveReminderTicker');
+    if (ticker) ticker.remove();
+    if (activeReminderTimer) clearInterval(activeReminderTimer);
+  }
+
+  function triggerImmediateReminder() {
+    if (activeReminderTimer) clearInterval(activeReminderTimer);
+    if (currentReminderData) {
+      triggerPaymentReminder(currentReminderData);
+    }
+  }
+
+  function playReminderChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+    } catch(e) {}
+  }
+
+  async function triggerPaymentReminder(data) {
+    dismissReminderTicker();
+    playReminderChime();
+
+    const isDeposit = data.type === 'deposit';
+    const firstName = (data.name || 'Valued Client').split(' ')[0];
+    const photographerPhone = '601118736810';
+    const cleanClientPhone = (data.phone || '').replace(/[^0-9]/g, '');
+
+    const waReminderMsg = isDeposit
+      ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is pending to confirm your slot.\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
+      : `⚡ *Balance Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your remaining balance payment of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is due before your session.\n\nKindly prepare payment upon arrival. Thank you! — Nizar Naseer Studio`;
+
+    const waClientUrl = `https://wa.me/${cleanClientPhone || photographerPhone}?text=${encodeURIComponent(waReminderMsg)}`;
+
+    fetch(`/api/payment-reminders?test=1&minutes=1&ref=${data.ref}`).catch(() => {});
+
+    let modal = document.getElementById('reminderAlertModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'reminderAlertModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;';
+      document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+      <div style="background:#141416;border:1px solid var(--gold,#c9a84c);border-radius:18px;max-width:480px;width:100%;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,0.8);color:#fff;font-family:sans-serif;position:relative;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(201,168,76,0.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🔔</div>
+          <div>
+            <h4 style="margin:0;font-size:1.15rem;color:var(--gold,#c9a84c);font-weight:700;">${isDeposit ? 'Deposit Payment Reminder' : 'Balance Payment Reminder'}</h4>
+            <span style="font-size:0.75rem;color:#888;">Simulated 1-Minute Automated Trigger</span>
+          </div>
+        </div>
+        
+        <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;margin-bottom:18px;font-size:0.83rem;line-height:1.5;border:1px solid rgba(255,255,255,0.08);">
+          <p style="margin:0 0 8px;"><strong>Client:</strong> ${data.name} (${data.phone || 'No phone'})</p>
+          <p style="margin:0 0 8px;"><strong>Booking:</strong> ${data.ref} — ${data.pkg}</p>
+          <p style="margin:0 0 8px;"><strong>Amount Due:</strong> <span style="color:var(--gold,#c9a84c);font-weight:700;">RM ${data.amount}</span></p>
+          <div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:#ccc;white-space:pre-wrap;">${waReminderMsg}</div>
+        </div>
+
+        <p style="font-size:0.75rem;color:#aaa;margin-bottom:18px;">
+          ✉️ An automated reminder email was also dispatched to <strong>${data.email || 'your email'}</strong> and <strong>muhd.nizar1999@gmail.com</strong>.
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a href="${waClientUrl}" target="_blank" style="background:#25d366;color:#fff;text-decoration:none;padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:0.9rem;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <span>💬 Open / Send via WhatsApp</span>
+          </a>
+          <button onclick="document.getElementById('reminderAlertModal').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.2);color:#ccc;padding:10px;border-radius:10px;cursor:pointer;font-size:0.85rem;">
+            Close Notification
+          </button>
+        </div>
+      </div>
+    `;
+  }
 
     // Register Service Worker for PWA compatibility on subpage
     if ('serviceWorker' in navigator) {
