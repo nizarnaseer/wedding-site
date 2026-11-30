@@ -967,25 +967,35 @@
         }).catch(() => {});
       } catch(e) {}
 
-      // 3. Email via Web3Forms
+      // Generate official invoice link
+      const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${b.ref}&name=${encodeURIComponent(b.name)}&phone=${b.phone}&email=${encodeURIComponent(b.email)}&pkg=${encodeURIComponent('Raya Studio Concept ' + b.concept)}&total=150&deposit=${b.depositAmt}&date=${encodeURIComponent(b.dateF + ' @ ' + b.time)}&location=${encodeURIComponent('Nizar Naseer Studio')}`;
+
+      // 3. Email deposit invoice via Web3Forms (to client and photographer)
+      const invBody = 'Hi ' + b.first + '!\n\nYour studio deposit payment of RM ' + b.depositAmt + ' for Raya Studio Concept ' + b.concept + ' has been verified.\n\nTxn ID: ' + txnId + '\nReference: ' + b.ref + '\nSlot: ' + b.dateF + ' @ ' + b.time + '\nDeposit Paid: RM ' + b.depositAmt + '\nBalance Due on Arrival: RM 100\n\n📄 View & Download Official Tax Invoice (PDF):\n' + invoiceUrl + '\n\nThank you for choosing Nizar Naseer Studio!';
+
       fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: W3F_KEY,
           from_name: 'Nizar Naseer Studio Payments',
-          subject: '🧾 Studio Deposit Receipt: ' + b.ref + ' — ' + b.concept,
+          subject: '📋 Official Studio Deposit Invoice: ' + b.ref + ' — Concept ' + b.concept,
           name: b.name, email: b.email, replyto: b.email,
-          '📋 Ref': b.ref,
-          '🧾 Txn ID': txnId,
-          '👤 Client': b.name,
-          '📱 Phone': b.phone + ' — wa.me/' + b.clientWA,
-          '📅 Date': b.dateF,
-          '⏱ Time': b.time,
-          '🎨 Concept': b.concept,
-          '💳 Deposit Paid': 'RM ' + b.depositAmt + ' (Verified)',
-          '💰 Balance Due': 'RM 100 on arrival',
-          message: 'Studio deposit confirmed.\nRef: ' + b.ref + '\nTxn ID: ' + txnId + '\nClient: ' + b.name,
+          to: b.email,
+          message: invBody,
+        }),
+      }).catch(() => {});
+
+      // Photographer copy
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: W3F_KEY,
+          from_name: 'Nizar Naseer Studio Payments',
+          subject: '[COPY] Studio Deposit Invoice: ' + b.ref + ' — ' + b.name,
+          to: 'muhd.nizar1999@gmail.com',
+          message: 'Photographer Copy:\n\nClient: ' + b.name + ' (' + b.phone + ')\nRef: ' + b.ref + '\nInvoice: ' + invoiceUrl + '\n\n' + invBody,
         }),
       }).catch(() => {});
 
@@ -998,7 +1008,7 @@
           date: b.date,
           startTime: b.time.split('–')[0].trim(),
           endTime: b.time.split('–')[1]?.trim() || '',
-          description: `Studio Session (Deposit Verified)\nRef: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nConcept: ${b.concept}\nTxn: ${txnId}`,
+          description: `Studio Session (Deposit Verified)\nRef: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nConcept: ${b.concept}\nInvoice: ${invoiceUrl}\nTxn: ${txnId}`,
           location: 'Nizar Naseer Studio',
           ref: b.ref,
         }),
@@ -1014,6 +1024,7 @@
         '🧾 Txn ID: `' + txnId + '`\n' +
         '⏱ Time: ' + nowStr + '\n\n' +
         '━━━━━━━━━━━━━━\n' +
+        '📄 Official Invoice (PDF):\n' + invoiceUrl + '\n\n' +
         'Deposit verified via instant gateway. Slot officially confirmed!';
 
       window.open('https://wa.me/' + PHOTOGRAPHER_WA + '?text=' + encodeURIComponent(ownerMsg), '_blank');
@@ -1029,7 +1040,8 @@
         '<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ' + b.depositAmt + '</span></div>' +
         '<div>💰 <strong>Balance Due:</strong> RM 100 upon arrival at studio</div>' +
         '</div>' +
-        '<small style="color:var(--muted);font-size:0.75rem;">A receipt has been emailed to ' + b.email + '. WhatsApp confirmation dispatched.</small>';
+        '<a href="' + invoiceUrl + '" target="_blank" class="btn-book" style="display:inline-block;text-decoration:none;padding:10px 24px;margin:8px auto;max-width:320px;font-size:0.88rem;">📄 View &amp; Print Official Invoice (PDF)</a><br/>' +
+        '<small style="color:var(--muted);font-size:0.75rem;">Official invoice emailed to ' + b.email + ' &amp; WhatsApp dispatched.</small>';
 
       // 7. Start 60-second live test reminder countdown for balance!
       startLiveReminderTimer({

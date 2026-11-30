@@ -87,6 +87,24 @@ async function sendWhatsApp(msg) {
   return false;
 }
 
+async function sendEmail(to, subject, message) {
+  const web3Key = process.env.WEB3FORMS_KEY || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
+  if (!web3Key) return;
+  try {
+    await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        access_key: web3Key,
+        to, subject, message,
+        from_name: 'Nizar Naseer Studio',
+      }),
+    });
+  } catch (e) {
+    console.warn('store-booking sendEmail error:', e.message);
+  }
+}
+
 // Rate limiting: max 30 requests per minute per IP
 const ipRequests = new Map();
 function isRateLimited(req) {
@@ -112,19 +130,62 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: 'Too many requests. Please try again in a minute.' });
   }
 
-  // GET — mark full payment received
+  // GET — list bookings or mark full payment received
   if (req.method === 'GET') {
     const { ref, action } = req.query || {};
+
+    // 1. List all bookings stored in Redis
+    if (action === 'list_all' || (!ref && !action)) {
+      try {
+        const ids = await redis('SMEMBERS', 'booking-ids');
+        const list = [];
+        if (ids && Array.isArray(ids)) {
+          for (const id of ids) {
+            const raw = await redis('GET', `booking:${id}`);
+            if (raw) {
+              try { list.push(JSON.parse(raw)); } catch {}
+            }
+          }
+        }
+        return res.status(200).json({ ok: true, bookings: list });
+      } catch (e) {
+        return res.status(500).json({ error: e.message });
+      }
+    }
+
     if (!ref) return res.status(400).json({ error: 'Missing ref' });
     const raw = await redis('GET', `booking:${ref}`);
     if (!raw) return res.status(404).json({ error: 'Booking not found' });
     const booking = JSON.parse(raw);
+
+    const siteUrl = process.env.SITE_URL || 'https://weddingclicks.us';
+    const photographerEmail = process.env.PHOTOGRAPHER_EMAIL || 'muhd.nizar1999@gmail.com';
+    const photographerPhone = process.env.PHOTOGRAPHER_PHONE || '601118736810';
+
+    // 2. Mark as Full Paid -> generate and email receipt to client and photographer
     if (action === 'full_paid') {
       booking.paymentStatus = 'full_paid';
       booking.fullPaidAt = new Date().toISOString();
+      booking.balance = 0;
       await redis('SET', `booking:${ref}`, JSON.stringify(booking));
-      return res.status(200).json({ ok: true, booking });
+
+      const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${booking.bookingId}&name=${encodeURIComponent(booking.clientName)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.clientEmail)}&phone=${encodeURIComponent(booking.clientPhone)}&pkg=${encodeURIComponent(booking.packageName)}&total=${booking.totalAmount}&deposit=${booking.totalAmount}&date=${encodeURIComponent(booking.eventDate)}&location=${encodeURIComponent(booking.location||'')}`;
+
+      // Email receipt to client AND photographer copy
+      const sub = `🧾 Official Receipt (Paid in Full): ${booking.bookingId} — Nizar Naseer Studio`;
+      const msg = `Hi ${booking.clientName}!\n\nWe have received your full balance payment of RM ${(booking.totalAmount - booking.depositAmount).toLocaleString()} for ${booking.packageName}.\n\nYour session is officially 100% PAID IN FULL.\n\n📋 Booking Ref: ${booking.bookingId}\n📦 Package: ${booking.packageName}\n📅 Date: ${booking.eventDate}\n💰 Total Paid: RM ${booking.totalAmount.toLocaleString()}\n\n📄 View & Download Official Tax Receipt:\n${receiptUrl}\n\nThank you for choosing Nizar Naseer Studio!\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`;
+
+      await sendEmail(booking.clientEmail, sub, msg);
+      if (photographerEmail && photographerEmail !== booking.clientEmail) {
+        await sendEmail(photographerEmail, `[COPY] ${sub}`, msg);
+      }
+
+      const clientWaMsg = `🧾 *Official Receipt — Paid in Full!*\n━━━━━━━━━━━━━━\nAssalamualaikum ${(booking.clientName||'').split(' ')[0]}!\nYour full balance payment for *${booking.packageName}* has been received.\n\nRef: ${booking.bookingId}\nDate: ${booking.eventDate}\nTotal: RM ${booking.totalAmount.toLocaleString()}\nStatus: ✅ PAID IN FULL\n\n📄 View & Print Official Receipt:\n${receiptUrl}\n\nThank you! — Nizar Naseer Studio`;
+      const clientWaUrl = `https://wa.me/${(booking.clientPhone||'').replace(/[^0-9]/g,'')}?text=${encodeURIComponent(clientWaMsg)}`;
+
+      return res.status(200).json({ ok: true, booking, receiptUrl, clientWaUrl, clientWaMsg });
     }
+
     return res.status(200).json({ ok: true, booking });
   }
 

@@ -252,6 +252,9 @@
   if (isReceipt) {
     statusEl.style.color = '#16a34a';
     statusEl.textContent = '✅ PAID IN FULL';
+  } else if (deposit > 0) {
+    statusEl.style.color = '#16a34a';
+    statusEl.textContent = `✅ DEPOSIT PAID (RM ${deposit.toLocaleString()})`;
   } else {
     statusEl.style.color = '#ffb300';
     statusEl.textContent = '⏳ Awaiting Deposit';

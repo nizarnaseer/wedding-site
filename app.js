@@ -1512,17 +1512,36 @@ async function confirmModalDepositPayment() {
       }).catch(() => {});
     } catch(e) {}
 
-    // 3. Email receipt via Web3Forms
+    // Generate official invoice link
+    const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${b.ref}&name=${encodeURIComponent(b.name)}&couple=${encodeURIComponent(b.coupleLabel||'')}&email=${encodeURIComponent(b.email)}&phone=${encodeURIComponent(b.phone)}&pkg=${encodeURIComponent(activePackage.name)}&total=${b.totalAmt}&deposit=${b.depositAmt}&date=${encodeURIComponent(b.datesBlock)}&location=${encodeURIComponent(b.location||'')}`;
+
+    // 3. Email deposit invoice via Web3Forms (to client & photographer)
     if (w3fKey && b.email) {
+      const invSub = `📋 Official Deposit Invoice: ${b.ref} (RM ${b.depositAmt} Paid) — Nizar Naseer Studio`;
+      const invBody = `Hi ${b.first}!\n\nYour deposit payment of RM ${b.depositAmt} for ${activePackage.name} has been verified.\n\nTxn ID: ${txnId}\nReference: ${b.ref}\nDeposit Paid: RM ${b.depositAmt}\nTotal Price: RM ${b.totalAmt.toLocaleString()}\nRemaining Balance: RM ${(b.totalAmt - b.depositAmt).toLocaleString()}\nEvent Date: ${b.datesBlock}\n\n📄 View & Download Your Official Tax Invoice (PDF):\n${invoiceUrl}\n\nThank you for choosing Nizar Naseer Studio!`;
+
       fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           access_key: w3fKey,
           from_name: 'Nizar Naseer Studio Payments',
-          subject: `🧾 Deposit Receipt: ${b.ref} (RM ${b.depositAmt}) — Nizar Naseer Studio`,
+          subject: invSub,
           to: b.email,
-          message: `Hi ${b.first}!\n\nYour deposit payment of RM ${b.depositAmt} for ${activePackage.name} has been verified.\n\nTxn ID: ${txnId}\nReference: ${b.ref}\nDeposit Paid: RM ${b.depositAmt}\nTotal Price: RM ${b.totalAmt.toLocaleString()}\nRemaining Balance: RM ${(b.totalAmt - b.depositAmt).toLocaleString()}\nEvent Date: ${b.datesBlock}\n\nThank you for choosing Nizar Naseer Studio!`
+          message: invBody
+        })
+      }).catch(() => {});
+
+      // Photographer copy
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: w3fKey,
+          from_name: 'Nizar Naseer Studio Payments',
+          subject: `[COPY] ${invSub}`,
+          to: 'muhd.nizar1999@gmail.com',
+          message: `Photographer Copy:\n\nClient: ${b.name} (${b.phone})\nRef: ${b.ref}\nInvoice: ${invoiceUrl}\n\n` + invBody
         })
       }).catch(() => {});
     }
@@ -1535,7 +1554,7 @@ async function confirmModalDepositPayment() {
         title: `[${b.ref}] ${b.name} — ${activePackage.name} (Deposit Paid)`,
         date: selectedDates[0],
         startTime: document.getElementById('evtTime_0_0')?.value || '',
-        description: `Ref: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nDeposit: RM ${b.depositAmt} (Verified)\nTxn: ${txnId}`,
+        description: `Ref: ${b.ref}\nClient: ${b.name}\nPhone: ${b.phone}\nDeposit: RM ${b.depositAmt} (Verified)\nInvoice: ${invoiceUrl}\nTxn: ${txnId}`,
         location: b.location || '',
         ref: b.ref
       })
@@ -1560,6 +1579,7 @@ async function confirmModalDepositPayment() {
       `📅 Dates:\n${b.eventDetails.map(e => '  ' + e).join('\n')}\n` +
       `📝 Notes: ${b.notes || 'None'}\n` +
       `━━━━━━━━━━━━━━\n` +
+      `📄 Official Invoice (PDF):\n${invoiceUrl}\n\n` +
       `Deposit verified via instant gateway. Slot secured!`;
 
     window.open(`https://wa.me/${PHOTOGRAPHER}?text=${encodeURIComponent(waMsg)}`, '_blank');
@@ -1574,7 +1594,8 @@ async function confirmModalDepositPayment() {
       `<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ${b.depositAmt}</span></div>` +
       `<div>💰 <strong>Remaining Balance:</strong> RM ${(b.totalAmt - b.depositAmt).toLocaleString()}</div>` +
       `</div>` +
-      `<small style="color:var(--muted);font-size:0.75rem;">A receipt has been emailed to ${b.email}. WhatsApp confirmation dispatched.</small>`;
+      `<a href="${invoiceUrl}" target="_blank" class="btn btn-solid" style="display:inline-block;padding:11px 22px;text-decoration:none;margin:8px 0;font-size:0.85rem;">📄 View &amp; Print Official Invoice (PDF)</a><br/>` +
+      `<small style="color:var(--muted);font-size:0.75rem;">Official invoice emailed to ${b.email} &amp; WhatsApp dispatched.</small>`;
 
     // 7. Start 60-second live test reminder countdown for balance payment!
     startLiveReminderTimer({
