@@ -208,7 +208,7 @@ weddingclicks.us`;
           `⏰ *Balance Payment Reminder Sent*\n━━━━━━━━━━━━━━\n` +
           `👤 Client : ${displayName}\n📦 Package: ${b.packageName}\n📅 Event  : ${b.eventDate}\n💰 Balance: ${balanceStr}\n\n` +
           `✉️ Email reminder auto-sent to ${b.clientEmail}\n\n` +
-          `Tap to also send via WA:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`Assalamualaikum ${firstName}! 🌟 Gentle reminder that your balance payment of ${balanceStr} for ${b.packageName} (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}) is due.\n\n👉 Pay securely online:\n${payUrl}\n\nThank you! 🙏 — Nizar Naseer Studio`)}`;
+          `Tap to also send via WA:\nhttps://wa.me/${formatWaDigits(b.clientPhone)}?text=${encodeURIComponent(`Assalamualaikum ${firstName}! 🌟 Gentle reminder that your balance payment of ${balanceStr} for ${b.packageName} (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}) is due.\n\n👉 Pay securely online:\n${payUrl}\n\nThank you! 🙏 — Nizar Naseer Studio`)}`;
 
         await sendEmail(photographerEmail, `⏰ [7 DAYS] Balance reminder sent — ${displayName}`, waMsg7);
 
@@ -256,7 +256,7 @@ weddingclicks.us`;
           `🚨 *LAST CHANCE — Tomorrow's Event*\n━━━━━━━━━━━━━━\n` +
           `👤 Client : ${displayName}\n📦 Package: ${b.packageName}\n📅 Event  : ${b.eventDate} (TOMORROW)\n💰 Balance: ${balanceStr}\n\n` +
           `✉️ Last-chance email sent to ${b.clientEmail}\n\n` +
-          `Send WA now:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`🚨 Assalamualaikum ${firstName}! URGENT — your event is TOMORROW and your balance of ${balanceStr} has not been received (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}).\n\n👉 Pay online now:\n${payUrl}\n\nThank you! — Nizar Naseer Studio`)}`;
+          `Send WA now:\nhttps://wa.me/${formatWaDigits(b.clientPhone)}?text=${encodeURIComponent(`🚨 Assalamualaikum ${firstName}! URGENT — your event is TOMORROW and your balance of ${balanceStr} has not been received (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}).\n\n👉 Pay online now:\n${payUrl}\n\nThank you! — Nizar Naseer Studio`)}`;
 
         await sendEmail(photographerEmail, `🚨 [1 DAY] Last chance — ${displayName}`, waMsg1);
 
@@ -293,7 +293,7 @@ weddingclicks.us`;
           `👤 Client : ${displayName}\n📦 Package: ${b.packageName}\n📅 Event  : ${b.eventDate} (TODAY)\n💰 Balance: ${balanceStr}\n\n` +
           `Cancellation email sent to ${b.clientEmail}.\n\n` +
           `If paid manually, mark as paid:\n${siteUrl}/api/store-booking?ref=${b.bookingId}&action=full_paid\n\n` +
-          `WA client:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`Assalamualaikum ${firstName}, unfortunately your booking (${b.bookingId}) has been cancelled due to non-payment of the balance ${balanceStr}. Please contact us if you have any questions. — Nizar Naseer Studio`)}`;
+          `WA client:\nhttps://wa.me/${formatWaDigits(b.clientPhone)}?text=${encodeURIComponent(`Assalamualaikum ${firstName}, unfortunately your booking (${b.bookingId}) has been cancelled due to non-payment of the balance ${balanceStr}. Please contact us if you have any questions. — Nizar Naseer Studio`)}`;
 
         await sendEmail(photographerEmail, `❌ [CANCELLED] ${displayName} — unpaid balance`, waMsgC);
 

@@ -968,7 +968,7 @@
       } catch(e) {}
 
       // Generate official invoice link
-      const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${b.ref}&name=${encodeURIComponent(b.name)}&phone=${b.phone}&email=${encodeURIComponent(b.email)}&pkg=${encodeURIComponent('Raya Studio Concept ' + b.concept)}&total=150&deposit=${b.depositAmt}&date=${encodeURIComponent(b.dateF + ' @ ' + b.time)}&location=${encodeURIComponent('Nizar Naseer Studio')}`;
+      const invoiceUrl = `https://weddingclicks.us/invoice.html?type=invoice&ref=${encodeURIComponent(b.ref)}`;
 
       // 3. Email deposit invoice via Web3Forms (to client and photographer)
       const invBody = 'Hi ' + b.first + '!\n\nYour studio deposit payment of RM ' + b.depositAmt + ' for Raya Studio Concept ' + b.concept + ' has been verified.\n\nTxn ID: ' + txnId + '\nReference: ' + b.ref + '\nSlot: ' + b.dateF + ' @ ' + b.time + '\nDeposit Paid: RM ' + b.depositAmt + '\nBalance Due on Arrival: RM 100\n\n📄 View & Download Official Tax Invoice (PDF):\n' + invoiceUrl + '\n\nThank you for choosing Nizar Naseer Studio!';

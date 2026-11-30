@@ -2644,6 +2644,15 @@
     `;
   }
 
+  function formatWaPhone(phone) {
+    if (!phone) return '601118736810';
+    let p = String(phone).replace(/[^0-9]/g, '');
+    if (!p) return '601118736810';
+    if (p.startsWith('0')) p = '60' + p.substring(1);
+    if (!p.startsWith('60') && p.length <= 10) p = '60' + p;
+    return p;
+  }
+
   function setBookingStatus(refId, status) {
     const booking = bookingsData.find(b => b.ref === refId);
     if(!booking) return;
@@ -2661,12 +2670,13 @@
       body: JSON.stringify({ key: 'booking_statuses', value: statuses })
     }).catch(e => console.error("Failed to sync booking status to database:", e));
 
-    const waPhone = (booking.phone || '').replace(/[\s\-\+\(\)]/g,'');
+    const waPhone = formatWaPhone(booking.phone);
+    const CANONICAL_SITE = 'https://weddingclicks.us';
 
     if(status === 'approved') {
       const priceVal = parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 100;
       const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
-      const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(refId)}&name=${encodeURIComponent(booking.name)}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${priceVal}&deposit=${depositAmt}&date=${encodeURIComponent(booking.date||'')}`;
+      const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(refId)}`;
 
       const waMsg = `Hi ${booking.name},\n\nGreat news! Your booking enquiry (${refId}) for *${booking.package}* has been approved by Nizar Naseer Studio.\n\n📄 Here is your official invoice:\n${invoiceUrl}\n\nPlease transfer your RM ${depositAmt} deposit to lock in your date.\n\nThank you!`;
       
@@ -2733,10 +2743,9 @@
   function sendInvoiceWhatsApp(refId) {
     const booking = bookingsData.find(b => b.ref === refId);
     if (!booking) return;
-    const waPhone = (booking.phone || '').replace(/[\s\-\+\(\)]/g,'');
-    const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
-    const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
-    const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${depositAmt}&date=${encodeURIComponent(booking.date||'')}`;
+    const waPhone = formatWaPhone(booking.phone);
+    const CANONICAL_SITE = 'https://weddingclicks.us';
+    const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}`;
 
     const waMsg =
       `📋 *Official Invoice — Nizar Naseer Studio*\n` +
@@ -2752,11 +2761,12 @@
   function sendBalancePaymentWhatsApp(refId) {
     const booking = bookingsData.find(b => b.ref === refId);
     if (!booking) return;
-    const waPhone = (booking.phone || '').replace(/[^0-9]/g, '');
+    const waPhone = formatWaPhone(booking.phone);
     const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
     const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
-    const payUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
+    const CANONICAL_SITE = 'https://weddingclicks.us';
+    const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
 
     const firstName = (booking.name || 'Valued Client').split(' ')[0];
     const waMsg =
@@ -2775,7 +2785,7 @@
       `(You can pay via FPX Online Banking, DuitNow QR, or Card. Your official Tax Receipt will be generated and emailed immediately.)\n\n` +
       `Thank you! — Nizar Naseer Studio 🙏`;
 
-    window.open(`https://wa.me/${waPhone.startsWith('60') ? waPhone : '60' + waPhone.replace(/^0/, '')}?text=${encodeURIComponent(waMsg)}`, '_blank');
+    window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank');
   }
 
   async function sendBalancePaymentEmail(refId) {
@@ -2788,7 +2798,8 @@
     const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
     const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
-    const payUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
+    const CANONICAL_SITE = 'https://weddingclicks.us';
+    const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
 
     const sub = `⚡ Balance Payment Request: ${booking.ref} (RM ${balanceAmt.toLocaleString()} Due) — Nizar Naseer Studio`;
     const body = 
@@ -2841,9 +2852,9 @@
   function sendReceiptWhatsApp(refId) {
     const booking = bookingsData.find(b => b.ref === refId);
     if (!booking) return;
-    const waPhone = (booking.phone || '').replace(/[\s\-\+\(\)]/g,'');
-    const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
-    const receiptUrl = `${window.location.origin}/invoice.html?type=receipt&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${totalAmt}&date=${encodeURIComponent(booking.date||'')}`;
+    const waPhone = formatWaPhone(booking.phone);
+    const CANONICAL_SITE = 'https://weddingclicks.us';
+    const receiptUrl = `${CANONICAL_SITE}/invoice.html?type=receipt&ref=${encodeURIComponent(booking.ref)}`;
 
     const waMsg =
       `🧾 *Official Payment Receipt — Paid in Full!*\n` +
@@ -2855,95 +2866,6 @@
       `Thank you for choosing Nizar Naseer Studio!`;
 
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank');
-  }
-
-  function sendBalancePaymentWhatsApp(refId) {
-    const booking = bookingsData.find(b => b.ref === refId);
-    if (!booking) return;
-    const waPhone = (booking.phone || '').replace(/[^0-9]/g, '');
-    const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
-    const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
-    const balanceAmt = Math.max(0, totalAmt - depositAmt);
-    const payUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
-
-    const firstName = (booking.name || 'Valued Client').split(' ')[0];
-    const waMsg =
-      `⚡ *Balance Payment Request — Nizar Naseer Studio*\n` +
-      `━━━━━━━━━━━━━━\n` +
-      `Assalamualaikum ${firstName}!\n\n` +
-      `Here is the balance payment request for your upcoming photography session:\n\n` +
-      `📋 Booking Ref: *${booking.ref}*\n` +
-      `📦 Package: *${booking.package}*\n` +
-      `📅 Event Date: ${booking.date}\n\n` +
-      `💰 Total Package Price: RM ${totalAmt.toLocaleString()}\n` +
-      `💳 Deposit Already Paid: RM ${depositAmt.toLocaleString()}\n` +
-      `📊 Remaining Balance Due: *RM ${balanceAmt.toLocaleString()}*\n\n` +
-      `👉 Tap here to settle your balance securely online:\n` +
-      `${payUrl}\n\n` +
-      `(You can pay via FPX Online Banking, DuitNow QR, or Card. Your official Tax Receipt will be generated and emailed immediately.)\n\n` +
-      `Thank you! — Nizar Naseer Studio 🙏`;
-
-    window.open(`https://wa.me/${waPhone.startsWith('60') ? waPhone : '60' + waPhone.replace(/^0/, '')}?text=${encodeURIComponent(waMsg)}`, '_blank');
-  }
-
-  async function sendBalancePaymentEmail(refId) {
-    const booking = bookingsData.find(b => b.ref === refId);
-    if (!booking) return;
-    if (!booking.email || booking.email === '—') {
-      alert('Client has no email address recorded.');
-      return;
-    }
-    const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
-    const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
-    const balanceAmt = Math.max(0, totalAmt - depositAmt);
-    const payUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
-
-    const sub = `⚡ Balance Payment Request: ${booking.ref} (RM ${balanceAmt.toLocaleString()} Due) — Nizar Naseer Studio`;
-    const body = 
-      `Hi ${booking.name}!\n\n` +
-      `This is a gentle reminder regarding the remaining balance for your upcoming photography session.\n\n` +
-      `Booking Reference: ${booking.ref}\n` +
-      `Package: ${booking.package}\n` +
-      `Event Date: ${booking.date}\n\n` +
-      `Total Package Price: RM ${totalAmt.toLocaleString()}\n` +
-      `Deposit Verified: RM ${depositAmt.toLocaleString()}\n` +
-      `Remaining Balance Due: RM ${balanceAmt.toLocaleString()}\n\n` +
-      `👉 Pay Remaining Balance Online:\n` +
-      `${payUrl}\n\n` +
-      `You can pay via FPX Online Banking, DuitNow QR, or Credit/Debit Card. An official Tax Receipt will be emailed immediately.\n\n` +
-      `Thank you for choosing Nizar Naseer Studio!`;
-
-    showToast('⏳ Sending balance payment request email…');
-    const w3fKey = localStorage.getItem('web3forms_key') || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
-    try {
-      await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          access_key: w3fKey,
-          from_name: 'Nizar Naseer Studio Payments',
-          subject: sub,
-          to: booking.email,
-          message: body
-        })
-      });
-      // Copy to photographer
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          access_key: w3fKey,
-          from_name: 'Nizar Naseer Studio Payments',
-          subject: `[COPY] ${sub}`,
-          to: 'muhd.nizar1999@gmail.com',
-          message: `Photographer Copy:\n\nClient: ${booking.name} (${booking.phone})\nPay Link: ${payUrl}\n\n` + body
-        })
-      }).catch(() => {});
-
-      showToast(`✅ Balance payment link successfully emailed to ${booking.email}!`);
-    } catch (e) {
-      alert('Failed to send email: ' + e.message);
-    }
   }
 
   function sendShooterAssignment(refId, date, pkg, type) {

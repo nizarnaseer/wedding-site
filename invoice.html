@@ -413,12 +413,15 @@
 
     // WhatsApp Button Action
     document.getElementById('btnWA').onclick = () => {
-      const raw = (b.phone || '01118736810').replace(/[^0-9]/g, '');
-      const waNum = raw.startsWith('60') ? raw : '60' + raw.replace(/^0/, '');
-      const invoiceUrl = window.location.href;
+      let raw = (b.phone || '601118736810').replace(/[^0-9]/g, '');
+      if (raw.startsWith('0')) raw = '60' + raw.substring(1);
+      if (!raw.startsWith('60') && raw.length <= 10) raw = '60' + raw;
+      const waNum = raw || '601118736810';
+      const CANONICAL_SITE = 'https://weddingclicks.us';
+      const cleanUrl = `${CANONICAL_SITE}/invoice.html?type=${isFullSettled ? 'receipt' : 'invoice'}&ref=${encodeURIComponent(ref)}`;
       const msg = isFullSettled
-        ? `🧾 *Official Receipt — Nizar Naseer Studio*\n━━━━━━━━━━━━━━\nDear *${b.couple || b.name || 'Valued Client'}*,\n\nYour session has been *PAID IN FULL*.\n\n📋 Receipt: RCT-${ref}\n📦 Package: *${pkgTitle}*\n📅 Date: ${b.date || today}\n💰 Total Paid: RM ${totalAmt.toLocaleString()}\n\n📄 View & Print Official Receipt:\n${invoiceUrl}\n\nThank you for choosing Nizar Naseer Studio! 🙏`
-        : `📋 *Official Invoice — Nizar Naseer Studio*\n━━━━━━━━━━━━━━\nDear *${b.couple || b.name || 'Valued Client'}*,\n\nHere are your official booking invoice details:\n\n📋 Ref: *${ref}*\n📦 Package: *${pkgTitle}*\n📅 Event Date: ${b.date || today}\n💰 Total Price: RM ${totalAmt.toLocaleString()}\n💳 Deposit Verified: RM ${depositAmt.toLocaleString()}\n📊 Balance Due: *RM ${balanceAmt.toLocaleString()}*\n\n⚠️ Balance Deadline: ${deadlineStr}\n\n📄 View & Download Tax Invoice:\n${invoiceUrl}\n\nThank you! 🙏`;
+        ? `🧾 *Official Receipt — Nizar Naseer Studio*\n━━━━━━━━━━━━━━\nDear *${b.couple || b.name || 'Valued Client'}*,\n\nYour session has been *PAID IN FULL*.\n\n📋 Receipt: RCT-${ref}\n📦 Package: *${pkgTitle}*\n📅 Date: ${b.date || today}\n💰 Total Paid: RM ${totalAmt.toLocaleString()}\n\n📄 View & Print Official Receipt:\n${cleanUrl}\n\nThank you for choosing Nizar Naseer Studio! 🙏`
+        : `📋 *Official Invoice — Nizar Naseer Studio*\n━━━━━━━━━━━━━━\nDear *${b.couple || b.name || 'Valued Client'}*,\n\nHere are your official booking invoice details:\n\n📋 Ref: *${ref}*\n📦 Package: *${pkgTitle}*\n📅 Event Date: ${b.date || today}\n💰 Total Price: RM ${totalAmt.toLocaleString()}\n💳 Deposit Verified: RM ${depositAmt.toLocaleString()}\n📊 Balance Due: *RM ${balanceAmt.toLocaleString()}*\n\n⚠️ Balance Deadline: ${deadlineStr}\n\n👉 Pay Remaining Balance Online:\n${cleanUrl}&pay=balance\n\n📄 View & Download Tax Invoice:\n${cleanUrl}\n\nThank you! 🙏`;
       window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
     };
   }

@@ -184,7 +184,7 @@ module.exports = async (req, res) => {
       booking.balance = 0;
       await redis('SET', `booking:${cleanRef}`, JSON.stringify(booking));
 
-      const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${booking.bookingId}&name=${encodeURIComponent(booking.clientName)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.clientEmail)}&phone=${encodeURIComponent(booking.clientPhone)}&pkg=${encodeURIComponent(booking.packageName)}&total=${booking.totalAmount}&deposit=${booking.totalAmount}&date=${encodeURIComponent(booking.eventDate)}&location=${encodeURIComponent(booking.location||'')}`;
+      const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${encodeURIComponent(booking.bookingId)}`;
 
       // Email receipt to client AND photographer copy
       const sub = `🧾 Official Receipt (Paid in Full): ${booking.bookingId} — Nizar Naseer Studio`;
@@ -195,8 +195,11 @@ module.exports = async (req, res) => {
         await sendEmail(photographerEmail, `[COPY] ${sub}`, msg);
       }
 
+      let rawClientWa = (booking.clientPhone || '').replace(/[^0-9]/g, '');
+      if (rawClientWa.startsWith('0')) rawClientWa = '60' + rawClientWa.substring(1);
+      if (!rawClientWa.startsWith('60') && rawClientWa.length <= 10) rawClientWa = '60' + rawClientWa;
       const clientWaMsg = `🧾 *Official Receipt — Paid in Full!*\n━━━━━━━━━━━━━━\nAssalamualaikum ${(booking.clientName||'').split(' ')[0]}!\nYour full balance payment for *${booking.packageName}* has been received.\n\nRef: ${booking.bookingId}\nDate: ${booking.eventDate}\nTotal: RM ${booking.totalAmount.toLocaleString()}\nStatus: ✅ PAID IN FULL\n\n📄 View & Print Official Receipt:\n${receiptUrl}\n\nThank you! — Nizar Naseer Studio`;
-      const clientWaUrl = `https://wa.me/${(booking.clientPhone||'').replace(/[^0-9]/g,'')}?text=${encodeURIComponent(clientWaMsg)}`;
+      const clientWaUrl = `https://wa.me/${rawClientWa || photographerPhone}?text=${encodeURIComponent(clientWaMsg)}`;
 
       return res.status(200).json({ ok: true, booking, receiptUrl, clientWaUrl, clientWaMsg });
     }

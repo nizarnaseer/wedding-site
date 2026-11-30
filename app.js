@@ -1512,8 +1512,9 @@ async function confirmModalDepositPayment() {
       }).catch(() => {});
     } catch(e) {}
 
-    // Generate official invoice link
-    const invoiceUrl = `${window.location.origin}/invoice.html?type=invoice&ref=${b.ref}&name=${encodeURIComponent(b.name)}&couple=${encodeURIComponent(b.coupleLabel||'')}&email=${encodeURIComponent(b.email)}&phone=${encodeURIComponent(b.phone)}&pkg=${encodeURIComponent(activePackage.name)}&total=${b.totalAmt}&deposit=${b.depositAmt}&date=${encodeURIComponent(b.datesBlock)}&location=${encodeURIComponent(b.location||'')}`;
+    // Generate official invoice link (Clean canonical URL)
+    const CANONICAL_SITE = 'https://weddingclicks.us';
+    const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(b.ref)}`;
 
     // 3. Email deposit invoice via Web3Forms (to client & photographer)
     if (w3fKey && b.email) {
@@ -1586,12 +1587,11 @@ async function confirmModalDepositPayment() {
       `💵 Remaining Balance: RM ${(b.totalAmt - b.depositAmt).toLocaleString()}\n` +
       `🧾 Txn ID: \`${txnId}\`\n` +
       `⏱ Time: ${nowStr}\n` +
-      `📍 Location: ${b.location || 'Not provided'}${b.travelFeeAmount > 0 ? ` (Travel: RM ${b.travelFeeAmount} + Hotel: RM ${b.hotelFee})` : ''}\n` +
+      `📍 Location: ${b.location || 'Parit Buntar / Client Location'}${b.travelFeeAmount > 0 ? ` (Travel: RM ${b.travelFeeAmount} + Hotel: RM ${b.hotelFee})` : ''}\n` +
       `📅 Dates:\n${b.eventDetails.map(e => '  ' + e).join('\n')}\n` +
-      `📝 Notes: ${b.notes || 'None'}\n` +
+      (b.notes && b.notes !== 'None' ? `📝 Notes: ${b.notes}\n` : '') +
       `━━━━━━━━━━━━━━\n` +
       `📄 Official Invoice (PDF):\n${invoiceUrl}\n\n` +
-      `📅 Add to Google Calendar:\n${gcalLink}\n\n` +
       `Deposit verified via instant gateway. Slot secured!`;
 
     window.open(`https://wa.me/${PHOTOGRAPHER}?text=${encodeURIComponent(waMsg)}`, '_blank');
@@ -1702,13 +1702,19 @@ async function triggerPaymentReminder(data) {
   const isDeposit = data.type === 'deposit';
   const firstName = (data.name || 'Valued Client').split(' ')[0];
   const photographerPhone = '601118736810';
-  const cleanClientPhone = (data.phone || '').replace(/[^0-9]/g, '');
+  let rawPhone = (data.phone || '').replace(/[^0-9]/g, '');
+  if (rawPhone.startsWith('0')) rawPhone = '60' + rawPhone.substring(1);
+  if (!rawPhone.startsWith('60') && rawPhone.length <= 10) rawPhone = '60' + rawPhone;
+  const cleanClientPhone = rawPhone || photographerPhone;
+
+  const CANONICAL_SITE = 'https://weddingclicks.us';
+  const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(data.ref)}&pay=balance`;
 
   const waReminderMsg = isDeposit
-    ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is pending to confirm your slot.\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
-    : `⚡ *Balance Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your remaining balance payment of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is due before your event date.\n\nKindly transfer and send payment slip here to confirm. Thank you! — Nizar Naseer Studio`;
+    ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is pending to confirm your slot.\n\n👉 Pay Online:\n${payUrl}\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
+    : `⚡ *Balance Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your remaining balance payment of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is due before your event date.\n\n👉 Pay Balance Online:\n${payUrl}\n\n(You can pay via FPX Online Banking, DuitNow QR, or Card. Your Tax Receipt will be generated immediately.)\n\nThank you! — Nizar Naseer Studio 🙏`;
 
-  const waClientUrl = `https://wa.me/${cleanClientPhone || photographerPhone}?text=${encodeURIComponent(waReminderMsg)}`;
+  const waClientUrl = `https://wa.me/${cleanClientPhone}?text=${encodeURIComponent(waReminderMsg)}`;
 
   // Also call backend to trigger API reminders & send email
   fetch(`/api/payment-reminders?test=1&minutes=1&ref=${data.ref}`).catch(() => {});
