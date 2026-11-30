@@ -118,9 +118,11 @@ module.exports = async (req, res) => {
           ? `⏰ [Payment Reminder] Deposit Payment Required — ${b.packageName} (${b.bookingId})`
           : `⚡ [Payment Reminder] Balance Payment Due — ${b.packageName} (${b.bookingId})`;
 
+        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
+
         const testMsg = isDepositPending
-          ? `Assalamualaikum ${firstName},\n\n[REMINDER: Deposit Payment Pending]\nYour booking deposit of RM ${depositAmt} for ${b.packageName} is required to secure your date.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💳 Deposit Due : RM ${depositAmt}\n\nPlease complete your deposit to lock in your slot.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`
-          : `Assalamualaikum ${firstName},\n\n[REMINDER: Balance Payment Due]\nYour deposit has been verified. Gentle reminder that your remaining balance payment of ${balanceStr} for ${b.packageName} is due.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💰 Balance Due : ${balanceStr}\n\nPlease make payment and share receipt with Nizar Naseer Studio.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`;
+          ? `Assalamualaikum ${firstName},\n\n[REMINDER: Deposit Payment Pending]\nYour booking deposit of RM ${depositAmt} for ${b.packageName} is required to secure your date.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💳 Deposit Due : RM ${depositAmt}\n\n👉 Pay Deposit Online:\n${payUrl}\n\nPlease complete your deposit to lock in your slot.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`
+          : `Assalamualaikum ${firstName},\n\n[REMINDER: Balance Payment Due]\nGentle reminder that your remaining balance payment of ${balanceStr} for ${b.packageName} is due.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💰 Total Price : RM ${(b.totalAmount||0).toLocaleString()}\n💳 Deposit Paid: RM ${depositAmt.toLocaleString()}\n📊 Balance Due : ${balanceStr}\n\n👉 Pay Remaining Balance Online:\n${payUrl}\n\nPlease complete payment to finalize your session.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`;
 
         // Send email to client AND photographer copy
         await sendEmail(b.clientEmail, testSub, testMsg);
@@ -130,8 +132,8 @@ module.exports = async (req, res) => {
 
         // WhatsApp message
         const clientWa = isDepositPending
-          ? `⏰ *Deposit Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${depositAmt}* for *${b.packageName}* is pending to confirm your slot.\nRef: ${b.bookingId}\nDate: ${b.eventDate}\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
-          : `⚡ *Balance Payment Reminder (${testWindowMinutes} Min Test)*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your balance payment of ${balanceStr} for *${b.packageName}* is due.\nRef: ${b.bookingId}\nDate: ${b.eventDate}\n\nKindly transfer to secure your session. Thank you! — Nizar Naseer Studio`;
+          ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${depositAmt}* for *${b.packageName}* is pending to confirm your slot.\n\nRef: ${b.bookingId}\nDate: ${b.eventDate}\nTotal: RM ${(b.totalAmount||0).toLocaleString()}\nDeposit Due: RM ${depositAmt}\n\n👉 Pay Online:\n${payUrl}\n\nThank you! — Nizar Naseer Studio`
+          : `⚡ *Balance Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your balance payment of *${balanceStr}* for *${b.packageName}* is due.\n\nRef: ${b.bookingId}\nDate: ${b.eventDate}\nTotal Price: RM ${(b.totalAmount||0).toLocaleString()}\nDeposit Paid: RM ${depositAmt.toLocaleString()}\nBalance Due: *${balanceStr}*\n\n👉 Pay Balance Online:\n${payUrl}\n\nThank you! — Nizar Naseer Studio`;
 
         if (b.clientPhone) {
           await sendWhatsApp(b.clientPhone, clientWa);
@@ -163,7 +165,8 @@ module.exports = async (req, res) => {
 
       // ── 7 DAYS BEFORE: Full payment request ──────────────────────────────
       if (daysUntil === 7 && !b.reminder7Sent) {
-        const subject7 = `⏰ Balance Payment Due — ${b.packageName} (${b.bookingId})`;
+        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
+        const subject7 = `⏰ 7 Days Until Your Event — Balance Payment Due (${b.bookingId})`;
         const msg7 =
 `Assalamualaikum ${firstName},
 
@@ -171,20 +174,24 @@ We hope you are well and excited for your upcoming event! 🌟
 
 This is a gentle reminder that your balance payment for your Nizar Naseer Studio booking is due.
 
-📋 Booking Reference : ${b.bookingId}
-📦 Package           : ${b.packageName}
-📅 Event Date        : ${b.eventDate}
-📍 Location          : ${b.location || 'As discussed'}
-💰 Balance Due       : ${balanceStr}
+📋 Booking Reference   : ${b.bookingId}
+📦 Package             : ${b.packageName}
+📅 Event Date          : ${b.eventDate}
+📍 Location            : ${b.location || 'As discussed'}
 
-Your event is in 7 days — please complete your full payment to secure your booking.
+💰 Total Package Price : RM ${(b.totalAmount || 0).toLocaleString()}
+💳 Deposit Verified    : RM ${(b.depositAmount || 0).toLocaleString()}
+📊 Remaining Balance   : ${balanceStr}
 
-To pay, please transfer to:
+👉 Pay Remaining Balance Online Securely:
+${payUrl}
+
+You can pay instantly via FPX Online Banking, DuitNow QR, or Credit/Debit Card. An official Tax Receipt will be generated and emailed immediately.
+
+Or transfer directly:
 Bank    : ${process.env.BANK_NAME || 'Maybank'}
-Account : ${process.env.BANK_ACCOUNT || 'Please contact us'}
+Account : ${process.env.BANK_ACCOUNT || '158172900000'}
 Name    : Nizar Naseer
-
-After payment, kindly send proof of payment via WhatsApp to +${photographerPhone}.
 
 If you have any questions, please don't hesitate to reach out.
 
@@ -201,7 +208,7 @@ weddingclicks.us`;
           `⏰ *Balance Payment Reminder Sent*\n━━━━━━━━━━━━━━\n` +
           `👤 Client : ${displayName}\n📦 Package: ${b.packageName}\n📅 Event  : ${b.eventDate}\n💰 Balance: ${balanceStr}\n\n` +
           `✉️ Email reminder auto-sent to ${b.clientEmail}\n\n` +
-          `Tap to also send via WA:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`Assalamualaikum ${firstName}! 🌟 Gentle reminder — your balance payment of ${balanceStr} for your ${b.packageName} on ${b.eventDate} is due in 7 days. Please transfer and send proof to this number. Thank you! 🙏 — Nizar Naseer Studio`)}`;
+          `Tap to also send via WA:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`Assalamualaikum ${firstName}! 🌟 Gentle reminder that your balance payment of ${balanceStr} for ${b.packageName} (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}) is due.\n\n👉 Pay securely online:\n${payUrl}\n\nThank you! 🙏 — Nizar Naseer Studio`)}`;
 
         await sendEmail(photographerEmail, `⏰ [7 DAYS] Balance reminder sent — ${displayName}`, waMsg7);
 
@@ -213,26 +220,31 @@ weddingclicks.us`;
 
       // ── 1 DAY BEFORE: Last chance ────────────────────────────────────────
       else if (daysUntil === 1 && !b.reminder1Sent) {
+        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
         const subject1 = `🚨 LAST CHANCE — Balance Payment Due Tomorrow (${b.bookingId})`;
         const msg1 =
 `Assalamualaikum ${firstName},
 
 ⚠️ This is your FINAL reminder — your event is TOMORROW and your balance payment has not been received.
 
-📋 Booking Reference : ${b.bookingId}
-📦 Package           : ${b.packageName}
-📅 Event Date        : ${b.eventDate} (TOMORROW)
-💰 Balance Due       : ${balanceStr}
+📋 Booking Reference   : ${b.bookingId}
+📦 Package             : ${b.packageName}
+📅 Event Date          : ${b.eventDate} (TOMORROW)
 
-Please complete your payment IMMEDIATELY to avoid cancellation of your booking.
+💰 Total Package Price : RM ${(b.totalAmount || 0).toLocaleString()}
+💳 Deposit Verified    : RM ${(b.depositAmount || 0).toLocaleString()}
+📊 Balance Due         : ${balanceStr}
+
+👉 Pay Remaining Balance Online Now:
+${payUrl}
+
+Please complete your payment immediately to confirm your booking and avoid cancellation.
 
 Bank    : ${process.env.BANK_NAME || 'Maybank'}
-Account : ${process.env.BANK_ACCOUNT || 'Please contact us'}
+Account : ${process.env.BANK_ACCOUNT || '158172900000'}
 Name    : Nizar Naseer
 
 After payment, please send proof via WhatsApp to +${photographerPhone} urgently.
-
-Failure to complete payment by tonight may result in your booking being cancelled.
 
 Thank you,
 Nizar Naseer Studio
@@ -244,7 +256,7 @@ weddingclicks.us`;
           `🚨 *LAST CHANCE — Tomorrow's Event*\n━━━━━━━━━━━━━━\n` +
           `👤 Client : ${displayName}\n📦 Package: ${b.packageName}\n📅 Event  : ${b.eventDate} (TOMORROW)\n💰 Balance: ${balanceStr}\n\n` +
           `✉️ Last-chance email sent to ${b.clientEmail}\n\n` +
-          `Send WA now:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`🚨 Assalamualaikum ${firstName}! URGENT — your event is TOMORROW and your balance of ${balanceStr} has not been received. Please transfer immediately and send proof to this number. Failure to pay may result in cancellation. — Nizar Naseer Studio`)}`;
+          `Send WA now:\nhttps://wa.me/${b.clientPhone}?text=${encodeURIComponent(`🚨 Assalamualaikum ${firstName}! URGENT — your event is TOMORROW and your balance of ${balanceStr} has not been received (Total: RM ${(b.totalAmount||0).toLocaleString()}, Deposit: RM ${(b.depositAmount||0).toLocaleString()}).\n\n👉 Pay online now:\n${payUrl}\n\nThank you! — Nizar Naseer Studio`)}`;
 
         await sendEmail(photographerEmail, `🚨 [1 DAY] Last chance — ${displayName}`, waMsg1);
 

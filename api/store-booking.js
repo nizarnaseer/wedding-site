@@ -182,7 +182,7 @@ module.exports = async (req, res) => {
       booking.paymentStatus = 'full_paid';
       booking.fullPaidAt = new Date().toISOString();
       booking.balance = 0;
-      await redis('SET', `booking:${ref}`, JSON.stringify(booking));
+      await redis('SET', `booking:${cleanRef}`, JSON.stringify(booking));
 
       const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${booking.bookingId}&name=${encodeURIComponent(booking.clientName)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.clientEmail)}&phone=${encodeURIComponent(booking.clientPhone)}&pkg=${encodeURIComponent(booking.packageName)}&total=${booking.totalAmount}&deposit=${booking.totalAmount}&date=${encodeURIComponent(booking.eventDate)}&location=${encodeURIComponent(booking.location||'')}`;
 
