@@ -1547,6 +1547,17 @@ async function confirmModalDepositPayment() {
     }
 
     // 4. Auto-add to Google Calendar
+    const gcalDate = (selectedDates[0] || '').replace(/-/g, '');
+    let gcalNextDay = gcalDate;
+    try {
+      const dt = new Date(selectedDates[0] + 'T00:00:00');
+      dt.setDate(dt.getDate() + 1);
+      gcalNextDay = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
+    } catch(e) {}
+    const gcalTitle = encodeURIComponent(`[${b.ref}] ${b.name} — ${activePackage.name}`);
+    const gcalDetails = encodeURIComponent(`Ref: ${b.ref}\nClient: ${b.name} (${b.phone})\nPackage: ${activePackage.name}\nDeposit: RM ${b.depositAmt} (Verified)\nInvoice: ${invoiceUrl}\nTxn: ${txnId}`);
+    const gcalLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gcalTitle}&dates=${gcalDate}/${gcalNextDay}&details=${gcalDetails}&location=${encodeURIComponent(b.location||'Malaysia')}`;
+
     fetch('/api/add-calendar-event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1580,6 +1591,7 @@ async function confirmModalDepositPayment() {
       `📝 Notes: ${b.notes || 'None'}\n` +
       `━━━━━━━━━━━━━━\n` +
       `📄 Official Invoice (PDF):\n${invoiceUrl}\n\n` +
+      `📅 Add to Google Calendar:\n${gcalLink}\n\n` +
       `Deposit verified via instant gateway. Slot secured!`;
 
     window.open(`https://wa.me/${PHOTOGRAPHER}?text=${encodeURIComponent(waMsg)}`, '_blank');
@@ -1594,7 +1606,10 @@ async function confirmModalDepositPayment() {
       `<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ${b.depositAmt}</span></div>` +
       `<div>💰 <strong>Remaining Balance:</strong> RM ${(b.totalAmt - b.depositAmt).toLocaleString()}</div>` +
       `</div>` +
-      `<a href="${invoiceUrl}" target="_blank" class="btn btn-solid" style="display:inline-block;padding:11px 22px;text-decoration:none;margin:8px 0;font-size:0.85rem;">📄 View &amp; Print Official Invoice (PDF)</a><br/>` +
+      `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0;">` +
+      `<a href="${invoiceUrl}" target="_blank" class="btn btn-solid" style="display:inline-block;padding:11px 20px;text-decoration:none;font-size:0.85rem;">📄 View &amp; Print Official Invoice (PDF)</a>` +
+      `<a href="${gcalLink}" target="_blank" class="btn" style="background:#4285f4;color:#fff;border:none;display:inline-block;padding:11px 20px;text-decoration:none;font-size:0.85rem;border-radius:8px;">📅 Add to Google Calendar</a>` +
+      `</div>` +
       `<small style="color:var(--muted);font-size:0.75rem;">Official invoice emailed to ${b.email} &amp; WhatsApp dispatched.</small>`;
 
     // 7. Start 60-second live test reminder countdown for balance payment!

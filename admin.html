@@ -2454,6 +2454,48 @@
     }).join('');
   }
 
+  function buildGoogleCalendarUrl(b) {
+    const title = `[${b.ref}] ${b.name}${b.couple ? ' (' + b.couple + ')' : ''} — ${b.package || 'Photography'}`;
+    const rawDate = b.date || '';
+    let startStr = '', endStr = '';
+    const match = rawDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (match) {
+      const y = match[1], m = match[2], d = match[3];
+      startStr = `${y}${m}${d}`;
+      const dt = new Date(`${y}-${m}-${d}T00:00:00`);
+      dt.setDate(dt.getDate() + 1);
+      endStr = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
+    } else {
+      const parsed = new Date(rawDate.split('@')[0].trim());
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        startStr = `${y}${m}${d}`;
+        const dt = new Date(parsed);
+        dt.setDate(dt.getDate() + 1);
+        endStr = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
+      } else {
+        const dt = new Date();
+        const y = dt.getFullYear(), m = String(dt.getMonth()+1).padStart(2,'0'), d = String(dt.getDate()).padStart(2,'0');
+        startStr = `${y}${m}${d}`;
+        endStr = `${y}${m}${d}`;
+      }
+    }
+    const details = [
+      `Ref: ${b.ref}`,
+      `Client: ${b.name}`,
+      `Phone: ${b.phone || 'Not provided'}`,
+      `Email: ${b.email || 'Not provided'}`,
+      `Package: ${b.package || ''}`,
+      `Price: RM ${(b.totalAmount || 0).toLocaleString()}`,
+      `Deposit: RM ${(b.depositAmount || 0).toLocaleString()}`,
+      `Location: ${b.location || 'Not provided'}`,
+      `Notes: ${b.notes || 'None'}`
+    ].join('\n');
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startStr}/${endStr}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(b.location || 'Malaysia')}`;
+  }
+
   function selectBookingDetail(refId) {
     document.querySelectorAll('.booking-item-card').forEach(c => c.classList.remove('selected'));
     const card = document.getElementById('bcard-' + refId);
@@ -2479,9 +2521,10 @@
     const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
 
-    // Official Invoice & Receipt URLs
+    // Official Invoice, Receipt & Google Calendar URLs
     const invoiceUrl = `/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${depositAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
     const receiptUrl = `/invoice.html?type=receipt&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${totalAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
+    const gcalUrl = buildGoogleCalendarUrl(booking);
 
     let actionButtonsHTML = '';
     if(booking.status === 'pending' || booking.status === 'deposit_pending') {
@@ -2520,6 +2563,9 @@
           </a>
           <a href="${receiptUrl}" target="_blank" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.8rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;">
             🧾 View Receipt
+          </a>
+          <a href="${gcalUrl}" target="_blank" style="background:#4285f4;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:0.8rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
+            📅 Add to Google Calendar
           </a>
         </div>
       </div>

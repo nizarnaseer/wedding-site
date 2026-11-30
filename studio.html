@@ -1000,6 +1000,17 @@
       }).catch(() => {});
 
       // 4. Auto-add to Google Calendar
+      const gcalDate = (b.date || '').replace(/-/g, '');
+      let gcalNextDay = gcalDate;
+      try {
+        const dt = new Date(b.date + 'T00:00:00');
+        dt.setDate(dt.getDate() + 1);
+        gcalNextDay = `${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,'0')}${String(dt.getDate()).padStart(2,'0')}`;
+      } catch(e) {}
+      const gcalTitle = encodeURIComponent(`[STD:${b.ref}] ${b.name} — Concept ${b.concept}`);
+      const gcalDetails = encodeURIComponent(`Ref: ${b.ref}\nClient: ${b.name} (${b.phone})\nSlot: ${b.dateF} @ ${b.time}\nConcept: ${b.concept}\nPax: ${b.pax}\nDeposit: RM ${b.depositAmt} (Verified)\nInvoice: ${invoiceUrl}`);
+      const gcalLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gcalTitle}&dates=${gcalDate}/${gcalNextDay}&details=${gcalDetails}&location=${encodeURIComponent('Nizar Naseer Studio')}`;
+
       fetch('/api/add-calendar-event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1025,6 +1036,7 @@
         '⏱ Time: ' + nowStr + '\n\n' +
         '━━━━━━━━━━━━━━\n' +
         '📄 Official Invoice (PDF):\n' + invoiceUrl + '\n\n' +
+        '📅 Add to Google Calendar:\n' + gcalLink + '\n\n' +
         'Deposit verified via instant gateway. Slot officially confirmed!';
 
       window.open('https://wa.me/' + PHOTOGRAPHER_WA + '?text=' + encodeURIComponent(ownerMsg), '_blank');
@@ -1040,7 +1052,10 @@
         '<div>💳 <strong>Deposit Paid:</strong> <span style="color:var(--gold);font-weight:700;">RM ' + b.depositAmt + '</span></div>' +
         '<div>💰 <strong>Balance Due:</strong> RM 100 upon arrival at studio</div>' +
         '</div>' +
-        '<a href="' + invoiceUrl + '" target="_blank" class="btn-book" style="display:inline-block;text-decoration:none;padding:10px 24px;margin:8px auto;max-width:320px;font-size:0.88rem;">📄 View &amp; Print Official Invoice (PDF)</a><br/>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px auto;max-width:440px;">' +
+        '<a href="' + invoiceUrl + '" target="_blank" class="btn-book" style="display:inline-block;text-decoration:none;padding:10px 18px;font-size:0.85rem;">📄 View Invoice</a>' +
+        '<a href="' + gcalLink + '" target="_blank" class="btn-book" style="display:inline-block;text-decoration:none;padding:10px 18px;background:#4285f4;border-color:#4285f4;color:#fff;font-size:0.85rem;">📅 Add to Calendar</a>' +
+        '</div>' +
         '<small style="color:var(--muted);font-size:0.75rem;">Official invoice emailed to ' + b.email + ' &amp; WhatsApp dispatched.</small>';
 
       // 7. Start 60-second live test reminder countdown for balance!
