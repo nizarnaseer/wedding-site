@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Client Wedding Gallery — Nizar Naseer Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #121216;
+      --surface-2: #1a1a20;
+      --gold: #c9a96e;
+      --gold-dim: rgba(201, 169, 110, 0.16);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3efe9;
+      --muted: #9a9690;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── TOP COUNTDOWN BANNER ── */
+    .countdown-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 12, 15, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.25);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .countdown-bar.urgent {
+      border-bottom-color: rgba(239, 68, 68, 0.5);
+      background: rgba(28, 12, 14, 0.95);
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+    .role-pill {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid rgba(201, 169, 110, 0.35);
+      font-weight: 600;
+    }
+    .role-pill.family {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .countdown-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .cd-label { color: var(--muted); font-size: 0.75rem; }
+    .cd-digits {
+      display: flex;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-unit {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      text-align: center;
+      min-width: 44px;
+    }
+    .cd-unit strong { display: block; font-size: 0.88rem; color: var(--gold); line-height: 1.1; }
+    .cd-unit span { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
+    .countdown-bar.urgent .cd-unit strong { color: #fca5a5; }
+
+    /* ── HERO & TOOLBAR ── */
+    .container { max-width: 1320px; margin: 0 auto; padding: 28px 20px 80px; }
+    .gallery-hero {
+      text-align: center;
+      padding: 18px 10px 26px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .gallery-hero .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .gallery-hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4.5vw, 3.3rem);
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .gallery-hero .meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--gold); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4b475, #b6914c);
+      color: #0b0b0d;
+      border-color: transparent;
+    }
+    .btn-gold:hover { filter: brightness(1.08); color: #0b0b0d; }
+    .btn-green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .btn-green:hover { background: rgba(34, 197, 94, 0.25); }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .filter-pills { display: flex; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* ── GRID ── */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .photo-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .photo-card:hover { border-color: rgba(201, 169, 110, 0.55); transform: translateY(-2px); }
+    .photo-card.selected { border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(201, 169, 110, 0.25); }
+    .photo-card.is-private img { opacity: 0.55; filter: grayscale(25%); }
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .photo-card:hover img { transform: scale(1.03); }
+
+    .card-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .select-box {
+      pointer-events: auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(10, 10, 12, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      color: #0b0b0d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-card.selected .select-box {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+    .private-badge {
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .card-actions {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 10px 10px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.86), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+    .mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(16, 16, 20, 0.82);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .mini-btn.private-active {
+      background: rgba(239, 68, 68, 0.85);
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    /* ── FLOATING SELECTION BAR ── */
+    .selection-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      background: #18181f;
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+      max-width: 94vw;
+    }
+    .selection-bar.show { display: flex; }
+
+    /* ── MODALS & LIGHTBOX ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid rgba(201, 169, 110, 0.35);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .modal-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .share-input-wrap {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .share-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--gold);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.96);
+      z-index: 250;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .lightbox.show { display: flex; }
+    .lb-top, .lb-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .lb-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 10px 44px;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(20, 20, 24, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    .lb-prev { left: 6px; }
+    .lb-next { right: 6px; }
+
+    .state-box {
+      max-width: 540px;
+      margin: 70px auto;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 26px;
+    }
+    .state-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--gold);
+    }
+    .state-box p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px; }
+
+    .zip-progress {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 300;
+      background: #141418;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      min-width: 260px;
+      display: none;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.7);
+    }
+    .zip-progress.show { display: block; }
+    .progress-track {
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live 30-Day Countdown Header -->
+  <header class="countdown-bar" id="countdownBar">
+    <div class="brand-mini">
+      <span>Nizar Naseer Studio</span>
+      <span class="role-pill" id="rolePill">Loading…</span>
+    </div>
+    <div class="countdown-box" id="countdownBox" style="display:none;">
+      <span class="cd-label">⏳ Access expires in:</span>
+      <div class="cd-digits">
+        <div class="cd-unit"><strong id="cdDays">00</strong><span>Days</span></div>
+        <div class="cd-unit"><strong id="cdHours">00</strong><span>Hrs</span></div>
+        <div class="cd-unit"><strong id="cdMins">00</strong><span>Min</span></div>
+        <div class="cd-unit"><strong id="cdSecs">00</strong><span>Sec</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="mainContainer">
+    <div class="state-box" id="loadingBox">
+      <h2>Loading Your Gallery…</h2>
+      <p>Verifying access link and retrieving your photos securely.</p>
+    </div>
+  </main>
+
+  <!-- Floating Bulk Selection Bar -->
+  <div class="selection-bar" id="selectionBar">
+    <strong id="selectedCountLabel" style="color:var(--gold);font-size:0.84rem;">0 selected</strong>
+    <button class="btn" id="btnBulkPrivate" style="display:none;" onclick="bulkSetPrivacy(true)">🔒 Make Private</button>
+    <button class="btn" id="btnBulkPublic" style="display:none;" onclick="bulkSetPrivacy(false)">👁️ Make Public</button>
+    <button class="btn btn-gold" onclick="downloadSelectedZip()">⬇️ Download Selected (.zip)</button>
+    <button class="btn" onclick="clearSelection()">✕ Clear</button>
+  </div>
+
+  <!-- Family Share Modal -->
+  <div class="modal-overlay" id="familyModal">
+    <div class="modal-card">
+      <h3>👨‍👩‍👧‍👦 Family &amp; Friends Share Link</h3>
+      <p style="color:var(--muted);font-size:0.85rem;line-height:1.55;">
+        Anyone with this Family Link can view and download all <strong>public</strong> photos for the remaining duration of your 1-month countdown.
+        <span id="familyPrivateNote" style="color:#fca5a5;display:block;margin-top:6px;"></span>
+      </p>
+      <div class="share-input-wrap">
+        <input type="text" class="share-input" id="familyUrlInput" readonly/>
+        <button class="btn btn-gold" onclick="copyFamilyUrl()">Copy</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="shareFamilyWhatsApp()">💬 Share on WhatsApp</button>
+          <button class="btn" onclick="generateFamilyLink(true)" title="Invalidates the old family link and creates a new one">🔄 New Link</button>
+        </div>
+        <button class="btn" onclick="closeFamilyModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-top">
+      <div id="lbCounter" style="font-size:0.85rem;color:var(--muted);">1 / 1</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn" id="lbPrivacyBtn" style="display:none;" onclick="toggleCurrentLightboxPrivacy()">🔒 Make Private</button>
+        <button class="btn btn-gold" onclick="downloadCurrentLightbox()">⬇️ Download</button>
+        <button class="btn" onclick="closeLightbox()">✕ Close</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" onclick="navLightbox(-1)">‹</button>
+      <img id="lbImg" src="" alt="Wedding Photo"/>
+      <button class="lb-nav lb-next" onclick="navLightbox(1)">›</button>
+    </div>
+    <div class="lb-bottom">
+      <span id="lbName" style="font-size:0.8rem;color:var(--muted);"></span>
+      <span style="font-size:0.75rem;color:var(--muted);">Use ← / → arrow keys to browse</span>
+    </div>
+  </div>
+
+  <!-- ZIP Download Progress Toast -->
+  <div class="zip-progress" id="zipProgress">
+    <div style="font-size:0.83rem;font-weight:600;color:#fff;" id="zipStatus">Preparing ZIP download…</div>
+    <div class="progress-track"><div class="progress-fill" id="zipBar"></div></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const galleryId = (params.get('id') || '').trim().toUpperCase();
+    const masterKey = (params.get('key') || '').trim();
+    const shareToken = (params.get('share') || '').trim();
+
+    let galleryState = null;
+    let selectedIds = new Set();
+    let currentFilter = 'all'; // all | public | private
+    let currentLbIndex = 0;
+    let visibleList = [];
+    let countdownTimer = null;
+
+    function thumbUrl(url) {
+      if (url && url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/f_auto,q_auto,w_800/');
+      }
+      return url;
+    }
+
+    async function initGallery() {
+      if (!galleryId || (!masterKey && !shareToken)) {
+        renderError('Invalid Gallery Link', 'Please open the exact link sent to your email or shared by the couple.');
+        return;
+      }
+      try {
+        const qs = new URLSearchParams({ action: 'client_get', id: galleryId });
+        if (masterKey) qs.set('key', masterKey);
+        if (shareToken) qs.set('share', shareToken);
+
+        const res = await fetch('/api/gallery?' + qs.toString());
+        const data = await res.json();
+        if (!res.ok) {
+          renderError('Access Denied', data.error || 'Unable to load this gallery.');
+          return;
+        }
+
+        galleryState = data;
+        setupRoleHeader();
+        startCountdown(data.expiresAt);
+
+        if (data.expired) {
+          renderExpired(data);
+          return;
+        }
+
+        renderGallery();
+      } catch (err) {
+        renderError('Connection Error', 'Could not load the gallery. Please try again in a moment.');
+      }
+    }
+
+    function setupRoleHeader() {
+      const pill = document.getElementById('rolePill');
+      if (galleryState.role === 'client') {
+        pill.textContent = 'Client Master Link';
+        pill.classList.remove('family');
+      } else {
+        pill.textContent = 'Family & Friends View';
+        pill.classList.add('family');
+      }
+    }
+
+    function startCountdown(expiresAt) {
+      const box = document.getElementById('countdownBox');
+      const bar = document.getElementById('countdownBar');
+      box.style.display = 'flex';
+      const target = new Date(expiresAt).getTime();
+
+      function tick() {
+        const diff = Math.max(0, target - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('cdDays').textContent  = String(d).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdMins').textContent  = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').textContent  = String(s).padStart(2, '0');
+
+        if (d <= 2) bar.classList.add('urgent');
+        if (diff <= 0 && countdownTimer) {
+          clearInterval(countdownTimer);
+          renderExpired(galleryState);
+        }
+      }
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    function renderError(title, message) {
+      document.getElementById('rolePill').textContent = 'Unavailable';
+      document.getElementById('mainContainer').innerHTML = `
+        <div class="state-box">
+          <h2>${title}</h2>
+          <p>${message}</p>
+          <a href="https://weddingclicks.us" class="btn btn-gold">← Return to Nizar Naseer Studio</a>
+        </div>`;
+    }
+
+    function renderExpired(data) {
+      const expStr = data?.expiresAt
+        ? new Date(data.expiresAt).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' })
+        : '';
+      document.getElementById('mainContainer').innerHTML = `
+        <div class="state-box">
+          <h2>⏳ 1-Month Viewing Window Expired</h2>
+          <p>
+            The gallery for <strong>${data?.coupleName || 'this wedding'}</strong> expired on <strong>${expStr}</strong>
+            and has been automatically locked.<br/><br/>
+            Need a quick extension or re-upload? Reach out to Nizar Naseer Studio on WhatsApp.
+          </p>
+          <a href="https://wa.me/601118736810?text=${encodeURIComponent('Hi Nizar Naseer Studio, I would like to request an extension for gallery ' + galleryId)}" target="_blank" class="btn btn-gold">💬 Contact Studio on WhatsApp</a>
+        </div>`;
+    }
+
+    function getFilteredPhotos() {
+      const photos = galleryState.photos || [];
+      if (galleryState.role !== 'client') return photos;
+      if (currentFilter === 'private') return photos.filter(p => p.isPrivate);
+      if (currentFilter === 'public') return photos.filter(p => !p.isPrivate);
+      return photos;
+    }
+
+    function renderGallery() {
+      const isClient = galleryState.role === 'client';
+      const photos = galleryState.photos || [];
+      const privCount = photos.filter(p => p.isPrivate).length;
+      const pubCount = photos.length - privCount;
+      const expStr = new Date(galleryState.expiresAt).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+      visibleList = getFilteredPhotos();
+
+      const main = document.getElementById('mainContainer');
+      main.innerHTML = `
+        <section class="gallery-hero">
+          <div class="eyebrow">Private Wedding Collection • ${galleryState.id}</div>
+          <h1>${galleryState.coupleName}</h1>
+          <div class="meta">
+            <span>📸 ${photos.length} Photos</span>
+            ${galleryState.eventDate ? `<span>📅 ${galleryState.eventDate}</span>` : ''}
+            <span>⏳ Available until ${expStr}</span>
+            ${isClient && privCount > 0 ? `<span style="color:#fca5a5;">🔒 ${privCount} Private (hidden from family)</span>` : ''}
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-gold" onclick="downloadAllVisibleZip()">⬇️ Download All (${visibleList.length}) as ZIP</button>
+            <button class="btn" onclick="toggleSelectAll()">☑️ Select All</button>
+            ${isClient && galleryState.fullResUrl ? `<a class="btn btn-amber" href="${galleryState.fullResUrl}" target="_blank" rel="noopener">📦 Full-Res Print Originals</a>` : ''}
+          </div>
+
+          <div class="toolbar-group">
+            ${isClient ? `
+              <div class="filter-pills">
+                <button class="pill ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">All (${photos.length})</button>
+                <button class="pill ${currentFilter==='public'?'active':''}" onclick="setFilter('public')">Family Visible (${pubCount})</button>
+                <button class="pill ${currentFilter==='private'?'active':''}" onclick="setFilter('private')">🔒 Private (${privCount})</button>
+              </div>
+              <button class="btn btn-green" onclick="generateFamilyLink(false)">👨‍👩‍👧‍👦 Generate Family Share Link</button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="photo-grid" id="photoGrid">
+          ${visibleList.map((p, idx) => `
+            <div class="photo-card ${selectedIds.has(p.id)?'selected':''} ${p.isPrivate?'is-private':''}" onclick="openLightbox(${idx})">
+              <div class="card-top">
+                <div class="select-box" onclick="event.stopPropagation(); toggleSelect('${p.id}')">${selectedIds.has(p.id)?'✓':''}</div>
+                ${p.isPrivate ? '<span class="private-badge">🔒 PRIVATE</span>' : ''}
+              </div>
+              <img src="${thumbUrl(p.url)}" alt="${p.name}" loading="lazy"/>
+              <div class="card-actions" onclick="event.stopPropagation()">
+                ${isClient ? `
+                  <button class="mini-btn ${p.isPrivate?'private-active':''}" onclick="toggleSinglePrivacy('${p.id}', ${!p.isPrivate})">
+                    ${p.isPrivate ? '👁️ Make Public' : '🔒 Make Private'}
+                  </button>
+                ` : '<span></span>'}
+                <button class="mini-btn" onclick="downloadSinglePhoto('${p.url}', '${p.name.replace(/'/g, '')}')">⬇️ Save</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      updateSelectionBar();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      renderGallery();
+    }
+
+    function toggleSelect(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      renderGallery();
+    }
+
+    function toggleSelectAll() {
+      const list = getFilteredPhotos();
+      const allSelected = list.length > 0 && list.every(p => selectedIds.has(p.id));
+      if (allSelected) list.forEach(p => selectedIds.delete(p.id));
+      else list.forEach(p => selectedIds.add(p.id));
+      renderGallery();
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      renderGallery();
+    }
+
+    function updateSelectionBar() {
+      const bar = document.getElementById('selectionBar');
+      const count = selectedIds.size;
+      const isClient = galleryState && galleryState.role === 'client';
+      document.getElementById('selectedCountLabel').textContent = `${count} selected`;
+      document.getElementById('btnBulkPrivate').style.display = isClient ? 'inline-flex' : 'none';
+      document.getElementById('btnBulkPublic').style.display  = isClient ? 'inline-flex' : 'none';
+      bar.classList.toggle('show', count > 0);
+    }
+
+    async function toggleSinglePrivacy(photoId, makePrivate) {
+      await savePrivacyChange([photoId], makePrivate);
+    }
+
+    async function bulkSetPrivacy(makePrivate) {
+      if (selectedIds.size === 0) return;
+      await savePrivacyChange(Array.from(selectedIds), makePrivate);
+      selectedIds.clear();
+      renderGallery();
+    }
+
+    async function savePrivacyChange(photoIds, makePrivate) {
+      try {
+        const res = await fetch('/api/gallery?action=client_privacy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: galleryId, key: masterKey, photoIds, makePrivate })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save privacy');
+        const privSet = new Set(data.privateIds || []);
+        galleryState.photos.forEach(p => { p.isPrivate = privSet.has(p.id); });
+        renderGallery();
+      } catch (e) {
+        alert('Could not update privacy: ' + e.message);
+      }
+    }
+
+    async function generateFamilyLink(regenerate = false) {
+      try {
+        const res = await fetch('/api/gallery?action=client_generate_family_link', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: galleryId, key: masterKey, regenerate })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not generate family link');
+        galleryState.familyShareUrl = data.familyShareUrl;
+        document.getElementById('familyUrlInput').value = data.familyShareUrl;
+
+        const privCount = (galleryState.photos || []).filter(p => p.isPrivate).length;
+        const note = document.getElementById('familyPrivateNote');
+        note.textContent = privCount > 0
+          ? `🔒 ${privCount} photo(s) marked Private will NOT appear in this Family Link.`
+          : `All ${(galleryState.photos || []).length} photos are currently visible to family. You can mark any photo Private anytime.`;
+
+        document.getElementById('familyModal').classList.add('show');
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function closeFamilyModal() { document.getElementById('familyModal').classList.remove('show'); }
+
+    function copyFamilyUrl() {
+      const inp = document.getElementById('familyUrlInput');
+      inp.select();
+      navigator.clipboard.writeText(inp.value).then(() => {
+        alert('✓ Family Share Link copied! Only non-private photos will be visible.');
+      });
+    }
+
+    function shareFamilyWhatsApp() {
+      const url = document.getElementById('familyUrlInput').value;
+      const msg = `📸 *${galleryState.coupleName} — Wedding Photos*\n\nYou can view and download our wedding photos here:\n${url}\n\n(Link available for a limited time — enjoy!)`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    /* ── LIGHTBOX ── */
+    function openLightbox(idx) {
+      currentLbIndex = idx;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('show');
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('show'); }
+    function navLightbox(dir) {
+      if (visibleList.length === 0) return;
+      currentLbIndex = (currentLbIndex + dir + visibleList.length) % visibleList.length;
+      updateLightbox();
+    }
+    function updateLightbox() {
+      const p = visibleList[currentLbIndex];
+      if (!p) return;
+      document.getElementById('lbImg').src = p.url;
+      document.getElementById('lbCounter').textContent = `${currentLbIndex + 1} / ${visibleList.length}`;
+      document.getElementById('lbName').textContent = p.name || '';
+      const privBtn = document.getElementById('lbPrivacyBtn');
+      if (galleryState.role === 'client') {
+        privBtn.style.display = 'inline-flex';
+        privBtn.textContent = p.isPrivate ? '👁️ Make Public' : '🔒 Make Private';
+      } else {
+        privBtn.style.display = 'none';
+      }
+    }
+    async function toggleCurrentLightboxPrivacy() {
+      const p = visibleList[currentLbIndex];
+      if (!p) return;
+      await toggleSinglePrivacy(p.id, !p.isPrivate);
+      visibleList = getFilteredPhotos();
+      if (currentLbIndex >= visibleList.length) currentLbIndex = Math.max(0, visibleList.length - 1);
+      if (visibleList.length === 0) closeLightbox();
+      else updateLightbox();
+    }
+    function downloadCurrentLightbox() {
+      const p = visibleList[currentLbIndex];
+      if (p) downloadSinglePhoto(p.url, p.name);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('show')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') navLightbox(-1);
+      if (e.key === 'ArrowRight') navLightbox(1);
+    });
+
+    /* ── DOWNLOAD SINGLE & PURE-JS ZIP BUILDER (Zero external CDN needed) ── */
+    async function downloadSinglePhoto(url, filename) {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename || 'wedding-photo.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      } catch (e) {
+        window.open(url, '_blank');
+      }
+    }
+
+    function downloadAllVisibleZip() {
+      if (visibleList.length === 0) return;
+      downloadPhotosAsZip(visibleList);
+    }
+    function downloadSelectedZip() {
+      const list = (galleryState.photos || []).filter(p => selectedIds.has(p.id));
+      if (list.length === 0) return;
+      downloadPhotosAsZip(list);
+    }
+
+    // Minimal Store-mode ZIP builder (CRC32 + local/central headers)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    async function downloadPhotosAsZip(list) {
+      const box = document.getElementById('zipProgress');
+      const status = document.getElementById('zipStatus');
+      const bar = document.getElementById('zipBar');
+      box.classList.add('show');
+      bar.style.width = '0%';
+
+      const files = [];
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        status.textContent = `Downloading photo ${i + 1} of ${list.length}…`;
+        bar.style.width = Math.round(((i + 1) / list.length) * 90) + '%';
+        try {
+          const r = await fetch(p.url);
+          const buf = new Uint8Array(await r.arrayBuffer());
+          const safeName = (p.name || `Photo_${i + 1}.jpg`).replace(/[^a-zA-Z0-9._-]/g, '_');
+          files.push({ name: `${String(i + 1).padStart(3, '0')}_${safeName}`, data: buf });
+        } catch (e) {
+          console.warn('Skipped photo in ZIP:', p.url, e);
+        }
+      }
+
+      if (files.length === 0) {
+        box.classList.remove('show');
+        alert('Could not download photos. Please try saving individual images.');
+        return;
+      }
+
+      status.textContent = 'Building ZIP archive…';
+      bar.style.width = '95%';
+
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const crc = crc32(f.data);
+        const size = f.data.length;
+
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true);
+        lh.setUint16(4, 20, true);
+        lh.setUint16(8, 0, true); // store (no compression)
+        lh.setUint32(14, crc, true);
+        lh.setUint32(18, size, true);
+        lh.setUint32(22, size, true);
+        lh.setUint16(26, nameBytes.length, true);
+
+        localParts.push(new Uint8Array(lh.buffer), nameBytes, f.data);
+
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true);
+        ch.setUint16(4, 20, true);
+        ch.setUint16(6, 20, true);
+        ch.setUint16(10, 0, true);
+        ch.setUint32(16, crc, true);
+        ch.setUint32(20, size, true);
+        ch.setUint32(24, size, true);
+        ch.setUint16(28, nameBytes.length, true);
+        ch.setUint32(42, offset, true);
+
+        centralParts.push(new Uint8Array(ch.buffer), nameBytes);
+        offset += 30 + nameBytes.length + size;
+      }
+
+      const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+      const eocd = new DataView(new ArrayBuffer(22));
+      eocd.setUint32(0, 0x06054b50, true);
+      eocd.setUint16(8, files.length, true);
+      eocd.setUint16(10, files.length, true);
+      eocd.setUint32(12, centralSize, true);
+      eocd.setUint32(16, offset, true);
+
+      const zipBlob = new Blob([...localParts, ...centralParts, new Uint8Array(eocd.buffer)], { type: 'application/zip' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      const slug = (galleryState.coupleName || 'Wedding').replace(/[^a-zA-Z0-9]+/g, '_');
+      a.download = `NizarNaseerStudio_${slug}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      bar.style.width = '100%';
+      status.textContent = '✓ ZIP Download Ready!';
+      setTimeout(() => {
+        box.classList.remove('show');
+        URL.revokeObjectURL(a.href);
+      }, 2500);
+    }
+
+    initGallery();
+  </script>
+</body>
+</html>

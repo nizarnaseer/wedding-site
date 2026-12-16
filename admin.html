@@ -1338,6 +1338,9 @@
       <a class="nav-item" id="nav-gallery" onclick="switchSection('gallery')">
         <span>🖼️</span> Gallery Manager
       </a>
+      <a class="nav-item" id="nav-client-galleries" onclick="switchSection('client-galleries')">
+        <span>📸</span> Client Galleries (30d)
+      </a>
       <a class="nav-item" id="nav-reviews" onclick="switchSection('reviews')">
         <span>⭐️</span> Reviews Manager
       </a>
@@ -1566,6 +1569,91 @@
 
         <div class="albums-grid-pane" id="galleryAlbumsGrid" style="margin-top:20px;">
           <p style="color:var(--muted);font-size:0.8rem;grid-column:1/-1">Loading gallery albums…</p>
+        </div>
+      </section>
+
+      <!-- ══════════════════ SECTION: CLIENT GALLERIES (30-DAY DELIVERY) ══════════════════ -->
+      <section id="section-client-galleries" class="section-pane">
+        <div class="notice-bar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            Upload wedding photos with <strong>smart auto-resize</strong> (saves up to ~90% storage). Clients receive a <strong>30-day link with live countdown</strong>, automatic <strong>7-day &amp; 2-day email reminders</strong>, and can mark photos <strong>Private</strong> before generating a <strong>Family Share Link</strong>.
+          </div>
+          <div id="cgStorageStats" style="background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.35);padding:8px 14px;border-radius:10px;font-size:0.8rem;white-space:nowrap;">
+            💾 Storage Used: <strong style="color:var(--gold)">Calculating…</strong>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin-top:18px;align-items:start;">
+          <!-- Create New Client Gallery Card -->
+          <div class="card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
+            <h3 style="margin:0 0 14px;font-size:1.1rem;color:var(--gold);">📤 Upload &amp; Send Client Gallery</h3>
+
+            <div class="field-group" style="margin-bottom:10px;">
+              <label>Couple / Wedding Title *</label>
+              <input type="text" id="cgCoupleName" class="form-input" placeholder="e.g. Afiq &amp; Dania Wedding"/>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div class="field-group">
+                <label>Client Email *</label>
+                <input type="email" id="cgClientEmail" class="form-input" placeholder="client@email.com"/>
+              </div>
+              <div class="field-group">
+                <label>Client WhatsApp (Optional)</label>
+                <input type="text" id="cgClientPhone" class="form-input" placeholder="0123456789"/>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div class="field-group">
+                <label>Event Date (Optional)</label>
+                <input type="text" id="cgEventDate" class="form-input" placeholder="e.g. 12 Dec 2026"/>
+              </div>
+              <div class="field-group">
+                <label>Access Duration (Days)</label>
+                <input type="number" id="cgValidityDays" class="form-input" value="30" min="1" max="365"/>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom:10px;">
+              <label>Smart Storage Resize Mode (Recommended to Save Space)</label>
+              <select id="cgResizeMode" class="form-input">
+                <option value="2500">High-Res Web &amp; Print (2500px JPEG ~500 KB — Saves ~90% storage)</option>
+                <option value="3200">Album Ready (3200px JPEG ~1 MB — Saves ~75% storage)</option>
+                <option value="0">Original Size (No resize — Uses full storage)</option>
+              </select>
+            </div>
+
+            <div class="field-group" style="margin-bottom:12px;">
+              <label>Optional Full-Res Print Link (Google Drive / WeTransfer — Master Link Only)</label>
+              <input type="url" id="cgFullResUrl" class="form-input" placeholder="https://drive.google.com/drive/folders/..."/>
+            </div>
+
+            <div class="field-group" style="margin-bottom:12px;">
+              <label>Select Wedding Photos (Bulk Upload Supported)</label>
+              <div style="border:1.5px dashed rgba(201,168,76,0.45);border-radius:10px;padding:16px;text-align:center;background:rgba(201,168,76,0.04);">
+                <input type="file" id="cgFileInput" multiple accept="image/*" onchange="handleClientGalleryFiles(this.files)" style="width:100%;color:var(--muted);font-size:0.82rem;"/>
+                <div id="cgUploadStatus" style="margin-top:8px;font-size:0.78rem;color:var(--muted);">No photos uploaded yet.</div>
+              </div>
+            </div>
+
+            <div id="cgPreviewStrip" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;max-height:140px;overflow-y:auto;"></div>
+
+            <button class="btn-sm btn-sm-gold" id="btnCreateClientGallery" onclick="createAndSendClientGallery()" style="width:100%;justify-content:center;padding:11px;font-size:0.88rem;">
+              ✉️ Create 30-Day Gallery &amp; Email Client
+            </button>
+          </div>
+
+          <!-- Active Client Galleries List -->
+          <div class="card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="margin:0;font-size:1.1rem;color:#fff;">🗂️ Active &amp; Expired Client Galleries</h3>
+              <button class="btn-sm" onclick="loadClientGalleriesData(true)">↻ Refresh</button>
+            </div>
+            <div id="cgListContainer" style="display:flex;flex-direction:column;gap:12px;">
+              <p style="color:var(--muted);font-size:0.82rem;">Loading client galleries…</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2141,6 +2229,7 @@
       packages: 'Packages Pricing Editor',
       discounts: 'Package Discounts & Promo Codes',
       gallery: 'Portfolio Gallery Manager',
+      'client-galleries': 'Client Galleries (30-Day Delivery)',
       reviews: 'Client Testimonials',
       whatsapp: 'System Settings & API Setup',
       studio: 'Raya Studio Concept Editor'
@@ -2166,6 +2255,8 @@
       loadDiscountsData(forceRefresh);
     } else if (secId === 'gallery') {
       loadGalleryData(forceRefresh);
+    } else if (secId === 'client-galleries') {
+      loadClientGalleriesData();
     } else if (secId === 'reviews') {
       loadReviewsData();
     } else if (secId === 'calendar') {
@@ -4608,6 +4699,299 @@
     } catch (err) {
       btn.textContent = '☁️ Save & Publish Calendar'; btn.disabled = false;
       alert('Failed: ' + err.message);
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     CLIENT GALLERIES (30-DAY DELIVERY + AUTO-RESIZE STORAGE SAVER)
+     ═══════════════════════════════════════════════════════════════ */
+  let cgUploadedPhotos = [];
+  let cgUploadInProgress = false;
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 MB';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+  }
+
+  function resizeImageForStorage(file, maxDim) {
+    return new Promise((resolve) => {
+      if (!maxDim || maxDim <= 0) {
+        resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+        return;
+      }
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        let w = img.width;
+        let h = img.height;
+        if (w <= maxDim && h <= maxDim && file.size < 900 * 1024) {
+          resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+          return;
+        }
+        if (w > h && w > maxDim) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else if (h >= w && h > maxDim) {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+          } else {
+            resolve({ blob, originalBytes: file.size, resizedBytes: blob.size });
+          }
+        }, 'image/jpeg', 0.88);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function uploadBlobToCloudinary(blob, filename, cldName, cldPreset) {
+    return new Promise((resolve, reject) => {
+      const fd = new FormData();
+      fd.append('file', blob, filename);
+      fd.append('upload_preset', cldPreset);
+      fd.append('folder', 'client_deliveries');
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `https://api.cloudinary.com/v1_1/${cldName}/image/upload`);
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const j = JSON.parse(xhr.responseText);
+          resolve({ url: j.secure_url, publicId: j.public_id, bytes: j.bytes || blob.size });
+        } else {
+          reject(new Error('Upload failed (' + xhr.status + ')'));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Network error during upload'));
+      xhr.send(fd);
+    });
+  }
+
+  async function handleClientGalleryFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const cldName   = window.STUDIO_CONFIG?.cloudinary_cloud_name || 'dh5vjsskl';
+    const cldPreset = window.STUDIO_CONFIG?.cloudinary_upload_preset || 'Weddingclicks';
+    const maxDim    = parseInt(document.getElementById('cgResizeMode').value, 10) || 0;
+    const statusEl  = document.getElementById('cgUploadStatus');
+
+    cgUploadInProgress = true;
+    let origTotal = 0;
+    let finalTotal = 0;
+    let completed = 0;
+
+    // Process in batches of 3 to stay fast without freezing browser memory
+    const concurrency = 3;
+    for (let i = 0; i < files.length; i += concurrency) {
+      const batch = files.slice(i, i + concurrency);
+      await Promise.all(batch.map(async (file) => {
+        try {
+          const { blob, originalBytes, resizedBytes } = await resizeImageForStorage(file, maxDim);
+          origTotal += originalBytes;
+          const uploaded = await uploadBlobToCloudinary(blob, file.name.replace(/\.[^.]+$/, '.jpg'), cldName, cldPreset);
+          finalTotal += uploaded.bytes;
+          cgUploadedPhotos.push({
+            id: 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+            url: uploaded.url,
+            publicId: uploaded.publicId,
+            bytes: uploaded.bytes,
+            name: file.name.replace(/\.[^.]+$/, '.jpg'),
+          });
+        } catch (err) {
+          console.warn('Skipped file:', file.name, err.message);
+        } finally {
+          completed++;
+          const savedPct = origTotal > 0 ? Math.max(0, Math.round((1 - finalTotal / origTotal) * 100)) : 0;
+          statusEl.innerHTML = `<span style="color:var(--gold);font-weight:600;">Uploaded ${completed}/${files.length}</span> • Used: ${formatBytes(finalTotal)} (Saved ${savedPct}% space)`;
+        }
+      }));
+    }
+
+    cgUploadInProgress = false;
+    renderCgPreviewStrip();
+    statusEl.innerHTML = `<span style="color:#4ade80;font-weight:700;">✅ ${cgUploadedPhotos.length} photo(s) ready!</span> Total size: <strong>${formatBytes(cgUploadedPhotos.reduce((s,p)=>s+p.bytes,0))}</strong>`;
+  }
+
+  function renderCgPreviewStrip() {
+    const strip = document.getElementById('cgPreviewStrip');
+    strip.innerHTML = cgUploadedPhotos.map((p, idx) => `
+      <div style="position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1px solid var(--border);">
+        <img src="${p.url.replace('/upload/', '/upload/w_120,q_auto/')}" style="width:100%;height:100%;object-fit:cover;"/>
+        <button onclick="cgUploadedPhotos.splice(${idx},1);renderCgPreviewStrip();" style="position:absolute;top:1px;right:1px;background:rgba(0,0,0,0.75);color:#fff;border:none;border-radius:4px;font-size:0.65rem;cursor:pointer;padding:1px 4px;">✕</button>
+      </div>
+    `).join('');
+  }
+
+  async function createAndSendClientGallery() {
+    if (cgUploadInProgress) { alert('Please wait for photos to finish uploading.'); return; }
+    const coupleName  = document.getElementById('cgCoupleName').value.trim();
+    const clientEmail = document.getElementById('cgClientEmail').value.trim();
+    const clientPhone = document.getElementById('cgClientPhone').value.trim();
+    const eventDate   = document.getElementById('cgEventDate').value.trim();
+    const validityDays = parseInt(document.getElementById('cgValidityDays').value, 10) || 30;
+    const fullResUrl  = document.getElementById('cgFullResUrl').value.trim();
+
+    if (!coupleName || !clientEmail) {
+      alert('Please enter both Couple / Wedding Title and Client Email.');
+      return;
+    }
+    if (cgUploadedPhotos.length === 0) {
+      alert('Please upload at least one photo first.');
+      return;
+    }
+
+    const btn = document.getElementById('btnCreateClientGallery');
+    btn.disabled = true;
+    btn.textContent = '⏳ Creating Gallery & Emailing Client…';
+
+    try {
+      const res = await fetch('/api/gallery?action=client_create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          coupleName, clientEmail, clientPhone, eventDate, fullResUrl, validityDays,
+          photos: cgUploadedPhotos
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create gallery');
+
+      showToast(`✅ Gallery ${data.id} created & emailed to ${clientEmail}!`);
+      cgUploadedPhotos = [];
+      document.getElementById('cgCoupleName').value = '';
+      document.getElementById('cgClientEmail').value = '';
+      document.getElementById('cgClientPhone').value = '';
+      document.getElementById('cgEventDate').value = '';
+      document.getElementById('cgFullResUrl').value = '';
+      document.getElementById('cgFileInput').value = '';
+      document.getElementById('cgUploadStatus').textContent = 'No photos uploaded yet.';
+      renderCgPreviewStrip();
+      loadClientGalleriesData(true);
+    } catch (err) {
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✉️ Create 30-Day Gallery & Email Client';
+    }
+  }
+
+  async function loadClientGalleriesData() {
+    const container = document.getElementById('cgListContainer');
+    const statsEl   = document.getElementById('cgStorageStats');
+    try {
+      const res = await fetch('/api/gallery?action=client_list');
+      const data = await res.json();
+      const list = data.galleries || [];
+
+      const totalBytes = list.reduce((sum, g) => sum + (g.estimatedBytes || 0), 0);
+      const totalPhotos = list.reduce((sum, g) => sum + (g.cleanedUp ? 0 : g.photoCount), 0);
+      statsEl.innerHTML = `💾 Active Storage: <strong style="color:var(--gold)">${formatBytes(totalBytes)}</strong> (${totalPhotos} photos across ${list.length} galleries)`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="color:var(--muted);font-size:0.84rem;">No client galleries created yet. Upload your first wedding on the left!</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(g => {
+        const daysLeft = Math.ceil((new Date(g.expiresAt).getTime() - Date.now()) / 86400000);
+        const badge = g.expired
+          ? `<span style="background:rgba(239,68,68,0.2);color:#fca5a5;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">EXPIRED</span>`
+          : `<span style="background:rgba(34,197,94,0.2);color:#86efac;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">${daysLeft}d left</span>`;
+
+        return `
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+              <div>
+                <strong style="color:#fff;font-size:0.95rem;">${g.coupleName}</strong>
+                <span style="font-size:0.72rem;color:var(--gold);margin-left:6px;">${g.id}</span>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
+                  ✉️ ${g.clientEmail} • 📸 ${g.photoCount} photos (${formatBytes(g.estimatedBytes)}) • 🔒 ${g.privateCount} private
+                </div>
+              </div>
+              ${badge}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+              <button class="btn-sm" onclick="window.open('${g.masterUrl}', '_blank')">👁️ Open Master</button>
+              <button class="btn-sm" onclick="navigator.clipboard.writeText('${g.masterUrl}');showToast('📋 Master Link copied!')">📋 Copy Master Link</button>
+              ${g.clientPhone ? `<button class="btn-sm" style="background:rgba(37,211,102,0.18);border-color:rgba(37,211,102,0.4);color:#86efac;" onclick="sendClientGalleryWA('${g.coupleName.replace(/'/g,'')}', '${g.clientPhone}', '${g.masterUrl}', ${Math.max(1, daysLeft)})">💬 Send WA</button>` : ''}
+              <button class="btn-sm" onclick="testGalleryReminder('${g.id}')">🔔 Test Reminder Email</button>
+              <button class="btn-sm" onclick="extendClientGallery('${g.id}', 7)">⏳ +7 Days</button>
+              <button class="btn-sm" style="background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.4);color:#fca5a5;" onclick="deleteClientGallery('${g.id}')">🗑️ Delete &amp; Free Space</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      container.innerHTML = `<p style="color:#fca5a5;font-size:0.84rem;">Failed to load galleries: ${err.message}</p>`;
+    }
+  }
+
+  function sendClientGalleryWA(coupleName, phone, masterUrl, daysLeft) {
+    const waPhone = formatWaPhone(phone);
+    const msg =
+      `📸 *Your Wedding Photos Are Ready! — Nizar Naseer Studio*\n` +
+      `━━━━━━━━━━━━━━\n` +
+      `Assalamualaikum *${coupleName}*!\n\n` +
+      `Your private wedding gallery is now ready to view & download:\n` +
+      `${masterUrl}\n\n` +
+      `⏳ Active for *${daysLeft} days* (live countdown inside).\n` +
+      `🔒 Inside the link, you can mark private photos & generate a separate Family Share Link!\n\n` +
+      `Thank you for choosing Nizar Naseer Studio 🙏`;
+    window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  async function testGalleryReminder(id) {
+    showToast('⏳ Sending test expiry reminder email…');
+    try {
+      const res = await fetch(`/api/payment-reminders?test_gallery=1&id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (data.ok) showToast(`✅ Test reminder email sent for ${id}!`);
+      else alert('Error: ' + (data.error || 'Failed'));
+    } catch (e) {
+      alert('Failed: ' + e.message);
+    }
+  }
+
+  async function extendClientGallery(id, days) {
+    try {
+      const res = await fetch('/api/gallery?action=client_extend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, days })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed');
+      showToast(`✅ Extended ${id} by +${days} days!`);
+      loadClientGalleriesData();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function deleteClientGallery(id) {
+    if (!confirm(`Delete gallery ${id} and remove its photos from Cloudinary storage?`)) return;
+    try {
+      const res = await fetch(`/api/gallery?action=client_delete&id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed');
+      showToast(`🗑️ Deleted ${id} and freed storage!`);
+      loadClientGalleriesData();
+    } catch (e) {
+      alert(e.message);
     }
   }
 </script>

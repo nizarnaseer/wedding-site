@@ -77,12 +77,11 @@ module.exports = async (req, res) => {
 
   try {
     const ids = await redis('SMEMBERS', 'booking-ids');
-    if (!ids || ids.length === 0) return res.status(200).json({ sent: 0 });
-
     let sent = 0;
     const log = [];
     const dispatchedList = [];
 
+    if (ids && ids.length > 0) {
     for (const id of ids) {
       if (targetRef && id !== targetRef) continue;
 
@@ -302,6 +301,95 @@ weddingclicks.us`;
         await redis('SET', `booking:${id}`, JSON.stringify(b));
         log.push(`Cancellation → ${b.clientEmail}`);
         sent++;
+      }
+    }
+    }
+
+    // ── CLIENT GALLERY EXPIRY REMINDERS (7 days & 2 days before) + AUTO-CLEANUP ──
+    const isGalleryTest = req.query?.test_gallery === '1';
+    const targetGalId   = (req.query?.id || '').trim().toUpperCase();
+    const galleryIds    = await redis('SMEMBERS', 'client-gallery-ids');
+
+    if (galleryIds && galleryIds.length > 0) {
+      for (const gid of galleryIds) {
+        if (isGalleryTest && targetGalId && gid !== targetGalId) continue;
+        const rawG = await redis('GET', `client-gallery:${gid}`);
+        if (!rawG) continue;
+        const g = JSON.parse(rawG);
+        if (!g.clientEmail || !g.expiresAt) continue;
+
+        const expiresMs = new Date(g.expiresAt).getTime();
+        const daysLeft  = Math.ceil((expiresMs - now.getTime()) / 86400000);
+        const masterUrl = `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&key=${encodeURIComponent(g.masterKey)}`;
+        const expStr    = new Date(g.expiresAt).toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+        // Test trigger OR 7-day reminder (7 days or fewer, > 2 days)
+        if ((isGalleryTest && (!targetGalId || gid === targetGalId)) || (daysLeft <= 7 && daysLeft > 2 && !g.reminder7Sent)) {
+          const sub7 = `⏰ Reminder: ${Math.max(1, daysLeft)} Days Left to Download Your Wedding Photos — ${g.coupleName}`;
+          const msg7 =
+            `Assalamualaikum ${g.coupleName},\n\n` +
+            `This is a gentle reminder from Nizar Naseer Studio that your private wedding gallery (${(g.photos || []).length} photos) will expire in ${Math.max(1, daysLeft)} day(s) on ${expStr}.\n\n` +
+            `👉 Open & Download Your Photos Now:\n${masterUrl}\n\n` +
+            `Please make sure you download your favorite images (or share your Family Link) before the 1-month access window closes.\n\n` +
+            `Thank you! — Nizar Naseer Studio\n${siteUrl}`;
+
+          await sendEmail(g.clientEmail, sub7, msg7);
+          if (photographerEmail && photographerEmail !== g.clientEmail) {
+            await sendEmail(photographerEmail, `[GALLERY 7-DAY REMINDER] ${g.coupleName}`, `Sent to: ${g.clientEmail}\nLink: ${masterUrl}\n\n` + msg7);
+          }
+
+          if (!isGalleryTest) {
+            g.reminder7Sent = true;
+            await redis('SET', `client-gallery:${gid}`, JSON.stringify(g));
+          }
+          log.push(`Gallery 7-day reminder → ${g.clientEmail} (${g.id})`);
+          sent++;
+        }
+
+        // 2-day final reminder
+        if (!isGalleryTest && daysLeft <= 2 && daysLeft > 0 && !g.reminder2Sent) {
+          const sub2 = `🚨 FINAL REMINDER: Only ${daysLeft} Day(s) Left! — ${g.coupleName} Wedding Gallery`;
+          const msg2 =
+            `Assalamualaikum ${g.coupleName},\n\n` +
+            `⚠️ URGENT: Your wedding gallery access expires in just ${daysLeft} day(s) on ${expStr}!\n\n` +
+            `After this date, the link will lock and the photos will be automatically removed from our servers to free up space.\n\n` +
+            `👉 Download All Your Photos Now:\n${masterUrl}\n\n` +
+            `Thank you! — Nizar Naseer Studio\n${siteUrl}`;
+
+          await sendEmail(g.clientEmail, sub2, msg2);
+          if (photographerEmail && photographerEmail !== g.clientEmail) {
+            await sendEmail(photographerEmail, `[GALLERY 2-DAY FINAL] ${g.coupleName}`, `Sent to: ${g.clientEmail}\nLink: ${masterUrl}\n\n` + msg2);
+          }
+
+          g.reminder2Sent = true;
+          await redis('SET', `client-gallery:${gid}`, JSON.stringify(g));
+          log.push(`Gallery 2-day final reminder → ${g.clientEmail} (${g.id})`);
+          sent++;
+        }
+
+        // Auto-cleanup Cloudinary storage 1 day after expiry
+        if (!isGalleryTest && daysLeft <= -1 && !g.cleanedUp) {
+          const cldName   = process.env.CLOUDINARY_CLOUD_NAME;
+          const cldKey    = process.env.CLOUDINARY_API_KEY;
+          const cldSecret = process.env.CLOUDINARY_API_SECRET;
+          const publicIds = (g.photos || []).map(p => p.publicId).filter(Boolean);
+
+          if (cldName && cldKey && cldSecret && publicIds.length > 0) {
+            const auth = Buffer.from(`${cldKey}:${cldSecret}`).toString('base64');
+            for (let i = 0; i < publicIds.length; i += 50) {
+              const chunk = publicIds.slice(i, i + 50);
+              const qs = chunk.map(pid => `public_ids[]=${encodeURIComponent(pid)}`).join('&');
+              await fetch(
+                `https://api.cloudinary.com/v1_1/${cldName}/resources/image/upload?${qs}`,
+                { method: 'DELETE', headers: { 'Authorization': `Basic ${auth}` } }
+              ).catch(() => {});
+            }
+          }
+          g.cleanedUp = true;
+          g.photos = [];
+          await redis('SET', `client-gallery:${gid}`, JSON.stringify(g));
+          log.push(`Gallery auto-cleaned storage → ${g.id}`);
+        }
       }
     }
 
