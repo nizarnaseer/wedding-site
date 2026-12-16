@@ -1633,6 +1633,15 @@
               <label>Select Wedding Photos (Bulk Upload Supported)</label>
               <div style="border:1.5px dashed rgba(201,168,76,0.45);border-radius:10px;padding:16px;text-align:center;background:rgba(201,168,76,0.04);">
                 <input type="file" id="cgFileInput" multiple accept="image/*" onchange="handleClientGalleryFiles(this.files)" style="width:100%;color:var(--muted);font-size:0.82rem;"/>
+                <div id="cgProgressWrap" style="display:none;margin-top:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;margin-bottom:5px;">
+                    <span id="cgProgressLabel" style="color:var(--gold);font-weight:600;">Preparing…</span>
+                    <strong id="cgProgressPct" style="color:#fff;">0%</strong>
+                  </div>
+                  <div style="width:100%;height:8px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+                    <div id="cgProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#c9a96e,#4ade80);border-radius:999px;transition:width 0.2s ease;"></div>
+                  </div>
+                </div>
                 <div id="cgUploadStatus" style="margin-top:8px;font-size:0.78rem;color:var(--muted);">No photos uploaded yet.</div>
               </div>
             </div>
@@ -4759,7 +4768,7 @@
     });
   }
 
-  function uploadBlobToCloudinary(blob, filename, cldName, cldPreset) {
+  function uploadBlobToCloudinary(blob, filename, cldName, cldPreset, onProgress) {
     return new Promise((resolve, reject) => {
       const fd = new FormData();
       fd.append('file', blob, filename);
@@ -4767,6 +4776,13 @@
       fd.append('folder', 'client_deliveries');
       const xhr = new XMLHttpRequest();
       xhr.open('POST', `https://api.cloudinary.com/v1_1/${cldName}/image/upload`);
+      if (xhr.upload && typeof onProgress === 'function') {
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && e.total > 0) {
+            onProgress(e.loaded / e.total);
+          }
+        };
+      }
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           const j = JSON.parse(xhr.responseText);
@@ -4788,21 +4804,58 @@
     const cldPreset = window.STUDIO_CONFIG?.cloudinary_upload_preset || 'Weddingclicks';
     const maxDim    = parseInt(document.getElementById('cgResizeMode').value, 10) || 0;
     const statusEl  = document.getElementById('cgUploadStatus');
+    const progWrap  = document.getElementById('cgProgressWrap');
+    const progBar   = document.getElementById('cgProgressBar');
+    const progPct   = document.getElementById('cgProgressPct');
+    const progLabel = document.getElementById('cgProgressLabel');
+    const createBtn = document.getElementById('btnCreateClientGallery');
 
     cgUploadInProgress = true;
+    progWrap.style.display = 'block';
+    progBar.style.width = '2%';
+    progPct.textContent = '0%';
+    progLabel.textContent = `Resizing & uploading 0 / ${files.length} photos…`;
+    statusEl.innerHTML = `<span style="color:var(--gold);">⏳ Processing ${files.length} photo(s)…</span>`;
+    if (createBtn) createBtn.textContent = `⏳ Uploading Photos (0%)…`;
+
     let origTotal = 0;
     let finalTotal = 0;
     let completed = 0;
+    const fileFractions = new Array(files.length).fill(0);
+
+    function updateBar() {
+      const sum = fileFractions.reduce((a, b) => a + b, 0);
+      const pct = Math.min(100, Math.round((sum / files.length) * 100));
+      progBar.style.width = pct + '%';
+      progPct.textContent = pct + '%';
+      progLabel.textContent = `Uploading ${completed} / ${files.length} photos…`;
+      if (createBtn) createBtn.textContent = `⏳ Uploading Photos (${pct}%)…`;
+    }
 
     // Process in batches of 3 to stay fast without freezing browser memory
     const concurrency = 3;
     for (let i = 0; i < files.length; i += concurrency) {
       const batch = files.slice(i, i + concurrency);
-      await Promise.all(batch.map(async (file) => {
+      await Promise.all(batch.map(async (file, bIdx) => {
+        const idx = i + bIdx;
         try {
-          const { blob, originalBytes, resizedBytes } = await resizeImageForStorage(file, maxDim);
+          fileFractions[idx] = 0.1;
+          updateBar();
+          const { blob, originalBytes } = await resizeImageForStorage(file, maxDim);
           origTotal += originalBytes;
-          const uploaded = await uploadBlobToCloudinary(blob, file.name.replace(/\.[^.]+$/, '.jpg'), cldName, cldPreset);
+          fileFractions[idx] = 0.2;
+          updateBar();
+
+          const uploaded = await uploadBlobToCloudinary(
+            blob,
+            file.name.replace(/\.[^.]+$/, '.jpg'),
+            cldName,
+            cldPreset,
+            (ratio) => {
+              fileFractions[idx] = 0.2 + ratio * 0.8;
+              updateBar();
+            }
+          );
           finalTotal += uploaded.bytes;
           cgUploadedPhotos.push({
             id: 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
@@ -4815,6 +4868,8 @@
           console.warn('Skipped file:', file.name, err.message);
         } finally {
           completed++;
+          fileFractions[idx] = 1;
+          updateBar();
           const savedPct = origTotal > 0 ? Math.max(0, Math.round((1 - finalTotal / origTotal) * 100)) : 0;
           statusEl.innerHTML = `<span style="color:var(--gold);font-weight:600;">Uploaded ${completed}/${files.length}</span> • Used: ${formatBytes(finalTotal)} (Saved ${savedPct}% space)`;
         }
@@ -4822,6 +4877,10 @@
     }
 
     cgUploadInProgress = false;
+    progBar.style.width = '100%';
+    progPct.textContent = '100%';
+    progLabel.textContent = `✓ All ${files.length} photos uploaded!`;
+    if (createBtn) createBtn.textContent = '✉️ Create 30-Day Gallery & Email Client';
     renderCgPreviewStrip();
     statusEl.innerHTML = `<span style="color:#4ade80;font-weight:700;">✅ ${cgUploadedPhotos.length} photo(s) ready!</span> Total size: <strong>${formatBytes(cgUploadedPhotos.reduce((s,p)=>s+p.bytes,0))}</strong>`;
   }
@@ -4879,6 +4938,8 @@
       document.getElementById('cgFullResUrl').value = '';
       document.getElementById('cgFileInput').value = '';
       document.getElementById('cgUploadStatus').textContent = 'No photos uploaded yet.';
+      document.getElementById('cgProgressWrap').style.display = 'none';
+      document.getElementById('cgProgressBar').style.width = '0%';
       renderCgPreviewStrip();
       loadClientGalleriesData(true);
     } catch (err) {
