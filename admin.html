@@ -4960,7 +4960,30 @@
 
       const totalBytes = list.reduce((sum, g) => sum + (g.estimatedBytes || 0), 0);
       const totalPhotos = list.reduce((sum, g) => sum + (g.cleanedUp ? 0 : g.photoCount), 0);
-      statsEl.innerHTML = `💾 Active Storage: <strong style="color:var(--gold)">${formatBytes(totalBytes)}</strong> (${totalPhotos} photos across ${list.length} galleries)`;
+      const FREE_QUOTA_BYTES = 25 * 1024 * 1024 * 1024; // 25 GB Cloudinary Free Tier (credits)
+      const cu = data.cloudUsage;
+
+      const usedBytes = cu ? cu.storageBytes : totalBytes;
+      const limitBytes = cu ? (cu.creditsLimit * 1024 * 1024 * 1024) : FREE_QUOTA_BYTES;
+      const leftBytes = Math.max(0, limitBytes - usedBytes);
+      const usedPct = Math.min(100, (usedBytes / limitBytes) * 100);
+      const sourceLabel = cu ? `Cloudinary ${cu.plan} (${cu.creditsUsed.toFixed(2)}/${cu.creditsLimit} credits)` : '25 GB Free Estimate';
+
+      statsEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:5px;min-width:250px;">
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:0.78rem;">
+            <span>💾 Used: <strong style="color:var(--gold)">${formatBytes(usedBytes)}</strong></span>
+            <span>🟢 Left: <strong style="color:#4ade80">${formatBytes(leftBytes)}</strong></span>
+          </div>
+          <div style="width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+            <div style="width:${Math.max(1, usedPct.toFixed(1))}%;height:100%;background:${usedPct > 80 ? '#ef4444' : 'linear-gradient(90deg,#c9a96e,#4ade80)'};"></div>
+          </div>
+          <div style="font-size:0.7rem;color:var(--muted);display:flex;justify-content:space-between;">
+            <span>${totalPhotos} photos • ${list.length} galleries</span>
+            <span>${usedPct.toFixed(2)}% of ${sourceLabel}</span>
+          </div>
+        </div>
+      `;
 
       if (list.length === 0) {
         container.innerHTML = `<p style="color:var(--muted);font-size:0.84rem;">No client galleries created yet. Upload your first wedding on the left!</p>`;

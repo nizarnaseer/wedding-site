@@ -129,7 +129,33 @@ module.exports = async (req, res) => {
         });
       }
       galleries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      return res.status(200).json({ galleries });
+
+      // Optionally fetch live Cloudinary account usage if API key/secret are configured
+      let cloudUsage = null;
+      const cldName   = process.env.CLOUDINARY_CLOUD_NAME;
+      const cldKey    = process.env.CLOUDINARY_API_KEY;
+      const cldSecret = process.env.CLOUDINARY_API_SECRET;
+      if (cldName && cldKey && cldSecret) {
+        try {
+          const auth = Buffer.from(`${cldKey}:${cldSecret}`).toString('base64');
+          const uRes = await fetch(`https://api.cloudinary.com/v1_1/${cldName}/usage`, {
+            headers: { 'Authorization': `Basic ${auth}` }
+          });
+          if (uRes.ok) {
+            const u = await uRes.json();
+            cloudUsage = {
+              plan: u.plan || 'Free',
+              storageBytes: u.storage?.usage || 0,
+              creditsUsed: u.credits?.usage || 0,
+              creditsLimit: u.credits?.limit || 25,
+              bandwidthBytes: u.bandwidth?.usage || 0,
+              resources: u.resources || 0,
+            };
+          }
+        } catch (e) {}
+      }
+
+      return res.status(200).json({ galleries, cloudUsage });
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
