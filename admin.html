@@ -2456,6 +2456,7 @@
         .then(d => {
           if (!d?.tenant) return;
           const t = d.tenant;
+          window.__TENANT_PLAN__ = t.plan || 'free';
           const meter = document.getElementById('sidebarStorageMeter');
           if (meter && t.storageLimitBytes > 0) {
             const usedGB = (Number(t.storageUsedBytes || 0) / (1024 * 1024 * 1024)).toFixed(2);
@@ -5104,27 +5105,29 @@
       const objUrl = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(objUrl);
+        const plan = window.__TENANT_PLAN__ || (window.__ACTIVE_STUDIO__ ? 'free' : 'agency');
+        if (plan === 'studio' || plan === 'agency') {
+          resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+          return;
+        }
+        const planMaxDim = (plan === 'pro') ? 3200 : 2400;
+        const effectiveMaxDim = (maxDim > 0 && maxDim < planMaxDim) ? maxDim : planMaxDim;
         let w = img.width;
         let h = img.height;
-        if (maxDim > 0) {
-          if (w <= maxDim && h <= maxDim && file.size < 900 * 1024) {
-            resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
-            return;
-          }
-          if (w > h && w > maxDim) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else if (h >= w && h > maxDim) {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
+        if (w > h && w > effectiveMaxDim) {
+          h = Math.round((h * effectiveMaxDim) / w);
+          w = effectiveMaxDim;
+        } else if (h >= w && h > effectiveMaxDim) {
+          w = Math.round((w * effectiveMaxDim) / h);
+          h = effectiveMaxDim;
         }
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        const quality = (maxDim === -1) ? 0.90 : 0.88;
+        // Starter: ~50% smart compression (q=0.78), Pro Studio: ~20% light compression (q=0.90)
+        const quality = (plan === 'pro') ? 0.90 : 0.78;
         canvas.toBlob((blob) => {
           if (!blob || blob.size >= file.size) {
             resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
