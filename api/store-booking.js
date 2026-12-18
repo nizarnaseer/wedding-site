@@ -200,7 +200,7 @@ module.exports = async (req, res) => {
       booking.balance = 0;
       await redis('SET', `booking:${cleanRef}`, JSON.stringify(booking));
 
-      const receiptUrl = `${siteUrl}/invoice.html?type=receipt&ref=${encodeURIComponent(booking.bookingId)}`;
+      const receiptUrl = `${siteUrl}/invoice?type=receipt&ref=${encodeURIComponent(booking.bookingId)}`;
 
       // Email receipt to client AND photographer copy
       const sub = `🧾 Official Receipt (Paid in Full): ${booking.bookingId} — Nizar Naseer Studio`;

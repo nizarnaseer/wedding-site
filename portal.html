@@ -152,11 +152,11 @@
     <a href="/index.html" class="logo">Nizar Naseer Studio</a>
     <nav>
       <a href="/index.html">Portfolio</a>
-      <a href="/portal.html" class="active">Client Portal</a>
-      <a href="/studio.html">Raya Studio</a>
-      <a href="/invoice.html">Invoices</a>
-      <a href="/review.html">Reviews</a>
-      <a href="/admin.html">Admin Hub</a>
+      <a href="/portal" class="active">Client Portal</a>
+      <a href="/studio">Raya Studio</a>
+      <a href="/invoice">Invoices</a>
+      <a href="/review">Reviews</a>
+      <a href="/admin">Admin Hub</a>
     </nav>
   </header>
 
@@ -283,12 +283,12 @@
             </div>
             ${matchedBooking ? `
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn btn-gold" href="/invoice.html?type=${isPaid ? 'receipt' : 'invoice'}&ref=${encodeURIComponent(matchedBooking.bookingId)}${isPaid ? '' : '&pay=balance'}">
+                <a class="btn btn-gold" href="/invoice?type=${isPaid ? 'receipt' : 'invoice'}&ref=${encodeURIComponent(matchedBooking.bookingId)}${isPaid ? '' : '&pay=balance'}">
                   ${isPaid ? '📄 View Tax Receipt' : '💳 Pay Balance Online'}
                 </a>
-                <a class="btn" href="/invoice.html?ref=${encodeURIComponent(matchedBooking.bookingId)}">View Invoice</a>
+                <a class="btn" href="/invoice?ref=${encodeURIComponent(matchedBooking.bookingId)}">View Invoice</a>
               </div>
-            ` : `<a class="btn" href="/invoice.html">Open Invoice Lookup</a>`}
+            ` : `<a class="btn" href="/invoice">Open Invoice Lookup</a>`}
           </div>
 
           <!-- 3. Contract & Pre-Event Questionnaire -->
@@ -302,9 +302,9 @@
             </div>
             ${matchedBooking ? `
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn btn-gold" href="/contract.html?ref=${encodeURIComponent(matchedBooking.bookingId)}">${matchedBooking.contractSigned ? '📄 View Signed Contract' : '✍️ Sign Contract & Timeline'}</a>
+                <a class="btn btn-gold" href="/contract?ref=${encodeURIComponent(matchedBooking.bookingId)}">${matchedBooking.contractSigned ? '📄 View Signed Contract' : '✍️ Sign Contract & Timeline'}</a>
               </div>
-            ` : `<a class="btn" href="/contract.html?ref=BK-DEMO01">Preview Contract Demo</a>`}
+            ` : `<a class="btn" href="/contract?ref=BK-DEMO01">Preview Contract Demo</a>`}
           </div>
 
           <!-- 4. Review & Studio Links -->
@@ -314,8 +314,8 @@
               <p style="margin-top:8px;">Loved your photos? Leave a testimonial for Nizar Naseer Studio, or book an upcoming Raya Studio / Couple session.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn btn-gold" href="/review.html">⭐ Leave a Review</a>
-              <a class="btn" href="/studio.html">🌙 Raya Studio</a>
+              <a class="btn btn-gold" href="/review">⭐ Leave a Review</a>
+              <a class="btn" href="/studio">🌙 Raya Studio</a>
               <a class="btn" href="https://wa.me/601118736810" target="_blank">💬 WhatsApp Studio</a>
             </div>
           </div>

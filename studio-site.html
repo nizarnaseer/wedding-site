@@ -286,7 +286,7 @@
           <span>📸 4 Concepts</span>
         </div>
       </div>
-      <a href="studio.html" onclick="openRayaGreeting(event)" class="raya-promo-btn">Book Studio Session →</a>
+      <a href="/studio" onclick="openRayaGreeting(event)" class="raya-promo-btn">Book Studio Session →</a>
     </div>
   </div>
 
@@ -317,7 +317,7 @@
         </ul>
       </div>
 
-      <a href="studio.html" style="display:block;background:#c9a96e;color:#000;font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:12px;">📸 Book My Session Now</a>
+      <a href="/studio" style="display:block;background:#c9a96e;color:#000;font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;padding:14px 28px;border-radius:12px;text-decoration:none;margin-bottom:12px;">📸 Book My Session Now</a>
       <button onclick="closeRayaGreeting()" style="background:none;border:none;color:#555;font-size:0.78rem;cursor:pointer;letter-spacing:1px;">✕ Close</button>
     </div>
   </div>
@@ -699,9 +699,9 @@
       </p>
       <p class="footer-copy">© 2026 Nizar Naseer Studio. All rights reserved.</p>
       <div style="margin:14px 0;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;">
-        <a href="/terms.html" style="color:rgba(201,169,110,0.85);font-size:0.75rem;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;" onmouseover="this.style.color='#e8d5a3'" onmouseout="this.style.color='rgba(201,169,110,0.85)'">Terma &amp; Syarat (Terms)</a>
+        <a href="/terms" style="color:rgba(201,169,110,0.85);font-size:0.75rem;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;" onmouseover="this.style.color='#e8d5a3'" onmouseout="this.style.color='rgba(201,169,110,0.85)'">Terma &amp; Syarat (Terms)</a>
         <span style="color:#555;font-size:0.7rem;">•</span>
-        <a href="/privacy.html" style="color:rgba(201,169,110,0.85);font-size:0.75rem;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;" onmouseover="this.style.color='#e8d5a3'" onmouseout="this.style.color='rgba(201,169,110,0.85)'">Dasar Privasi (Privacy)</a>
+        <a href="/privacy" style="color:rgba(201,169,110,0.85);font-size:0.75rem;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;" onmouseover="this.style.color='#e8d5a3'" onmouseout="this.style.color='rgba(201,169,110,0.85)'">Dasar Privasi (Privacy)</a>
       </div>
       <!-- T&C Button -->
       <button onclick="openTC()" style="
@@ -2110,7 +2110,7 @@
           if (rBanner) rBanner.style.display = '';
         } else {
           const noRayaStyle = document.createElement('style');
-          noRayaStyle.textContent = '#rayaPromoBanner, #rayaMiniPill, [href="studio.html"] { display: none !important; }';
+          noRayaStyle.textContent = '#rayaPromoBanner, #rayaMiniPill, [href="/studio"] { display: none !important; }';
           document.head.appendChild(noRayaStyle);
         }
         // Track live visitor page view & package clicks (skip when editing)
@@ -2570,7 +2570,7 @@
               if (card.querySelector('.ve-pkg-lock')) return;
               const lockLink = document.createElement('a');
               lockLink.className = 've-pkg-lock';
-              lockLink.href = `/admin.html?studio=${encodeURIComponent(slug)}`;
+              lockLink.href = `/admin?studio=${encodeURIComponent(slug)}`;
               lockLink.textContent = 'Edit Package in Admin Center →';
               card.appendChild(lockLink);
             });
@@ -2580,7 +2580,7 @@
               if (!rayaBanner.querySelector('.ve-pkg-lock')) {
                 const rayaLock = document.createElement('a');
                 rayaLock.className = 've-pkg-lock';
-                rayaLock.href = `/admin.html?studio=${encodeURIComponent(slug)}`;
+                rayaLock.href = `/admin?studio=${encodeURIComponent(slug)}`;
                 rayaLock.textContent = 'Edit Studio Raya in Admin Settings →';
                 rayaBanner.appendChild(rayaLock);
               }
@@ -2764,7 +2764,7 @@
             <button type="button" id="veDraftBtn" title="Save Draft without publishing live">Save Draft</button>
             <button class="ve-save" id="veSaveBtn">Save &amp; Publish</button>
             <button type="button" id="veResetBtn" title="Reset to starter layout">Reset</button>
-            <a href="/admin.html?studio=${encodeURIComponent(slug)}">Back to Admin</a>
+            <a href="/admin?studio=${encodeURIComponent(slug)}">Back to Admin</a>
           `;
           document.body.appendChild(bar);
 

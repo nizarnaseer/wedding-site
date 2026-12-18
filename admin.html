@@ -1391,7 +1391,7 @@
       <a class="nav-item" id="nav-saas" style="display:none;" onclick="switchSection('saas')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg> SaaS Plans &amp; Studios
       </a>
-      <a class="nav-item" id="nav-live-saas" style="display:none;" href="/saas.html">
+      <a class="nav-item" id="nav-live-saas" style="display:none;" href="/saas">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> Live SaaS Page
       </a>
     </nav>
@@ -1804,7 +1804,7 @@
           <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:6px;color:var(--gold)">Collect Client Reviews</h3>
           <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Copy your studio review link or send it straight to a client via WhatsApp or Email.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-            <strong style="color:var(--gold);font-size:0.82rem;word-break:break-all;flex:1;" id="reviewPageLink">https://weddingclicks.us/review.html</strong>
+            <strong style="color:var(--gold);font-size:0.82rem;word-break:break-all;flex:1;" id="reviewPageLink">https://weddingclicks.us/review</strong>
             <button class="btn-sm btn-sm-gold" onclick="copyStudioReviewLink()">Copy Review Link</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
@@ -1846,7 +1846,7 @@
         </div>
 
         <div class="notice-bar">
-          Manage your Raya Studio Booking concepts (displayed on `studio.html`). Check <strong>Show on Homepage</strong> to show the promo banner. Click <strong>Publish Studio Concepts</strong> to sync.
+          Manage your Raya Studio Booking concepts (displayed on `/studio`). Check <strong>Show on Homepage</strong> to show the promo banner. Click <strong>Publish Studio Concepts</strong> to sync.
         </div>
 
         <div class="toolbar">
@@ -2479,10 +2479,10 @@
 
     // Set review page link
     const revSlug = activeSlug || 'nizar-studio';
-    document.getElementById('reviewPageLink').textContent = `${window.location.origin}/review.html?studio=${encodeURIComponent(revSlug)}`;
+    document.getElementById('reviewPageLink').textContent = `${window.location.origin}/review?studio=${encodeURIComponent(revSlug)}`;
     if (document.getElementById('qlLiveUrl')) document.getElementById('qlLiveUrl').textContent = `${window.location.origin}/?studio=${encodeURIComponent(revSlug)}`;
     if (document.getElementById('qlEditUrl')) document.getElementById('qlEditUrl').textContent = `${window.location.origin}/?studio=${encodeURIComponent(revSlug)}&edit=1`;
-    if (document.getElementById('qlPortalUrl')) document.getElementById('qlPortalUrl').textContent = `${window.location.origin}/portal.html?studio=${encodeURIComponent(revSlug)}`;
+    if (document.getElementById('qlPortalUrl')) document.getElementById('qlPortalUrl').textContent = `${window.location.origin}/portal?studio=${encodeURIComponent(revSlug)}`;
     
     // Switch to overview by default
     switchSection('overview');
@@ -2924,8 +2924,8 @@
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
 
     // Official Invoice, Receipt & Google Calendar URLs
-    const invoiceUrl = `/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${depositAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
-    const receiptUrl = `/invoice.html?type=receipt&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${totalAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
+    const invoiceUrl = `/invoice?type=invoice&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${depositAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
+    const receiptUrl = `/invoice?type=receipt&ref=${encodeURIComponent(booking.ref)}&name=${encodeURIComponent(booking.name)}&couple=${encodeURIComponent(booking.couple||'')}&email=${encodeURIComponent(booking.email||'')}&phone=${encodeURIComponent(booking.phone||'')}&pkg=${encodeURIComponent(booking.package||'')}&total=${totalAmt}&deposit=${totalAmt}&date=${encodeURIComponent(booking.date||'')}&location=${encodeURIComponent(booking.location||'')}`;
     const gcalUrl = buildGoogleCalendarUrl(booking);
 
     let actionButtonsHTML = '';
@@ -3078,7 +3078,7 @@
     if(status === 'approved') {
       const priceVal = parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 100;
       const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
-      const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(refId)}`;
+      const invoiceUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(refId)}`;
 
       const waMsg = `Hi ${booking.name},\n\nGreat news! Your booking enquiry (${refId}) for *${booking.package}* has been approved by Nizar Naseer Studio.\n\n📄 Here is your official invoice:\n${invoiceUrl}\n\nPlease transfer your RM ${depositAmt} deposit to lock in your date.\n\nThank you!`;
       
@@ -3147,7 +3147,7 @@
     if (!booking) return;
     const waPhone = formatWaPhone(booking.phone);
     const CANONICAL_SITE = 'https://weddingclicks.us';
-    const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}`;
+    const invoiceUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(booking.ref)}`;
 
     const waMsg =
       `📋 *Official Invoice — Nizar Naseer Studio*\n` +
@@ -3168,7 +3168,7 @@
     const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
     const CANONICAL_SITE = 'https://weddingclicks.us';
-    const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
+    const payUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
 
     const firstName = (booking.name || 'Valued Client').split(' ')[0];
     const waMsg =
@@ -3201,7 +3201,7 @@
     const depositAmt = booking.depositAmount || (booking.package.toLowerCase().includes('studio') ? 50 : 200);
     const balanceAmt = Math.max(0, totalAmt - depositAmt);
     const CANONICAL_SITE = 'https://weddingclicks.us';
-    const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
+    const payUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(booking.ref)}&pay=balance`;
 
     const sub = `⚡ Balance Payment Request: ${booking.ref} (RM ${balanceAmt.toLocaleString()} Due) — Nizar Naseer Studio`;
     const body = 
@@ -3256,7 +3256,7 @@
     if (!booking) return;
     const waPhone = formatWaPhone(booking.phone);
     const CANONICAL_SITE = 'https://weddingclicks.us';
-    const receiptUrl = `${CANONICAL_SITE}/invoice.html?type=receipt&ref=${encodeURIComponent(booking.ref)}`;
+    const receiptUrl = `${CANONICAL_SITE}/invoice?type=receipt&ref=${encodeURIComponent(booking.ref)}`;
 
     const waMsg =
       `🧾 *Official Payment Receipt — Paid in Full!*\n` +
@@ -4066,7 +4066,7 @@
   }
 
   function copyStudioReviewLink() {
-    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review');
     navigator.clipboard.writeText(link);
     showToast('Review link copied!');
   }
@@ -4074,7 +4074,7 @@
   function sendReviewLinkWhatsApp() {
     const name = (document.getElementById('rvSendClientName')?.value || '').trim();
     const rawContact = (document.getElementById('rvSendContact')?.value || '').trim();
-    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review');
     const studioName = document.getElementById('sidebarStudioLogo')?.textContent?.trim() || 'our studio';
     const msg = `Hi${name ? ' ' + name : ''}! Thank you for choosing ${studioName}. We would really appreciate it if you could share a quick review here: ${link}`;
     let digits = rawContact.replace(/[^0-9]/g, '');
@@ -4086,7 +4086,7 @@
   function sendReviewLinkEmail() {
     const name = (document.getElementById('rvSendClientName')?.value || '').trim();
     const email = (document.getElementById('rvSendContact')?.value || '').trim();
-    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review');
     const studioName = document.getElementById('sidebarStudioLogo')?.textContent?.trim() || 'Our Studio';
     const subj = `Share Your Experience with ${studioName}`;
     const body = `Hi${name ? ' ' + name : ''},\n\nThank you for trusting ${studioName} with your special moments! If you enjoyed your photos, please take 30 seconds to leave us a review:\n${link}\n\nWarm regards,\n${studioName}`;
@@ -5733,7 +5733,7 @@
       const tenants = tData.tenants || [];
       const listEl = document.getElementById('adminSaasTenantsList');
       if (tenants.length === 0) {
-        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.82rem;">No photographer studios signed up yet. Test signup at /saas.html</p>`;
+        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.82rem;">No photographer studios signed up yet. Test signup at /saas</p>`;
       } else {
         listEl.innerHTML = tenants.map(t => `
           <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -5748,7 +5748,7 @@
               <select onchange="adminSwitchTenantPlan('${t.slug}', this.value)" class="form-input" style="width:auto;padding:6px 10px;font-size:0.78rem;">
                 ${Object.values(adminSaasPackagesCache).map(p => `<option value="${p.id}" ${t.plan===p.id?'selected':''}>${p.name} (${p.limitGB} GB)</option>`).join('')}
               </select>
-              <a class="btn-sm btn-sm-gold" href="/admin.html?studio=${encodeURIComponent(t.slug)}">Open Studio Admin</a>
+              <a class="btn-sm btn-sm-gold" href="/admin?studio=${encodeURIComponent(t.slug)}">Open Studio Admin</a>
             </div>
           </div>
         `).join('');

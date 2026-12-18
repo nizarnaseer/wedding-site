@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
           billPriceSetting: '1',
           billPayorInfo: '1',
           billAmount: String(Math.round(pkg.priceRM * 100)),
-          billReturnUrl: `${siteUrl}/saas.html?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
+          billReturnUrl: `${siteUrl}/saas?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
           billCallbackUrl: `${siteUrl}/api/settings?action=sub_checkout_confirm`,
           billExternalReferenceNo: subRef,
           billTo: t.studioName,
@@ -105,8 +105,8 @@ module.exports = async (req, res) => {
       try {
         const stripeParams = new URLSearchParams({
           mode: 'subscription',
-          success_url: `${siteUrl}/saas.html?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
-          cancel_url: `${siteUrl}/saas.html?sub_cancelled=1`,
+          success_url: `${siteUrl}/saas?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
+          cancel_url: `${siteUrl}/saas?sub_cancelled=1`,
           customer_email: t.email,
           'line_items[0][price_data][currency]': 'myr',
           'line_items[0][price_data][product_data][name]': `${pkg.name} Studio Plan (${pkg.limitGB} GB)`,
@@ -526,7 +526,7 @@ module.exports = async (req, res) => {
     const studioLiveUrl = siteUrl.includes('localhost')
       ? `${siteUrl}/?studio=${cleanSlug}`
       : `${siteUrl}/?studio=${cleanSlug}`;
-    const adminUrl = `${siteUrl}/admin.html?studio=${cleanSlug}`;
+    const adminUrl = `${siteUrl}/admin?studio=${cleanSlug}`;
     const builderUrl = `${siteUrl}/?studio=${cleanSlug}&edit=1`;
     const priceLabel = Number(chosen.priceRM) > 0 ? `RM ${chosen.priceRM} / month` : 'Free Starter Plan (RM 0/month)';
 

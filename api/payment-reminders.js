@@ -117,7 +117,7 @@ module.exports = async (req, res) => {
           ? `⏰ [Payment Reminder] Deposit Payment Required — ${b.packageName} (${b.bookingId})`
           : `⚡ [Payment Reminder] Balance Payment Due — ${b.packageName} (${b.bookingId})`;
 
-        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
+        const payUrl = `${siteUrl}/invoice?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
 
         const testMsg = isDepositPending
           ? `Assalamualaikum ${firstName},\n\n[REMINDER: Deposit Payment Pending]\nYour booking deposit of RM ${depositAmt} for ${b.packageName} is required to secure your date.\n\n📋 Booking Ref : ${b.bookingId}\n📦 Package     : ${b.packageName}\n📅 Event Date  : ${b.eventDate}\n💳 Deposit Due : RM ${depositAmt}\n\n👉 Pay Deposit Online:\n${payUrl}\n\nPlease complete your deposit to lock in your slot.\nWhatsApp: +${photographerPhone}\nWebsite: ${siteUrl}`
@@ -164,7 +164,7 @@ module.exports = async (req, res) => {
 
       // ── 7 DAYS BEFORE: Full payment request ──────────────────────────────
       if (daysUntil === 7 && !b.reminder7Sent) {
-        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
+        const payUrl = `${siteUrl}/invoice?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
         const subject7 = `⏰ 7 Days Until Your Event — Balance Payment Due (${b.bookingId})`;
         const msg7 =
 `Assalamualaikum ${firstName},
@@ -219,7 +219,7 @@ weddingclicks.us`;
 
       // ── 1 DAY BEFORE: Last chance ────────────────────────────────────────
       else if (daysUntil === 1 && !b.reminder1Sent) {
-        const payUrl = `${siteUrl}/invoice.html?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
+        const payUrl = `${siteUrl}/invoice?type=invoice&ref=${encodeURIComponent(b.bookingId)}&pay=balance`;
         const subject1 = `🚨 LAST CHANCE — Balance Payment Due Tomorrow (${b.bookingId})`;
         const msg1 =
 `Assalamualaikum ${firstName},
@@ -320,7 +320,7 @@ weddingclicks.us`;
 
         const expiresMs = new Date(g.expiresAt).getTime();
         const daysLeft  = Math.ceil((expiresMs - now.getTime()) / 86400000);
-        const masterUrl = `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&key=${encodeURIComponent(g.masterKey)}`;
+        const masterUrl = `${siteUrl}/client-gallery?id=${encodeURIComponent(g.id)}&key=${encodeURIComponent(g.masterKey)}`;
         const expStr    = new Date(g.expiresAt).toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
         // Test trigger OR 7-day reminder (7 days or fewer, > 2 days)

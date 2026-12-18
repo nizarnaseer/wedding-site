@@ -345,8 +345,8 @@ module.exports = async (req, res) => {
           reminder2Sent: !!g.reminder2Sent,
           cleanedUp: !!g.cleanedUp,
           expired: isExpired,
-          masterUrl: `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&key=${encodeURIComponent(g.masterKey)}`,
-          familyUrl: `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`,
+          masterUrl: `${siteUrl}/client-gallery?id=${encodeURIComponent(g.id)}&key=${encodeURIComponent(g.masterKey)}`,
+          familyUrl: `${siteUrl}/client-gallery?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`,
         });
       }
       galleries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -456,7 +456,7 @@ module.exports = async (req, res) => {
       if (role === 'client') {
         payload.fullResUrl = g.fullResUrl || '';
         payload.familyShareUrl = g.familyToken
-          ? `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`
+          ? `${siteUrl}/client-gallery?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`
           : '';
       }
 
@@ -483,7 +483,7 @@ module.exports = async (req, res) => {
         await redis(url, token, 'SET', `client-gallery:${g.id}`, JSON.stringify(g));
       }
 
-      const familyShareUrl = `${siteUrl}/client-gallery.html?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`;
+      const familyShareUrl = `${siteUrl}/client-gallery?id=${encodeURIComponent(g.id)}&share=${encodeURIComponent(g.familyToken)}`;
       return res.status(200).json({ ok: true, familyShareUrl, familyToken: g.familyToken });
     } catch (err) {
       return res.status(500).json({ error: err.message });
@@ -573,8 +573,8 @@ module.exports = async (req, res) => {
         await redis(url, token, 'SET', `tenant:${cleanStudio}`, JSON.stringify(tenantObj));
       }
 
-      const masterUrl = `${siteUrl}/client-gallery.html?id=${encodeURIComponent(id)}&key=${encodeURIComponent(masterKey)}`;
-      const familyUrl = `${siteUrl}/client-gallery.html?id=${encodeURIComponent(id)}&share=${encodeURIComponent(familyToken)}`;
+      const masterUrl = `${siteUrl}/client-gallery?id=${encodeURIComponent(id)}&key=${encodeURIComponent(masterKey)}`;
+      const familyUrl = `${siteUrl}/client-gallery?id=${encodeURIComponent(id)}&share=${encodeURIComponent(familyToken)}`;
       const expFormatted = expiresAt
         ? expiresAt.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         : 'Permanent (No Expiry)';
@@ -832,7 +832,7 @@ module.exports = async (req, res) => {
         if (cfg.googleReviewUrl) googleReviewUrl = cfg.googleReviewUrl;
       }
 
-      const siteReviewUrl = `${siteUrl}/review.html?studio=${encodeURIComponent(slug)}`;
+      const siteReviewUrl = `${siteUrl}/review?studio=${encodeURIComponent(slug)}`;
       const msg = [
         `Dear ${g.coupleName},`,
         ``,

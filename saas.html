@@ -648,7 +648,7 @@
           <div id="activeSessionTitle" style="font-weight:600;font-size:0.86rem;"></div>
           <div id="activeSessionStorage" style="font-size:0.78rem;color:var(--ink-muted);margin:4px 0 10px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a id="btnOpenTenantAdmin" href="/admin.html" class="btn btn-dark" style="padding:8px 14px;font-size:0.8rem;">Open Studio Admin</a>
+            <a id="btnOpenTenantAdmin" href="/admin" class="btn btn-dark" style="padding:8px 14px;font-size:0.8rem;">Open Studio Admin</a>
             <a id="btnOpenTenantSite" href="/?studio=nizar-studio" class="btn" style="padding:8px 14px;font-size:0.8rem;">View Website</a>
             <button class="btn" style="padding:8px 14px;font-size:0.8rem;" onclick="openSubCheckout()">Upgrade</button>
           </div>
@@ -697,7 +697,7 @@
         bullets: ['Photo Sets (Preparation, Nikah, Sanding, Outdoor)', 'Private photo lock + dedicated Family Share Link & QR', 'Client Favorites list & one-click ZIP downloads', 'Automated 7-day & 2-day expiry email reminders'],
         label: 'Afiq & Dania — Master & Family Views',
         ctaText: 'Open Live Gallery Demo',
-        ctaHref: '/client-gallery.html?id=GAL-DEMO01&key=demo123456',
+        ctaHref: '/client-gallery?id=GAL-DEMO01&key=demo123456',
         previewHtml: `
           <div style="background:#fff;padding:14px;color:#111;">
             <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ececec;padding-bottom:8px;margin-bottom:10px;font-size:0.72rem;">
@@ -757,7 +757,7 @@
         bullets: ['Proposals & quotes that convert into invoices', 'Legally binding contracts with drawn e-signatures', 'Deposit & balance invoices with online FPX/QR links', 'Unified Client Portal for couples'],
         label: 'Portal, Contracts, Quotes & Invoices',
         ctaText: 'Open Client Portal Demo',
-        ctaHref: '/portal.html?demo=1',
+        ctaHref: '/portal?demo=1',
         previewHtml: `
           <div style="background:#f9f8f6;padding:14px;color:#141210;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
@@ -784,7 +784,7 @@
         bullets: ['Commission-free sales on all paid studio plans', 'Instant print order routing to fulfillment lab', 'Automated buyer & studio email confirmations', 'Order tracking inside Admin Hub'],
         label: 'Commission-Free Gallery Storefront',
         ctaText: 'Try Print Store in Gallery',
-        ctaHref: '/client-gallery.html?id=GAL-DEMO01&key=demo123456',
+        ctaHref: '/client-gallery?id=GAL-DEMO01&key=demo123456',
         previewHtml: `
           <div style="background:#fff;padding:14px;color:#141210;">
             <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #ececec;padding-bottom:10px;margin-bottom:10px;">
@@ -964,7 +964,7 @@
       document.getElementById('activeSessionTitle').textContent = `${t.studioName} (${t.planLabel})`;
       document.getElementById('activeSessionStorage').textContent =
         `Storage Used: ${fmtBytes(t.storageUsedBytes)} / ${fmtBytes(t.storageLimitBytes)}`;
-      document.getElementById('btnOpenTenantAdmin').href = `/admin.html?studio=${encodeURIComponent(t.slug)}`;
+      document.getElementById('btnOpenTenantAdmin').href = `/admin?studio=${encodeURIComponent(t.slug)}`;
       document.getElementById('btnOpenTenantSite').href  = `/?studio=${encodeURIComponent(t.slug)}`;
     }
 

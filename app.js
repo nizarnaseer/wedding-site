@@ -1514,7 +1514,7 @@ async function confirmModalDepositPayment() {
 
     // Generate official invoice link (Clean canonical URL)
     const CANONICAL_SITE = 'https://weddingclicks.us';
-    const invoiceUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(b.ref)}`;
+    const invoiceUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(b.ref)}`;
 
     // 3. Email deposit invoice via Web3Forms (to client & photographer)
     if (w3fKey && b.email) {
@@ -1708,7 +1708,7 @@ async function triggerPaymentReminder(data) {
   const cleanClientPhone = rawPhone || photographerPhone;
 
   const CANONICAL_SITE = 'https://weddingclicks.us';
-  const payUrl = `${CANONICAL_SITE}/invoice.html?type=invoice&ref=${encodeURIComponent(data.ref)}&pay=balance`;
+  const payUrl = `${CANONICAL_SITE}/invoice?type=invoice&ref=${encodeURIComponent(data.ref)}&pay=balance`;
 
   const waReminderMsg = isDeposit
     ? `⏰ *Deposit Payment Reminder*\n━━━━━━━━━━━━━━\nAssalamualaikum ${firstName}! Gentle reminder that your deposit of *RM ${data.amount}* for *${data.pkg}* (${data.ref}) is pending to confirm your slot.\n\n👉 Pay Online:\n${payUrl}\n\nKindly complete payment to secure your booking. Thank you! — Nizar Naseer Studio`
