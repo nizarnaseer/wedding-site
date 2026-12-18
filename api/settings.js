@@ -74,8 +74,8 @@ module.exports = async (req, res) => {
         const form = new URLSearchParams({
           userSecretKey: toyyibSecret,
           categoryCode: toyyibCat,
-          billName: `${pkg.name} Studio Plan`,
-          billDescription: `${pkg.limitGB} GB Storage Partition for ${t.studioName}`,
+          billName: `${pkg.name} Plan`,
+          billDescription: `${pkg.limitGB} GB Cloud Storage for ${t.studioName}`,
           billPriceSetting: '1',
           billPayorInfo: '1',
           billAmount: String(Math.round(pkg.priceRM * 100)),
