@@ -80,8 +80,9 @@
     .nav-item { color: #645e56 !important; }
     .nav-item:hover, .nav-item.active { background: #f3efe8 !important; color: #141210 !important; }
     .screen-title, .stat-value, h1, h2, h3, strong { color: #141210; }
-    .btn-sm { background: #f3efe8; color: #141210; border: 1px solid #e7e2da; }
+    .btn-sm { background: #f3efe8; color: #141210; border: 1px solid #e7e2da; white-space: nowrap; }
     .btn-sm-gold { background: #141210 !important; color: #ffffff !important; border-color: #141210 !important; }
+    input[type="checkbox"], input[type="radio"] { width: 16px !important; height: 16px !important; min-width: 16px !important; flex-shrink: 0 !important; accent-color: #8c6d46; cursor: pointer; margin: 0; padding: 0; }
     input, textarea, select, .form-input {
       background: #faf8f5 !important;
       color: #141210 !important;
@@ -2034,11 +2035,14 @@
               <div class="field-group"><label>ToyyibPay Secret Key (Optional FPX)</label><input type="password" id="spToyyibKey" class="form-input" placeholder="Direct FPX key"/></div>
               <div class="field-group"><label>ToyyibPay Category Code (Optional FPX)</label><input type="text" id="spToyyibCat" class="form-input" placeholder="e.g. abc12345"/></div>
             </div>
-            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.82rem;color:var(--muted);">
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-weight:600;"><input type="checkbox" id="spBookingEnabled" checked/> Enable Online Booking (Uncheck for Portfolio &amp; Pricing Only)</label>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spAddonsEnabled" checked/> Enable Print &amp; Album Add-Ons</label>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spShowAi" checked/> Show AI Package Advisor</label>
-              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spShowStudio"/> Show Studio Raya Banner <button type="button" class="btn-sm" style="padding:2px 8px;font-size:0.7rem;" onclick="switchSection('studio')">Edit Raya Concepts →</button></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:0.82rem;color:var(--muted);">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);font-weight:600;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.6);"><input type="checkbox" id="spBookingEnabled" checked/><span>Enable Online Booking <small style="display:block;font-weight:400;color:var(--muted);">Uncheck for Portfolio &amp; Pricing only</small></span></label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.6);"><input type="checkbox" id="spAddonsEnabled" checked/><span>Enable Print &amp; Album Add-Ons</span></label>
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.6);"><input type="checkbox" id="spShowAi" checked/><span>Show AI Package Advisor</span></label>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.6);">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);"><input type="checkbox" id="spShowStudio"/><span>Show Studio Raya</span></label>
+                <button type="button" class="btn-sm" style="padding:4px 10px;font-size:0.72rem;white-space:nowrap;" onclick="switchSection('studio')">Edit Raya →</button>
+              </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;">
               <div class="field-group"><label>Physical Frame Price (RM)</label><input type="number" id="spAddonFramePrice" class="form-input" value="150"/></div>
