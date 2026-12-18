@@ -152,9 +152,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://feeds.behold.so" crossorigin />
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   </noscript>
   <link rel="preload" href="styles.min.css" as="style" />
   <link rel="stylesheet" href="styles.min.css" />
@@ -2102,7 +2102,103 @@
             }
           });
         }
-        if (c.fontFamily) {
+        const FONT_PAIRINGS = {
+          editorial:  { name: 'Editorial Serif + Sans', h: "'Cormorant Garamond', serif", b: "'Inter', sans-serif" },
+          vogue:      { name: 'Classic Vogue',          h: "'Playfair Display', serif",   b: "'DM Sans', sans-serif" },
+          modern:     { name: 'Modern Geometric',       h: "'Montserrat', sans-serif",    b: "'Plus Jakarta Sans', sans-serif" },
+          heritage:   { name: 'Royal Heritage',         h: "'Cinzel', serif",             b: "'Lora', serif" },
+          bodoni:     { name: 'High-Fashion Bodoni',    h: "'Bodoni Moda', serif",        b: "'Inter', sans-serif" },
+          storyteller:{ name: 'Warm Storyteller',       h: "'Lora', serif",               b: "'DM Sans', sans-serif" },
+          swiss:      { name: 'Minimalist Swiss',       h: "'Plus Jakarta Sans', sans-serif", b: "'Inter', sans-serif" },
+          boutique:   { name: 'Boutique Luxury',        h: "'Cormorant Garamond', serif", b: "'Montserrat', sans-serif" },
+          classic:    { name: 'Timeless Georgia',       h: "Georgia, serif",              b: "'Inter', sans-serif" },
+          clean:      { name: 'Clean Studio Sans',      h: "'Inter', sans-serif",         b: "'Inter', sans-serif" },
+        };
+
+        function applyFontPairing(key) {
+          const p = FONT_PAIRINGS[key];
+          if (!p) return;
+          let st = document.getElementById('wcFontPairingStyle');
+          if (!st) { st = document.createElement('style'); st.id = 'wcFontPairingStyle'; document.head.appendChild(st); }
+          st.textContent = `
+            body, p, li, span, a, input, textarea, select, button { font-family: ${p.b} !important; }
+            .nav-logo, .footer-logo, h1, h2, h3, h4, .section-title, .pkg-name, .pkg-price { font-family: ${p.h} !important; }
+          `;
+        }
+
+        function applyNavLayout(mode) {
+          let st = document.getElementById('wcNavLayoutStyle');
+          if (!st) { st = document.createElement('style'); st.id = 'wcNavLayoutStyle'; document.head.appendChild(st); }
+          if (mode === 'centered') {
+            st.textContent = `
+              #navbar .nav-inner { flex-direction: column !important; gap: 10px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+              #navbar .nav-links { justify-content: center !important; }
+            `;
+          } else if (mode === 'minimal') {
+            st.textContent = `
+              #navbar .nav-links { display: none !important; }
+              #navbar .nav-inner { justify-content: space-between !important; }
+            `;
+          } else {
+            st.textContent = '';
+          }
+        }
+
+        function applyHeroLayout(mode) {
+          let st = document.getElementById('wcHeroLayoutStyle');
+          if (!st) { st = document.createElement('style'); st.id = 'wcHeroLayoutStyle'; document.head.appendChild(st); }
+          const hero = document.getElementById('hero');
+          if (!hero) return;
+          const existingSplitImg = hero.querySelector('.wc-hero-split-img');
+          if (mode === 'split') {
+            if (!existingSplitImg) {
+              const hc = hero.querySelector('.hero-content');
+              if (hc) {
+                const imgWrap = document.createElement('div');
+                imgWrap.className = 'wc-hero-split-img';
+                imgWrap.style.cssText = 'flex:1 1 360px;max-width:480px;';
+                const fallbackHeroPhoto = c.heroImage || document.querySelector('#work img, #gallery img')?.src || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85';
+                imgWrap.innerHTML = `<img src="${fallbackHeroPhoto}" alt="Featured" style="width:100%;height:460px;object-fit:cover;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,0.45);" />`;
+                hc.parentNode.appendChild(imgWrap);
+              }
+            }
+            st.textContent = `
+              #hero { display: flex !important; align-items: center !important; justify-content: center !important; gap: 48px !important; flex-wrap: wrap !important; padding: 110px 6vw 80px !important; }
+              #hero .hero-content { flex: 1 1 360px !important; text-align: left !important; max-width: 560px !important; margin: 0 !important; }
+              #hero .hero-actions { justify-content: flex-start !important; }
+              #hero .hero-scroll { display: none !important; }
+            `;
+          } else {
+            if (existingSplitImg) existingSplitImg.remove();
+            if (mode === 'fullbleed') {
+              const bgImg = c.heroImage || 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85';
+              st.textContent = `
+                #hero { min-height: 92vh !important; display: flex !important; align-items: flex-end !important; justify-content: flex-start !important; padding: 120px 6vw 72px !important; background-image: linear-gradient(to top, rgba(10,10,10,0.88) 15%, rgba(10,10,10,0.28) 100%), url('${bgImg}') !important; background-size: cover !important; background-position: center !important; }
+                #hero .hero-bg { opacity: 0.15 !important; }
+                #hero .hero-content { text-align: left !important; margin: 0 !important; max-width: 680px !important; }
+                #hero .hero-actions { justify-content: flex-start !important; }
+              `;
+            } else {
+              st.textContent = '';
+            }
+          }
+        }
+
+        function applySectionSpacing(spKey) {
+          let st = document.getElementById('wcSectionSpacingStyle');
+          if (!st) { st = document.createElement('style'); st.id = 'wcSectionSpacingStyle'; document.head.appendChild(st); }
+          const map = { compact: '44px', normal: '76px', airy: '112px', editorial: '144px' };
+          const pad = map[spKey];
+          if (!pad) { st.textContent = ''; return; }
+          st.textContent = `body > section:not(#hero) { padding-top: ${pad} !important; padding-bottom: ${pad} !important; }`;
+        }
+
+        if (c.fontPairing) applyFontPairing(c.fontPairing);
+        if (c.navLayout) applyNavLayout(c.navLayout);
+        if (c.heroLayout) applyHeroLayout(c.heroLayout);
+        if (c.sectionSpacing) applySectionSpacing(c.sectionSpacing);
+
+        if (c.fontFamily && !c.fontPairing) {
           document.body.style.fontFamily = c.fontFamily;
         }
         if (c.showStudioBooking === true) {
@@ -2305,19 +2401,57 @@
                   <input type="file" id="veImgFileInp" accept="image/*" style="display:none;" />
                 </label>
                 <div style="font-size:0.74rem;color:#a8a29e;margin-bottom:6px;">Or paste Image URL:</div>
-                <input type="url" id="veImgUrlInp" value="${targetImg.src}" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f0d0b;color:#fff;font-size:0.82rem;margin-bottom:14px;" />
+                <input type="url" id="veImgUrlInp" value="${targetImg.src}" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f0d0b;color:#fff;font-size:0.82rem;margin-bottom:12px;" />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:0.72rem;color:#a8a29e;margin-bottom:4px;">Aspect Ratio</div>
+                    <select id="veImgAspectSel" style="width:100%;padding:7px 8px;border-radius:7px;background:#0f0d0b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:0.76rem;">
+                      <option value="">Auto</option>
+                      <option value="1 / 1">Square (1:1)</option>
+                      <option value="4 / 5">Portrait (4:5)</option>
+                      <option value="16 / 9">Landscape (16:9)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div style="font-size:0.72rem;color:#a8a29e;margin-bottom:4px;">Focal Point (Crop)</div>
+                    <select id="veImgFocalSel" style="width:100%;padding:7px 8px;border-radius:7px;background:#0f0d0b;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:0.76rem;">
+                      <option value="center center">Center</option>
+                      <option value="center top">Top (Save Faces)</option>
+                      <option value="center bottom">Bottom</option>
+                    </select>
+                  </div>
+                </div>
                 <div id="veImgUploadStatus" style="font-size:0.75rem;color:#c9a96e;margin-bottom:10px;display:none;"></div>
                 <div style="display:flex;gap:8px;justify-content:flex-end;">
                   <button type="button" id="veImgCancelBtn" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#24201c;color:#fff;cursor:pointer;font-size:0.8rem;">Cancel</button>
-                  <button type="button" id="veImgApplyBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#c9a96e;color:#0a0a0a;font-weight:700;cursor:pointer;font-size:0.8rem;">Apply URL</button>
+                  <button type="button" id="veImgApplyBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#c9a96e;color:#0a0a0a;font-weight:700;cursor:pointer;font-size:0.8rem;">Apply</button>
                 </div>
               </div>
             `;
             document.body.appendChild(m);
+            const curAspect = targetImg.style.aspectRatio || '';
+            const curFocal = targetImg.style.objectPosition || 'center center';
+            m.querySelector('#veImgAspectSel').value = curAspect;
+            m.querySelector('#veImgFocalSel').value = curFocal;
+            const applyCrop = () => {
+              const ar = m.querySelector('#veImgAspectSel').value;
+              const fp = m.querySelector('#veImgFocalSel').value;
+              if (ar) {
+                targetImg.style.aspectRatio = ar;
+                targetImg.style.height = 'auto';
+                targetImg.style.objectFit = 'cover';
+              } else {
+                targetImg.style.removeProperty('aspect-ratio');
+              }
+              targetImg.style.objectPosition = fp;
+              targetImg.style.objectFit = 'cover';
+            };
             m.querySelector('#veImgCancelBtn').onclick = () => m.remove();
             m.querySelector('#veImgApplyBtn').onclick = () => {
               const val = m.querySelector('#veImgUrlInp').value.trim();
               if (val) targetImg.src = val;
+              applyCrop();
+              scheduleVeAutoSave();
               m.remove();
             };
             m.querySelector('#veImgFileInp').onchange = (ev) => {
@@ -2367,14 +2501,19 @@
               addWrap.innerHTML = `
                 <button type="button" class="ve-plus-btn" title="Add Column, Image, or Block here">+ Add Block</button>
                 <div class="ve-block-menu">
-                  <button type="button" data-btype="story">🖼 Text + Image</button>
-                  <button type="button" data-btype="gallery">📷 3-Photo Grid</button>
-                  <button type="button" data-btype="two_col">🏛 2-Column Split</button>
-                  <button type="button" data-btype="columns">🗂 3-Column Cards</button>
-                  <button type="button" data-btype="banner">🌅 Full Image</button>
-                  <button type="button" data-btype="text">📝 Heading + Text</button>
-                  <button type="button" data-btype="cta">✨ Booking Banner</button>
-                  <button type="button" data-btype="spacer">➖ Spacer / Line</button>
+                  <button type="button" data-btype="story">Text + Image</button>
+                  <button type="button" data-btype="gallery">3-Photo Grid</button>
+                  <button type="button" data-btype="two_col">2-Column Split</button>
+                  <button type="button" data-btype="columns">3-Column Cards</button>
+                  <button type="button" data-btype="meet">Meet Photographer</button>
+                  <button type="button" data-btype="testimonials">Testimonials Row</button>
+                  <button type="button" data-btype="faq">FAQ Accordion</button>
+                  <button type="button" data-btype="investment">Price Teaser</button>
+                  <button type="button" data-btype="before_after">Before / After Edit</button>
+                  <button type="button" data-btype="banner">Full Image</button>
+                  <button type="button" data-btype="text">Heading + Text</button>
+                  <button type="button" data-btype="cta">Booking Banner</button>
+                  <button type="button" data-btype="spacer">Spacer / Line</button>
                 </div>
               `;
               const plusBtn = addWrap.querySelector('.ve-plus-btn');
@@ -2411,6 +2550,16 @@
               newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&q=80" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;"/></div>`;
             } else if (type === 'text') {
               newSec.innerHTML = `<div style="max-width:820px;margin:0 auto;text-align:center;"><p class="section-tag" style="color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Note</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin:8px 0 12px;">Custom Section Title</h2><p style="opacity:0.82;line-height:1.8;">Click anywhere on this paragraph to write your own message, FAQ, or studio announcement.</p></div>`;
+            } else if (type === 'meet') {
+              newSec.innerHTML = `<div style="max-width:1050px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;align-items:center;"><img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=800&q=80" style="width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:14px;"/><div><p class="section-tag" style="color:var(--gold);letter-spacing:2.5px;font-size:0.75rem;text-transform:uppercase;">Meet Your Photographer</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;margin:8px 0 14px;">Behind the Lens</h2><p style="opacity:0.82;line-height:1.8;margin-bottom:18px;">Hi! I'm the lead storyteller behind this studio. Over the past years I've photographed hundreds of intimate nikah ceremonies, grand receptions, and timeless portraits across Malaysia.</p><a href="#contact" class="btn-outline">Say Hello</a></div></div>`;
+            } else if (type === 'testimonials') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><p class="section-tag" style="text-align:center;color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Kind Words</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;text-align:center;margin:8px 0 28px;">Loved by Couples</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;"><div class="ve-custom-col" style="padding:26px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><div style="color:var(--gold);margin-bottom:8px;">★★★★★</div><p style="opacity:0.85;line-height:1.7;margin-bottom:12px;">"Every single photo brought back the exact emotion of our nikah day. Worth every ringgit!"</p><strong>— Afiq &amp; Dania</strong></div><div class="ve-custom-col" style="padding:26px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><div style="color:var(--gold);margin-bottom:8px;">★★★★★</div><p style="opacity:0.85;line-height:1.7;margin-bottom:12px;">"Calming, punctual, and so creative with lighting. Our family loved the QR gallery!"</p><strong>— Hakim &amp; Nisa</strong></div><div class="ve-custom-col" style="padding:26px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><div style="color:var(--gold);margin-bottom:8px;">★★★★★</div><p style="opacity:0.85;line-height:1.7;margin-bottom:12px;">"Delivered faster than promised and the color grading looks straight out of a magazine."</p><strong>— Farah &amp; Imran</strong></div></div></div>`;
+            } else if (type === 'faq') {
+              newSec.innerHTML = `<div style="max-width:820px;margin:0 auto;"><p class="section-tag" style="text-align:center;color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Questions</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;text-align:center;margin:8px 0 24px;">Frequently Asked Questions</h2><div style="display:flex;flex-direction:column;gap:12px;"><div class="ve-custom-col" style="padding:18px 20px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;"><h4>How soon do we receive our edited wedding photos?</h4><p style="opacity:0.8;margin-top:6px;line-height:1.6;">Preview highlights arrive within 48 hours, and your full online gallery is delivered within 2–3 weeks.</p></div><div class="ve-custom-col" style="padding:18px 20px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;"><h4>Do you travel outside Kuala Lumpur / Selangor?</h4><p style="opacity:0.8;margin-top:6px;line-height:1.6;">Yes! We cover weddings nationwide across Malaysia and destination celebrations.</p></div><div class="ve-custom-col" style="padding:18px 20px;border:1px solid rgba(255,255,255,0.12);border-radius:10px;"><h4>How do we lock our wedding date?</h4><p style="opacity:0.8;margin-top:6px;line-height:1.6;">Simply choose your package above and pay the booking deposit online to reserve your date immediately.</p></div></div></div>`;
+            } else if (type === 'investment') {
+              newSec.innerHTML = `<div style="max-width:920px;margin:0 auto;text-align:center;padding:42px 28px;border:1px solid rgba(201,169,110,0.35);border-radius:16px;"><p class="section-tag" style="color:var(--gold);letter-spacing:2.5px;font-size:0.75rem;text-transform:uppercase;">Investment</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.6rem;margin:8px 0 10px;">Wedding Collections Starting at RM 900</h2><p style="opacity:0.8;max-width:600px;margin:0 auto 22px;line-height:1.7;">From intimate solemnizations to full multi-day celebrations — every collection includes curated editing and a private online gallery.</p><a href="#packages" class="btn-solid">View Full Packages</a></div>`;
+            } else if (type === 'before_after') {
+              newSec.innerHTML = `<div style="max-width:920px;margin:0 auto;text-align:center;"><p class="section-tag" style="color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Signature Color Grading</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin:8px 0 18px;">Before &amp; After Editing</h2><div style="position:relative;width:100%;max-width:780px;aspect-ratio:16/10;margin:0 auto;overflow:hidden;border-radius:14px;border:1px solid rgba(201,169,110,0.35);"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1100&q=85" alt="After Edit" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"/><div class="wc-ba-before" style="position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid #c9a96e;"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1100&q=85" alt="Before Raw" style="width:780px;max-width:none;height:100%;object-fit:cover;filter:saturate(0.35) contrast(0.82) brightness(0.92);"/></div><input type="range" min="5" max="95" value="50" oninput="this.previousElementSibling.style.width=this.value+'%'" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:10;margin:0;"/><div style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.65);color:#fff;font-size:0.72rem;padding:4px 10px;border-radius:999px;pointer-events:none;">RAW</div><div style="position:absolute;top:12px;right:12px;background:rgba(201,169,110,0.92);color:#000;font-weight:700;font-size:0.72rem;padding:4px 10px;border-radius:999px;pointer-events:none;">EDITED</div></div><p style="font-size:0.78rem;opacity:0.7;margin-top:10px;">Drag across the photo to compare Raw vs. Signature Edit</p></div>`;
             } else if (type === 'spacer') {
               newSec.innerHTML = `<div style="max-width:900px;margin:0 auto;"><hr style="border:none;border-top:1px solid rgba(201,169,110,0.28);"/></div>`;
             } else {
@@ -2474,7 +2623,11 @@
                 <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#a8a29e;margin-bottom:4px;">
                   <span>Overlay Darkness</span><strong id="veSecDarkVal" style="color:#c9a96e;">${curDark}%</strong>
                 </div>
-                <input type="range" id="veSecDarkRange" min="0" max="90" value="${curDark}" style="width:100%;margin-bottom:14px;accent-color:#c9a96e;"/>
+                <input type="range" id="veSecDarkRange" min="0" max="90" value="${curDark}" style="width:100%;margin-bottom:12px;accent-color:#c9a96e;"/>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#a8a29e;margin-bottom:4px;">
+                  <span>Section Top/Bottom Padding</span><strong id="veSecPadVal" style="color:#c9a96e;">${parseInt(sec.style.paddingTop,10) || 72}px</strong>
+                </div>
+                <input type="range" id="veSecPadRange" min="20" max="160" value="${parseInt(sec.style.paddingTop,10) || 72}" style="width:100%;margin-bottom:14px;accent-color:#c9a96e;"/>
                 <div style="display:flex;gap:8px;justify-content:flex-end;">
                   <button type="button" id="veSecBgClear" style="padding:7px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;cursor:pointer;font-size:0.78rem;">Clear BG</button>
                   <button type="button" id="veSecBgClose" style="padding:7px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;cursor:pointer;font-size:0.78rem;">Cancel</button>
@@ -2502,6 +2655,12 @@
               m.querySelector('#veSecDarkVal').textContent = e.target.value + '%';
               const u = m.querySelector('#veSecBgUrl').value.trim();
               if (u) applyBg(u, e.target.value);
+            };
+            m.querySelector('#veSecPadRange').oninput = (e) => {
+              m.querySelector('#veSecPadVal').textContent = e.target.value + 'px';
+              sec.style.setProperty('padding-top', e.target.value + 'px', 'important');
+              sec.style.setProperty('padding-bottom', e.target.value + 'px', 'important');
+              scheduleVeAutoSave();
             };
             m.querySelector('#veSecBgClear').onclick = () => { applyBg('', 55); m.remove(); };
             m.querySelector('#veSecBgClose').onclick = () => m.remove();
@@ -2737,12 +2896,33 @@
               <option value="burgundy">9. Burgundy Velvet</option>
               <option value="slate">10. Slate Monochrome</option>
             </select>
-            <select id="veFontSelect" title="Font Style">
-              <option value="'Inter', sans-serif">Font: Inter</option>
-              <option value="'Cormorant Garamond', serif">Font: Cormorant Serif</option>
-              <option value="Georgia, serif">Font: Classic Georgia</option>
-              <option value="'Playfair Display', serif">Font: Playfair Display</option>
-              <option value="system-ui, sans-serif">Font: Modern Sans</option>
+            <select id="veFontSelect" title="Curated Font Pairings (10)">
+              <option value="editorial">Fonts: Editorial Serif + Sans</option>
+              <option value="vogue">Fonts: Classic Vogue</option>
+              <option value="modern">Fonts: Modern Geometric</option>
+              <option value="heritage">Fonts: Royal Heritage</option>
+              <option value="bodoni">Fonts: High-Fashion Bodoni</option>
+              <option value="storyteller">Fonts: Warm Storyteller</option>
+              <option value="swiss">Fonts: Minimalist Swiss</option>
+              <option value="boutique">Fonts: Boutique Luxury</option>
+              <option value="classic">Fonts: Timeless Georgia</option>
+              <option value="clean">Fonts: Clean Studio Sans</option>
+            </select>
+            <select id="veNavLayoutSelect" title="Header / Navbar Style">
+              <option value="left">Nav: Logo Left</option>
+              <option value="centered">Nav: Centered</option>
+              <option value="minimal">Nav: Minimal Split</option>
+            </select>
+            <select id="veHeroLayoutSelect" title="Hero Layout Style">
+              <option value="centered">Hero: Centered Classic</option>
+              <option value="split">Hero: Split Photo + Text</option>
+              <option value="fullbleed">Hero: Full-Bleed Editorial</option>
+            </select>
+            <select id="veSpacingSelect" title="Section Spacing">
+              <option value="normal">Spacing: Normal</option>
+              <option value="compact">Spacing: Compact</option>
+              <option value="airy">Spacing: Airy</option>
+              <option value="editorial">Spacing: Editorial</option>
             </select>
             <select id="veAddBlockSelect" onchange="veInsertCustomRow(this)">
               <option value="">+ Add Section / Row…</option>
@@ -2899,10 +3079,36 @@
           });
 
           const veFont = document.getElementById('veFontSelect');
-          if (c.fontFamily) veFont.value = c.fontFamily;
+          if (c.fontPairing && FONT_PAIRINGS[c.fontPairing]) veFont.value = c.fontPairing;
           veFont.addEventListener('change', (e) => {
-            c.fontFamily = e.target.value;
-            document.body.style.fontFamily = e.target.value;
+            c.fontPairing = e.target.value;
+            applyFontPairing(e.target.value);
+            scheduleVeAutoSave();
+          });
+
+          const veNavSel = document.getElementById('veNavLayoutSelect');
+          if (c.navLayout) veNavSel.value = c.navLayout;
+          veNavSel.addEventListener('change', (e) => {
+            c.navLayout = e.target.value;
+            applyNavLayout(e.target.value);
+            scheduleVeAutoSave();
+          });
+
+          const veHeroSel = document.getElementById('veHeroLayoutSelect');
+          if (c.heroLayout) veHeroSel.value = c.heroLayout;
+          veHeroSel.addEventListener('change', (e) => {
+            c.heroLayout = e.target.value;
+            applyHeroLayout(e.target.value);
+            makeEditableNode(document.getElementById('hero'));
+            scheduleVeAutoSave();
+          });
+
+          const veSpaceSel = document.getElementById('veSpacingSelect');
+          if (c.sectionSpacing) veSpaceSel.value = c.sectionSpacing;
+          veSpaceSel.addEventListener('change', (e) => {
+            c.sectionSpacing = e.target.value;
+            applySectionSpacing(e.target.value);
+            scheduleVeAutoSave();
           });
 
           const veWheel = document.getElementById('veWheelSelect');
