@@ -520,10 +520,12 @@ module.exports = async (req, res) => {
     await redisCmd('SET', `tenant_data:${cleanSlug}:gallery`, JSON.stringify(starterGallery));
 
     // Send formal Welcome & Package Limits Email to the photographer
-    const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
+    const reqHost = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const reqProto = (req.headers['x-forwarded-proto'] || (reqHost.includes('localhost') ? 'http' : 'https')).split(',')[0].trim();
+    const siteUrl = process.env.SITE_URL || (reqHost ? `${reqProto}://${reqHost}` : 'https://www.weddingclicks.us');
     const studioLiveUrl = siteUrl.includes('localhost')
       ? `${siteUrl}/?studio=${cleanSlug}`
-      : `https://${cleanSlug}.weddingclicks.us`;
+      : `${siteUrl}/?studio=${cleanSlug}`;
     const adminUrl = `${siteUrl}/admin.html?studio=${cleanSlug}`;
     const builderUrl = `${siteUrl}/?studio=${cleanSlug}&edit=1`;
     const priceLabel = Number(chosen.priceRM) > 0 ? `RM ${chosen.priceRM} / month` : 'Free Starter Plan (RM 0/month)';
@@ -539,8 +541,7 @@ module.exports = async (req, res) => {
       `Studio Name       : ${tenant.studioName}`,
       `Account Email     : ${tenant.email}`,
       `Active Plan       : ${chosen.name} (${priceLabel})`,
-      `Storage Limit     : ${chosen.limitGB} GB Dedicated Partition`,
-      `Storage Folder    : ${tenant.drivePartitionFolder}`,
+      `Cloud Storage     : ${chosen.limitGB} GB Dedicated Storage`,
       `Live Website      : ${studioLiveUrl}`,
       `Studio Admin Hub  : ${adminUrl}`,
       `Visual Builder    : ${builderUrl}`,
@@ -558,26 +559,26 @@ module.exports = async (req, res) => {
     ].join('\n');
 
     const welcomeHtml = `
-      <div style="font-family:Georgia,'Times New Roman',serif;max-width:620px;margin:0 auto;background:#0f0e0c;color:#e8e4df;border:1px solid #c9a96e;border-radius:12px;overflow:hidden;">
-        <div style="padding:28px 32px;background:#161411;border-bottom:1px solid rgba(201,169,110,0.3);text-align:center;">
-          <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c9a96e;margin-bottom:6px;">WeddingClicks Studio Platform</div>
-          <h1 style="margin:0;font-size:24px;font-weight:400;color:#ffffff;">Welcome, ${tenant.studioName}</h1>
+      <div style="font-family:Georgia,'Times New Roman',serif;max-width:620px;margin:0 auto;background:#ffffff;color:#141210;border:1px solid #e5e0d8;border-radius:12px;overflow:hidden;">
+        <div style="padding:28px 32px;background:#faf8f5;border-bottom:1px solid #e5e0d8;text-align:center;">
+          <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#8c6d46;font-weight:700;margin-bottom:6px;">WeddingClicks Studio Platform</div>
+          <h1 style="margin:0;font-size:26px;font-weight:500;color:#141210;">Welcome, ${tenant.studioName}</h1>
         </div>
-        <div style="padding:28px 32px;font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#d6d3d1;">
+        <div style="padding:28px 32px;font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#44403c;">
           <p>Dear <strong>${tenant.studioName}</strong>,</p>
-          <p>Thank you for creating your account with <strong>WeddingClicks</strong>. Your studio workspace, client gallery storage partition, and customisable website are now active.</p>
-          <div style="background:#1a1714;border:1px solid rgba(201,169,110,0.35);border-radius:10px;padding:18px 20px;margin:20px 0;">
-            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9a96e;margin-bottom:10px;">Your Package &amp; Storage Limits</div>
-            <table style="width:100%;border-collapse:collapse;font-size:13px;color:#e8e4df;">
-              <tr><td style="padding:5px 0;color:#a8a29e;">Selected Plan</td><td style="padding:5px 0;text-align:right;font-weight:700;">${chosen.name} (${priceLabel})</td></tr>
-              <tr><td style="padding:5px 0;color:#a8a29e;">Storage Quota</td><td style="padding:5px 0;text-align:right;font-weight:700;color:#c9a96e;">${chosen.limitGB} GB Partition</td></tr>
-              <tr><td style="padding:5px 0;color:#a8a29e;">Live Website</td><td style="padding:5px 0;text-align:right;"><a href="${studioLiveUrl}" style="color:#c9a96e;">${studioLiveUrl}</a></td></tr>
-              <tr><td style="padding:5px 0;color:#a8a29e;">Studio Admin</td><td style="padding:5px 0;text-align:right;"><a href="${adminUrl}" style="color:#c9a96e;">Open Admin Center</a></td></tr>
-              <tr><td style="padding:5px 0;color:#a8a29e;">Visual Builder</td><td style="padding:5px 0;text-align:right;"><a href="${builderUrl}" style="color:#c9a96e;">Edit Website Live</a></td></tr>
+          <p>Thank you for creating your account with <strong>WeddingClicks</strong>. Your studio workspace, dedicated cloud storage, and customisable website are now active.</p>
+          <div style="background:#faf8f5;border:1px solid #e5e0d8;border-radius:10px;padding:18px 20px;margin:20px 0;">
+            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8c6d46;font-weight:700;margin-bottom:10px;">Your Package &amp; Storage Limits</div>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;color:#141210;">
+              <tr><td style="padding:6px 0;color:#78716c;">Selected Plan</td><td style="padding:6px 0;text-align:right;font-weight:700;">${chosen.name} (${priceLabel})</td></tr>
+              <tr><td style="padding:6px 0;color:#78716c;">Cloud Storage</td><td style="padding:6px 0;text-align:right;font-weight:700;color:#8c6d46;">${chosen.limitGB} GB Cloud Storage</td></tr>
+              <tr><td style="padding:6px 0;color:#78716c;">Live Website</td><td style="padding:6px 0;text-align:right;"><a href="${studioLiveUrl}" style="color:#8c6d46;font-weight:600;">${studioLiveUrl}</a></td></tr>
+              <tr><td style="padding:6px 0;color:#78716c;">Studio Admin</td><td style="padding:6px 0;text-align:right;"><a href="${adminUrl}" style="color:#8c6d46;font-weight:600;">Open Admin Center</a></td></tr>
+              <tr><td style="padding:6px 0;color:#78716c;">Visual Builder</td><td style="padding:6px 0;text-align:right;"><a href="${builderUrl}" style="color:#8c6d46;font-weight:600;">Edit Website Live</a></td></tr>
             </table>
           </div>
           <p>Enjoy growing your photography business with WeddingClicks. If you need any help setting up your domain or galleries, simply reply to this email.</p>
-          <p style="margin-top:24px;color:#a8a29e;">Warm regards,<br/><strong style="color:#c9a96e;">WeddingClicks Platform Team</strong></p>
+          <p style="margin-top:24px;color:#78716c;">Warm regards,<br/><strong style="color:#141210;">WeddingClicks Platform Team</strong></p>
         </div>
       </div>
     `;
