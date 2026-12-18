@@ -1501,22 +1501,22 @@
             <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:14px;">Quick Actions</h3>
             <div class="quick-actions-grid">
               <a class="action-card" onclick="switchSection('bookings')">
-                <span class="icon">📅</span>
+                <span class="icon" style="font-size:1.1rem;color:var(--gold);">01</span>
                 <span class="title">Review Bookings</span>
                 <span class="desc">Approve client bookings and assign shooters.</span>
               </a>
               <a class="action-card" onclick="switchSection('packages')">
-                <span class="icon">📝</span>
+                <span class="icon" style="font-size:1.1rem;color:var(--gold);">02</span>
                 <span class="title">Edit Packages</span>
                 <span class="desc">Modify packages, descriptions, and variant prices.</span>
               </a>
               <a class="action-card" onclick="switchSection('discounts')">
-                <span class="icon">🏷️</span>
+                <span class="icon" style="font-size:1.1rem;color:var(--gold);">03</span>
                 <span class="title">Discount Codes</span>
                 <span class="desc">Configure package discounts or custom promo codes.</span>
               </a>
               <a class="action-card" onclick="switchSection('gallery')">
-                <span class="icon">🖼️</span>
+                <span class="icon" style="font-size:1.1rem;color:var(--gold);">04</span>
                 <span class="title">Portfolio Gallery</span>
                 <span class="desc">Upload portfolio images to showcase to clients.</span>
               </a>
@@ -1548,7 +1548,7 @@
           <div class="split-right" id="bookingDetailPanel">
             <div class="booking-detail-empty">
               <div>
-                <span style="font-size:2.5rem;display:block;margin-bottom:10px;">📋</span>
+                <span style="font-size:1.4rem;display:block;margin-bottom:8px;color:var(--gold);">—</span>
                 Select a booking enquiry from the list to review details, assign shooters, or approve slots.
               </div>
             </div>
@@ -1779,7 +1779,7 @@
           <!-- Active Client Galleries List -->
           <div class="card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
-              <h3 style="margin:0;font-size:1.1rem;color:#fff;">🗂️ Active &amp; Expired Client Galleries</h3>
+              <h3 style="margin:0;font-size:1.1rem;color:#fff;">Active &amp; Expired Client Galleries</h3>
               <div style="display:flex;gap:8px;">
                 <button class="btn-sm" onclick="cleanupOldGalleries()" title="Remove expired or 90+ day old galleries to free quota">🧹 Clean Old (90d+)</button>
                 <button class="btn-sm" onclick="loadClientGalleriesData(true)">↻ Refresh</button>
@@ -1790,7 +1790,7 @@
             </div>
 
             <div style="border-top:1px solid var(--border);margin-top:20px;padding-top:16px;">
-              <h3 style="margin:0 0 10px;font-size:1rem;color:var(--gold);">🛒 Print Lab Fulfillment Orders</h3>
+              <h3 style="margin:0 0 10px;font-size:1rem;color:var(--gold);">Print Lab Fulfillment Orders</h3>
               <div id="cgPrintOrdersContainer" style="display:flex;flex-direction:column;gap:8px;">
                 <p style="color:var(--muted);font-size:0.8rem;">Loading print orders…</p>
               </div>
@@ -1872,11 +1872,11 @@
         <div class="card-box" style="margin-top:32px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
             <div>
-              <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);margin:0;">🌙 Studio Concept Shoot-Day Operations</h3>
+              <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);margin:0;">Studio Concept Shoot-Day Operations</h3>
               <p style="font-size:0.75rem;color:var(--muted);margin:4px 0 0;">Interactive time-slot schedule with buffer monitoring, photographer tracking, and quick client actions.</p>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <button class="btn-sm" onclick="exportStudioSlotsCSV()">📥 Export CSV</button>
+              <button class="btn-sm" onclick="exportStudioSlotsCSV()">Export CSV</button>
               <button class="btn-sm btn-sm-gold" onclick="loadStudioBookedSlots(true)">⟳ Refresh Schedule</button>
             </div>
           </div>
@@ -1935,7 +1935,7 @@
                 </div>
               </div>
               <div style="display:flex;justify-content:flex-end;margin-top:12px;">
-                <button class="btn-sm btn-sm-gold" onclick="saveStudioScheduleConfig()">💾 Save Timing Rules</button>
+                <button class="btn-sm btn-sm-gold" onclick="saveStudioScheduleConfig()">Save Timing Rules</button>
               </div>
             </div>
           </div>
@@ -2112,7 +2112,7 @@
         </div>
 
         <div class="toolbar" style="margin-bottom:20px;">
-          <button class="btn-sm btn-sm-gold" id="btn-sync-calendar" onclick="publishCalendar()">☁️ Save & Publish Calendar</button>
+          <button class="btn-sm btn-sm-gold" id="btn-sync-calendar" onclick="publishCalendar()">Save &amp; Publish Calendar</button>
         </div>
 
         <div class="card-box" style="max-width:440px;margin:0 auto 24px;">
@@ -2297,9 +2297,9 @@
       <div class="field-group">
         <label>Shoot Progress</label>
         <select id="drawerShootStatusSelect">
-          <option value="Upcoming">📅 Upcoming</option>
-          <option value="Arrived">📍 Arrived at Studio</option>
-          <option value="Completed">🎉 Shoot Completed</option>
+          <option value="Upcoming">Upcoming</option>
+          <option value="Arrived">Arrived at Studio</option>
+          <option value="Completed">Shoot Completed</option>
         </select>
       </div>
     </div>
@@ -2337,7 +2337,7 @@
     <!-- Drawer Action Footer -->
     <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:16px;">
       <button class="btn-sm" onclick="cancelDrawerSlot()" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red);">Release / Cancel Slot</button>
-      <button class="btn-sm btn-sm-gold" onclick="saveDrawerSlotUpdates()">💾 Save Changes</button>
+      <button class="btn-sm btn-sm-gold" onclick="saveDrawerSlotUpdates()">Save Changes</button>
     </div>
   </div>
 </div>
@@ -2345,19 +2345,19 @@
 <!-- ══════════════════ MOBILE BOTTOM TAB BAR ══════════════════ -->
 <nav class="mobile-bottom-nav">
   <div class="m-tab active" id="mtab-studio" onclick="switchSection('studio')">
-    <span class="tab-icon">🌙</span>
+    <span class="tab-icon">✦</span>
     <span>Studio Ops</span>
   </div>
   <div class="m-tab" id="mtab-overview" onclick="switchSection('overview')">
-    <span class="tab-icon">📊</span>
+    <span class="tab-icon">⊞</span>
     <span>Overview</span>
   </div>
   <div class="m-tab" id="mtab-bookings" onclick="switchSection('bookings')">
-    <span class="tab-icon">📥</span>
+    <span class="tab-icon">✉</span>
     <span>Bookings</span>
   </div>
   <div class="m-tab" id="mtab-calendar" onclick="switchSection('calendar')">
-    <span class="tab-icon">📅</span>
+    <span class="tab-icon">◷</span>
     <span>Calendar</span>
   </div>
   <div class="m-tab" id="mtab-more" onclick="toggleAdminSidebar()">
@@ -2723,7 +2723,7 @@
   /* ─── DATA LOADER: BOOKINGS SPLIT PANEL ─── */
   async function loadBookingsData() {
     const list = document.getElementById('bookingsSplitList');
-    list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:24px;">⏳ Loading bookings & invoices…</div>';
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:24px;">Loading bookings & invoices…</div>';
     
     const allBookingsMap = new Map();
 
@@ -2915,7 +2915,7 @@
     const isApproved = booking.status === 'approved' || booking.status === 'deposit_paid';
     const badgeClass = `status-badge ${booking.status}`;
     const badgeText = isFullPaid
-      ? '✅ 100% Paid in Full'
+      ? '100% Paid in Full'
       : isApproved
       ? '💳 Deposit Verified'
       : booking.status === 'declined'
@@ -2935,7 +2935,7 @@
     let actionButtonsHTML = '';
     if(booking.status === 'pending' || booking.status === 'deposit_pending') {
       actionButtonsHTML = `
-        <button class="btn-approve-action" onclick="setBookingStatus('${booking.ref}', 'approved')">✅ Approve Booking</button>
+        <button class="btn-approve-action" onclick="setBookingStatus('${booking.ref}', 'approved')">Approve Booking</button>
         <button class="btn-decline-action" onclick="setBookingStatus('${booking.ref}', 'declined')">❌ Decline</button>
       `;
     } else {
@@ -2946,7 +2946,7 @@
 
     const fullPaidBtnHTML = !isFullPaid
       ? `<button onclick="markBookingFullPaid('${booking.ref}')" style="background:#16a34a;border:1px solid #16a34a;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;font-size:0.85rem;display:inline-flex;align-items:center;gap:6px;">💰 Mark Full Payment Received (Send Receipt)</button>`
-      : `<span style="background:rgba(22,163,74,0.15);border:1px solid #16a34a;color:#16a34a;font-weight:700;padding:8px 14px;border-radius:10px;font-size:0.8rem;">✅ Fully Settled (Balance RM 0)</span>`;
+      : `<span style="background:rgba(22,163,74,0.15);border:1px solid #16a34a;color:#16a34a;font-weight:700;padding:8px 14px;border-radius:10px;font-size:0.8rem;">Fully Settled (Balance RM 0)</span>`;
 
     rightPanel.innerHTML = `
       <div class="${badgeClass}">
@@ -2998,7 +2998,7 @@
         <span style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:8px;">Dispatch Documents via WhatsApp</span>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button onclick="sendInvoiceWhatsApp('${booking.ref}')" style="background:#25d366;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
-            <span>💬 WhatsApp Invoice to Client</span>
+            <span>WhatsApp Invoice to Client</span>
           </button>
           <button onclick="sendReceiptWhatsApp('${booking.ref}')" style="background:#25d366;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
             <span>💬 WhatsApp Receipt to Client</span>
@@ -3115,7 +3115,7 @@
       return;
     }
 
-    showToast('⏳ Updating status & generating official receipt…');
+    showToast('Updating status & generating official receipt…');
 
     try {
       const res = await fetch(`/api/store-booking?ref=${encodeURIComponent(refId)}&action=full_paid`);
@@ -3133,7 +3133,7 @@
         body: JSON.stringify({ key: 'booking_statuses', value: statuses })
       }).catch(() => {});
 
-      showToast('✅ Marked as PAID IN FULL! Receipt emailed to client.');
+      showToast('Marked as PAID IN FULL! Receipt emailed to client.');
 
       if (data.clientWaUrl) {
         window.open(data.clientWaUrl, '_blank');
@@ -3222,7 +3222,7 @@
       `You can pay via FPX Online Banking, DuitNow QR, or Credit/Debit Card. An official Tax Receipt will be emailed immediately.\n\n` +
       `Thank you for choosing Nizar Naseer Studio!`;
 
-    showToast('⏳ Sending balance payment request email…');
+    showToast('Sending balance payment request email…');
     const w3fKey = localStorage.getItem('web3forms_key') || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
     try {
       await fetch('https://api.web3forms.com/submit', {
@@ -3249,7 +3249,7 @@
         })
       }).catch(() => {});
 
-      showToast(`✅ Balance payment link successfully emailed to ${booking.email}!`);
+      showToast(`Balance payment link successfully emailed to ${booking.email}!`);
     } catch (e) {
       alert('Failed to send email: ' + e.message);
     }
@@ -3267,7 +3267,7 @@
       `━━━━━━━━━━━━━━\n` +
       `Hi ${booking.name}!\n` +
       `We have confirmed full payment for *${booking.package}* (${booking.ref}).\n` +
-      `Status: ✅ PAID IN FULL\n\n` +
+      `Status: PAID IN FULL\n\n` +
       `📄 View & Print Official Receipt:\n${receiptUrl}\n\n` +
       `Thank you for choosing Nizar Naseer Studio!`;
 
@@ -3449,7 +3449,7 @@
 
   async function publishPackages() {
     const btn = document.getElementById('btn-publish-packages');
-    btn.textContent = '⏳ Saving…'; btn.disabled = true;
+    btn.textContent = 'Saving…'; btn.disabled = true;
 
     try {
       const res = await fetch('/api/settings', {
@@ -3460,7 +3460,7 @@
 
       const data = await res.json();
       if(res.ok) {
-        btn.textContent = '✅ Published Live!';
+        btn.textContent = 'Published Live!';
         showToast('☁️ Packages updated and saved live!');
         setTimeout(() => { btn.textContent = 'Publish All Packages'; btn.disabled = false; }, 4000);
       } else {
@@ -3647,7 +3647,7 @@
 
   async function publishDiscounts() {
     const btn = document.getElementById('btn-sync-discounts');
-    btn.textContent = '⏳ Saving…'; btn.disabled = true;
+    btn.textContent = 'Saving…'; btn.disabled = true;
 
     try {
       const res = await fetch('/api/settings', {
@@ -3658,7 +3658,7 @@
 
       const data = await res.json();
       if(res.ok) {
-        btn.textContent = '✅ Synced Live!';
+        btn.textContent = 'Synced Live!';
         showToast('☁️ Discounts saved and synced live!');
         
         // Save in localStorage too to keep in sync immediately
@@ -3751,8 +3751,8 @@
             <div class="album-card-title">${a.title}</div>
             <div class="album-card-meta">${a.date} · ${a.teasers?.length || 0} photos${a.venue ? ' · ' + a.venue : ''}</div>
             <div class="album-card-actions">
-              <button class="btn-sm btn-sm-gold" onclick="openEditAlbumModal(${i})">✏️ Edit</button>
-              <button class="btn-sm btn-sm-green" onclick="deleteAlbum(${i})" style="background:rgba(239,68,68,0.1);color:var(--red);border-color:rgba(239,68,68,0.25);">🗑 Delete</button>
+              <button class="btn-sm btn-sm-gold" onclick="openEditAlbumModal(${i})">Edit</button>
+              <button class="btn-sm btn-sm-green" onclick="deleteAlbum(${i})" style="background:rgba(239,68,68,0.1);color:var(--red);border-color:rgba(239,68,68,0.25);">Delete</button>
             </div>
           </div>
         </div>
@@ -3974,7 +3974,7 @@
 
   async function publishGallery() {
     const btn = document.getElementById('btn-save-gallery');
-    btn.textContent = '⏳ Saving…'; btn.disabled = true;
+    btn.textContent = 'Saving…'; btn.disabled = true;
 
     try {
       const res = await fetch('/api/gallery', {
@@ -3985,7 +3985,7 @@
       
       const data = await res.json();
       if(data.ok) {
-        btn.textContent = '✅ Saved Live!';
+        btn.textContent = 'Saved Live!';
         showToast('☁️ Gallery saved live to database!');
         setTimeout(() => { btn.textContent = '☁️ Save & Deploy Gallery'; btn.disabled = false; }, 8000);
       } else {
@@ -4132,7 +4132,7 @@
           card.style.opacity = '0';
           setTimeout(() => { card.remove(); loadReviewsData(); }, 300);
         }
-        showToast('✅ Review deleted!');
+        showToast('Review deleted!');
       } else {
         showToast('✕ Delete failed.');
       }
@@ -4211,7 +4211,7 @@
     localStorage.setItem('openwa_session', session);
     localStorage.setItem('callmebot_key', cmbKey);
 
-    showToast('⏳ Syncing credentials to database…');
+    showToast('Syncing credentials to database…');
     try {
       const res = await fetch('/api/settings', {
         method: 'POST',
@@ -4238,7 +4238,7 @@
     const box = document.getElementById('testReminderResultBox');
     if (box) {
       box.style.display = 'block';
-      box.innerHTML = '⏳ Triggering minute-based payment reminder check…';
+      box.innerHTML = 'Triggering minute-based payment reminder check…';
     }
 
     try {
@@ -4247,7 +4247,7 @@
       const res = await fetch(url);
       const data = await res.json();
       if (res.ok) {
-        showToast(`✅ Reminders evaluated! Sent: ${data.sent || 0}`);
+        showToast(`Reminders evaluated! Sent: ${data.sent || 0}`);
         if (box) {
           box.innerHTML = `
             <strong>Status:</strong> Success<br/>
@@ -4266,7 +4266,7 @@
   }
 
   async function sendTestWhatsAppAlert() {
-    showToast('⏳ Dispatching test WhatsApp alert…');
+    showToast('Dispatching test WhatsApp alert…');
     try {
       const message = `🧪 *WeddingClicks Test Notification*\nYour WhatsApp integration is configured correctly and works live!`;
       const res = await fetch('/api/settings', {
@@ -4276,7 +4276,7 @@
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        showToast('✅ Test WhatsApp alert dispatched successfully!');
+        showToast('Test WhatsApp alert dispatched successfully!');
       } else {
         throw new Error(data.error || 'Check environment variables or connection.');
       }
@@ -4289,7 +4289,7 @@
     const key = localStorage.getItem('web3forms_key') || document.getElementById('web3formsApiKeyInput').value.trim();
     if(!key) { alert('Please save your API key first.'); return; }
     
-    showToast('⏳ Sending test alert email…');
+    showToast('Sending test alert email…');
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -4431,7 +4431,7 @@
       refPrefix: 'RAYA', photographers
     };
 
-    showToast('⏳ Saving schedule timing rules…');
+    showToast('Saving schedule timing rules…');
     try {
       const res = await fetch('/api/settings', {
         method: 'POST',
@@ -4732,7 +4732,7 @@
       notes: document.getElementById('drawerNotesInput').value.trim()
     };
 
-    showToast('⏳ Updating session details…');
+    showToast('Updating session details…');
     try {
       const res = await fetch('/api/studio-slots', {
         method: 'POST',
@@ -4875,7 +4875,7 @@
 
   async function publishStudio() {
     const btn = document.getElementById('btn-sync-studio');
-    btn.textContent = '⏳ Saving…'; btn.disabled = true;
+    btn.textContent = 'Saving…'; btn.disabled = true;
 
     try {
       // 1. Save concepts list
@@ -4896,7 +4896,7 @@
       const dataBanner = await resBanner.json();
       if(!resBanner.ok) throw new Error(dataBanner.error || 'Failed to save banner config');
 
-      btn.textContent = '✅ Published Live!';
+      btn.textContent = 'Published Live!';
       showToast('☁️ Studio concepts and banner toggled live!');
       setTimeout(() => { btn.textContent = '☁️ Publish Studio Concepts'; btn.disabled = false; }, 4000);
     } catch(err) {
@@ -5062,7 +5062,7 @@
 
   async function publishCalendar() {
     const btn = document.getElementById('btn-sync-calendar');
-    btn.textContent = '⏳ Saving…'; btn.disabled = true;
+    btn.textContent = 'Saving…'; btn.disabled = true;
 
     try {
       const sortedDates = [...adminBlockedDates].sort();
@@ -5074,14 +5074,14 @@
 
       const data = await res.json();
       if (res.ok) {
-        btn.textContent = '✅ Saved Live!';
+        btn.textContent = 'Saved Live!';
         showToast('☁️ Calendar availability saved live!');
-        setTimeout(() => { btn.textContent = '☁️ Save & Publish Calendar'; btn.disabled = false; }, 4000);
+        setTimeout(() => { btn.textContent = 'Save &amp; Publish Calendar'; btn.disabled = false; }, 4000);
       } else {
         throw new Error(data.error || 'Server error');
       }
     } catch (err) {
-      btn.textContent = '☁️ Save & Publish Calendar'; btn.disabled = false;
+      btn.textContent = 'Save &amp; Publish Calendar'; btn.disabled = false;
       alert('Failed: ' + err.message);
     }
   }
@@ -5231,8 +5231,8 @@
     progBar.style.width = '2%';
     progPct.textContent = '0%';
     progLabel.textContent = `Resizing & uploading 0 / ${files.length} photos…`;
-    statusEl.innerHTML = `<span style="color:var(--gold);">⏳ Processing ${files.length} photo(s)…</span>`;
-    if (createBtn) createBtn.textContent = `⏳ Uploading Photos (0%)…`;
+    statusEl.innerHTML = `<span style="color:var(--gold);">Processing ${files.length} photo(s)…</span>`;
+    if (createBtn) createBtn.textContent = `Uploading Photos (0%)…`;
 
     let origTotal = 0;
     let finalTotal = 0;
@@ -5245,7 +5245,7 @@
       progBar.style.width = pct + '%';
       progPct.textContent = pct + '%';
       progLabel.textContent = `Uploading ${completed} / ${files.length} photos…`;
-      if (createBtn) createBtn.textContent = `⏳ Uploading Photos (${pct}%)…`;
+      if (createBtn) createBtn.textContent = `Uploading Photos (${pct}%)…`;
     }
 
     // Process in batches of 3 to stay fast without freezing browser memory
@@ -5302,7 +5302,7 @@
     progLabel.textContent = `✓ All ${files.length} photos uploaded!`;
     if (createBtn) createBtn.textContent = '✉️ Create 30-Day Gallery & Email Client';
     renderCgPreviewStrip();
-    statusEl.innerHTML = `<span style="color:#4ade80;font-weight:700;">✅ ${cgUploadedPhotos.length} photo(s) ready!</span> Total size: <strong>${formatBytes(cgUploadedPhotos.reduce((s,p)=>s+p.bytes,0))}</strong>`;
+    statusEl.innerHTML = `<span style="color:#4ade80;font-weight:700;">${cgUploadedPhotos.length} photo(s) ready!</span> Total size: <strong>${formatBytes(cgUploadedPhotos.reduce((s,p)=>s+p.bytes,0))}</strong>`;
   }
 
   function renderCgPreviewStrip() {
@@ -5340,7 +5340,7 @@
 
     const btn = document.getElementById('btnCreateClientGallery');
     btn.disabled = true;
-    btn.textContent = '⏳ Creating Gallery & Emailing Client…';
+    btn.textContent = 'Creating Gallery & Emailing Client…';
 
     const ACTIVE_STUDIO_SLUG = (new URLSearchParams(window.location.search).get('studio') || '').trim().toLowerCase();
     try {
@@ -5357,7 +5357,7 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to create gallery');
 
-      showToast(`✅ Gallery ${data.id} created & emailed to ${clientEmail}!`);
+      showToast(`Gallery ${data.id} created & emailed to ${clientEmail}!`);
       cgUploadedPhotos = [];
       document.getElementById('cgCoupleName').value = '';
       document.getElementById('cgClientEmail').value = '';
@@ -5458,7 +5458,7 @@
               <button class="btn-sm" onclick="navigator.clipboard.writeText('${g.masterUrl}');showToast('📋 Master Link copied!')">📋 Copy Master Link</button>
               ${g.clientPhone ? `<button class="btn-sm" style="background:rgba(37,211,102,0.18);border-color:rgba(37,211,102,0.4);color:#86efac;" onclick="sendClientGalleryWA('${g.coupleName.replace(/'/g,'')}', '${g.clientPhone}', '${g.masterUrl}', ${Math.max(1, daysLeft)})">💬 Send WA</button>` : ''}
               <button class="btn-sm" onclick="testGalleryReminder('${g.id}')">🔔 Test Reminder Email</button>
-              <button class="btn-sm" onclick="extendClientGallery('${g.id}', 7)">⏳ +7 Days</button>
+              <button class="btn-sm" onclick="extendClientGallery('${g.id}', 7)">+7 Days</button>
               <button class="btn-sm" style="background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.4);color:#fca5a5;" onclick="deleteClientGallery('${g.id}')">🗑️ Delete &amp; Free Space</button>
             </div>
           </div>
@@ -5498,18 +5498,18 @@
       `Assalamualaikum *${coupleName}*!\n\n` +
       `Your private wedding gallery is now ready to view & download:\n` +
       `${masterUrl}\n\n` +
-      `⏳ Active for *${daysLeft} days* (live countdown inside).\n` +
+      `Active for *${daysLeft} days* (live countdown inside).\n` +
       `🔒 Inside the link, you can mark private photos & generate a separate Family Share Link!\n\n` +
       `Thank you for choosing Nizar Naseer Studio 🙏`;
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   async function testGalleryReminder(id) {
-    showToast('⏳ Sending test expiry reminder email…');
+    showToast('Sending test expiry reminder email…');
     try {
       const res = await fetch(`/api/payment-reminders?test_gallery=1&id=${encodeURIComponent(id)}`);
       const data = await res.json();
-      if (data.ok) showToast(`✅ Test reminder email sent for ${id}!`);
+      if (data.ok) showToast(`Test reminder email sent for ${id}!`);
       else alert('Error: ' + (data.error || 'Failed'));
     } catch (e) {
       alert('Failed: ' + e.message);
@@ -5525,7 +5525,7 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
-      showToast(`✅ Extended ${id} by +${days} days!`);
+      showToast(`Extended ${id} by +${days} days!`);
       loadClientGalleriesData();
     } catch (e) {
       alert(e.message);
@@ -5599,7 +5599,7 @@
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        showToast('⏳ Uploading image…');
+        showToast('Uploading image…');
         const res = await fetch('/api/gallery?action=upload_asset', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -5609,7 +5609,7 @@
         if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed');
         const el = document.getElementById(targetInputId);
         if (el) el.value = data.url;
-        showToast('✅ Uploaded!');
+        showToast('Uploaded!');
       } catch (e) {
         alert('Upload error: ' + e.message);
       }
@@ -5706,8 +5706,8 @@
     });
     if (res.ok) {
       const st = document.getElementById('platformTpStatus');
-      if (st) st.textContent = '✅ Connected';
-      showToast('✅ Platform ToyyibPay saved! Live FPX checkout is now active.');
+      if (st) st.textContent = 'Connected';
+      showToast('Platform ToyyibPay saved! Live FPX checkout is now active.');
     }
   }
 
@@ -5802,7 +5802,7 @@
       body: JSON.stringify({ packages: updated, addons: updatedAddons })
     });
     if (res.ok) {
-      showToast('✅ SaaS Pricing Plans saved! Updated live on saas.html.');
+      showToast('SaaS Pricing Plans saved! Updated live on saas.html.');
       loadAdminSaasData();
     } else {
       alert('Failed to save SaaS plans.');
@@ -5817,7 +5817,7 @@
     });
     const data = await res.json();
     if (!res.ok) { alert(data.error || 'Failed'); loadAdminSaasData(); return; }
-    showToast(`✅ Switched ${slug} to ${data.tenant.planLabel}`);
+    showToast(`Switched ${slug} to ${data.tenant.planLabel}`);
     loadAdminSaasData();
   }
 </script>
