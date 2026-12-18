@@ -2,8 +2,16 @@
   "rewrites": [
     {
       "source": "/",
-      "has": [{"type": "host", "value": "(?:www\\.)?weddingclicks\\.us"}],
-      "missing": [{"type": "query", "key": "studio"}],
+      "has": [{"type": "query", "key": "studio"}],
+      "destination": "/studio-site.html"
+    },
+    {
+      "source": "/",
+      "has": [{"type": "host", "value": "^(?!www\\.)[a-z0-9-]+\\.weddingclicks\\.us$"}],
+      "destination": "/studio-site.html"
+    },
+    {
+      "source": "/",
       "destination": "/saas.html"
     }
   ],

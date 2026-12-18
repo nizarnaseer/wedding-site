@@ -214,7 +214,7 @@ const server = http.createServer(async (req, res) => {
   const isCustomDomain = !!(localStore.kv && localStore.kv['domain:' + rawHost]);
   const isStudioSite = hasStudioQuery || isSubdomain || isCustomDomain;
 
-  let relPath = pathname === '/' ? (isStudioSite ? 'index.html' : 'saas.html') : pathname.replace(/^\/+/, '');
+  let relPath = pathname === '/' ? (isStudioSite ? 'studio-site.html' : 'saas.html') : pathname.replace(/^\/+/, '');
   let filePath = path.join(ROOT, relPath);
   if (!filePath.startsWith(ROOT)) {
     res.writeHead(403);
@@ -235,8 +235,8 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
   res.setHeader('Cache-Control', 'no-store');
 
-  // Inject per-studio SEO & WhatsApp/OG preview tags when serving index.html
-  if (path.basename(filePath) === 'index.html' && isStudioSite) {
+  // Inject per-studio SEO & WhatsApp/OG preview tags when serving studio-site.html
+  if (path.basename(filePath) === 'studio-site.html' && isStudioSite) {
     let resolvedSlug = hasStudioQuery ? String(parsed.query.studio).toLowerCase().trim() : null;
     if (!resolvedSlug && isCustomDomain) resolvedSlug = localStore.kv['domain:' + rawHost];
     if (!resolvedSlug && isSubdomain) resolvedSlug = rawHost.split('.')[0];
