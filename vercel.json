@@ -5,12 +5,12 @@
     {
       "source": "/",
       "has": [{"type": "query", "key": "studio"}],
-      "destination": "/studio-site"
+      "destination": "/api/settings?action=render_site"
     },
     {
       "source": "/",
       "has": [{"type": "host", "value": "^(?!www\\.)[a-z0-9-]+\\.weddingclicks\\.us$"}],
-      "destination": "/studio-site"
+      "destination": "/api/settings?action=render_site"
     },
     {
       "source": "/",

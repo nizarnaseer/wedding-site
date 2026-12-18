@@ -210,6 +210,68 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, purgedCount });
   }
 
+  /* ── SERVER-SIDE STUDIO SITE RENDERER (WhatsApp/OG Crawler & Per-Studio SEO) ── */
+  if (qAction === 'render_site') {
+    const fs = require('fs');
+    const path = require('path');
+    let slug = (req.query?.studio || '').toLowerCase().trim();
+    const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase().trim();
+    if (!slug && rawHost) {
+      const mapped = await redisCmd('GET', `domain:${rawHost}`);
+      if (mapped) slug = mapped;
+      else {
+        const parts = rawHost.split('.');
+        if (parts.length >= 3 && parts[0] !== 'www') slug = parts[0];
+      }
+    }
+    slug = slug || 'nizar-studio';
+
+    const filePath = path.join(__dirname, '..', 'studio-site.html');
+    let html = fs.readFileSync(filePath, 'utf8');
+    const rawCfg = await redisCmd('GET', `site_customizer:${slug}`);
+    if (rawCfg) {
+      try {
+        const cfg = JSON.parse(rawCfg);
+        const esc = (s) => String(s || '').replace(/"/g, '&quot;');
+        const seoTitle = cfg.seoTitle || (cfg.studioName ? `${cfg.studioName} — ${cfg.heroTitle || 'Photography & Studio'}` : '');
+        const seoDesc = cfg.seoDesc || cfg.heroSubtitle || cfg.bio || '';
+        const ogImg = cfg.ogImage || cfg.heroImage || cfg.logoUrl || '';
+        const canonical = cfg.customDomain ? `https://${cfg.customDomain.replace(/^https?:\/\//i, '')}/` : `https://www.weddingclicks.us/?studio=${encodeURIComponent(slug)}`;
+
+        if (seoTitle) {
+          html = html.replace(/<title>[^<]*<\/title>/i, `<title>${seoTitle.replace(/</g, '&lt;')}</title>`);
+          html = html.replace(/<meta property="og:title" content="[^"]*"/i, `<meta property="og:title" content="${esc(seoTitle)}"`);
+          html = html.replace(/<meta name="twitter:title" content="[^"]*"/i, `<meta name="twitter:title" content="${esc(seoTitle)}"`);
+        }
+        if (seoDesc) {
+          html = html.replace(/<meta name="description" content="[^"]*"/i, `<meta name="description" content="${esc(seoDesc)}"`);
+          html = html.replace(/<meta property="og:description" content="[^"]*"/i, `<meta property="og:description" content="${esc(seoDesc)}"`);
+          html = html.replace(/<meta name="twitter:description" content="[^"]*"/i, `<meta name="twitter:description" content="${esc(seoDesc)}"`);
+        }
+        if (ogImg) {
+          const absImg = ogImg.startsWith('http') ? ogImg : `https://www.weddingclicks.us${ogImg.startsWith('/') ? '' : '/'}${ogImg}`;
+          html = html.replace(/<meta property="og:image" content="[^"]*"/i, `<meta property="og:image" content="${esc(absImg)}"`);
+          html = html.replace(/<meta name="twitter:image" content="[^"]*"/i, `<meta name="twitter:image" content="${esc(absImg)}"`);
+        }
+        if (cfg.studioName) {
+          html = html.replace(/<meta property="og:site_name" content="[^"]*"/i, `<meta property="og:site_name" content="${esc(cfg.studioName)}"`);
+        }
+        html = html.replace(/<link rel="canonical" href="[^"]*"/i, `<link rel="canonical" href="${esc(canonical)}"`);
+        html = html.replace(/<meta property="og:url" content="[^"]*"/i, `<meta property="og:url" content="${esc(canonical)}"`);
+        const fav = cfg.faviconUrl || cfg.logoUrl || '';
+        if (fav) {
+          html = html.replace(/href="\/favicon-32x32\.png"/i, `href="${esc(fav)}"`);
+          html = html.replace(/href="\/favicon-16x16\.png"/i, `href="${esc(fav)}"`);
+          html = html.replace(/href="\/apple-touch-icon\.png"/i, `href="${esc(fav)}"`);
+        }
+      } catch (_) {}
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.statusCode = 200;
+    return res.end(html);
+  }
+
   /* ── CUSTOM SUBDOMAIN & CUSTOM DOMAIN RESOLVER ── */
   if (qAction === 'resolve_host') {
     const rawHost = (req.query?.host || req.headers.host || '').split(':')[0].toLowerCase().trim();
