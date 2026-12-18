@@ -316,7 +316,7 @@ weddingclicks.us`;
         const rawG = await redis('GET', `client-gallery:${gid}`);
         if (!rawG) continue;
         const g = JSON.parse(rawG);
-        if (!g.clientEmail || !g.expiresAt) continue;
+        if (g.neverExpire || !g.clientEmail || !g.expiresAt) continue;
 
         const expiresMs = new Date(g.expiresAt).getTime();
         const daysLeft  = Math.ceil((expiresMs - now.getTime()) / 86400000);

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Photography Proposal &amp; Quote — Nizar Naseer Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --bg:#09090b; --surface:#121216; --gold:#c9a96e; --border:rgba(255,255,255,0.08); --text:#f3efe9; --muted:#9a9690; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; padding:32px 18px; }
+    .wrap { max-width:740px; margin:0 auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:32px; }
+    h1 { font-family:'Cormorant Garamond',serif; font-size:2.3rem; font-weight:400; margin-bottom:6px; }
+    .eyebrow { font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+    .row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .btn { border:1px solid var(--border); background:#1a1a20; color:#fff; padding:11px 20px; border-radius:10px; font-size:0.86rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:7px; }
+    .btn-gold { background:linear-gradient(135deg,#d4b475,#b6914c); color:#0b0b0d; border-color:transparent; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow" id="qStudio">Nizar Naseer Studio • Custom Proposal</div>
+    <h1 id="qTitle">Nikah &amp; Sanding Full-Day Proposal</h1>
+    <p style="color:var(--muted);font-size:0.86rem;margin-bottom:22px;">Prepared for <strong id="qClient" style="color:#fff;">Afiq &amp; Dania</strong> • Valid for 14 days</p>
+
+    <div class="row"><span>Full-Day Nikah &amp; Sanding Photography (8 Hours)</span><strong>RM 1,400</strong></div>
+    <div class="row"><span>2nd Photographer &amp; Candid Coverage</span><strong>RM 350</strong></div>
+    <div class="row"><span>Edited High-Res Gallery (Pixieset Suite + Family Share)</span><strong>Included</strong></div>
+    <div class="row"><span>Travel &amp; Logistics</span><strong>RM 150</strong></div>
+    <div class="row" style="border-bottom:none;font-size:1.05rem;padding-top:16px;">
+      <strong>Total Proposed Package</strong>
+      <strong style="color:var(--gold);font-size:1.3rem;">RM 1,900</strong>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin:8px 0 22px;">Booking Deposit / Retainer to lock date: <strong>RM 200</strong> (Remaining RM 1,700 due 7 days before event)</p>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+      <a href="/portal.html?demo=1" class="btn">← Back to Portal</a>
+      <button class="btn btn-gold" id="btnAcceptQuote" onclick="acceptQuote()">✓ Accept Quote &amp; Generate Invoice</button>
+    </div>
+  </div>
+
+  <script>
+    async function acceptQuote() {
+      const btn = document.getElementById('btnAcceptQuote');
+      btn.disabled = true; btn.textContent = 'Creating Invoice…';
+      const ref = 'BK-' + Date.now().toString(36).toUpperCase().slice(-6);
+      try {
+        await fetch('/api/store-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bookingId: ref,
+            clientName: 'Afiq & Dania',
+            couple: 'Afiq & Dania',
+            clientEmail: 'demo@weddingclicks.us',
+            clientPhone: '01118736810',
+            packageName: 'Nikah & Sanding Full-Day Proposal',
+            eventDate: '2026-12-28',
+            location: 'Kuala Lumpur',
+            totalAmount: 1900,
+            depositAmount: 200,
+            notify: false
+          })
+        });
+        window.location.href = `/invoice.html?type=invoice&ref=${encodeURIComponent(ref)}&pay=balance`;
+      } catch (e) {
+        alert('Could not create invoice: ' + e.message);
+        btn.disabled = false; btn.textContent = '✓ Accept Quote & Generate Invoice';
+      }
+    }
+  </script>
+</body>
+</html>

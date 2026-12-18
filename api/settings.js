@@ -19,6 +19,631 @@ module.exports = async (req, res) => {
 
   // Handle WhatsApp Notification requests from frontend
   const { action, message } = body || {};
+  const qAction = req.query?.action || action || '';
+
+  async function redisCmd(...args) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    const j = await r.json();
+    return j.result;
+  }
+
+  const DEFAULT_SAAS_PACKAGES = {
+    free:   { id: 'free',   name: 'Starter',       limitGB: 10,   priceRM: 0 },
+    pro:    { id: 'pro',    name: 'Pro Studio',    limitGB: 100,  priceRM: 39 },
+    studio: { id: 'studio', name: 'Master Studio', limitGB: 500,  priceRM: 79 },
+    agency: { id: 'agency', name: 'Agency Elite',  limitGB: 1000, priceRM: 149 },
+  };
+
+  async function getSaasPackages() {
+    const raw = await redisCmd('GET', 'saas_packages');
+    if (!raw) return DEFAULT_SAAS_PACKAGES;
+    try { return { ...DEFAULT_SAAS_PACKAGES, ...JSON.parse(raw) }; } catch { return DEFAULT_SAAS_PACKAGES; }
+  }
+
+  /* ── SUBSCRIPTION CHECKOUT (ToyyibPay / Stripe / Instant Local Activation) ── */
+  if (req.method === 'POST' && qAction === 'sub_checkout_create') {
+    const { slug, planId } = body || {};
+    if (!slug || !planId) return res.status(400).json({ error: 'Missing slug or planId' });
+    const rawT = await redisCmd('GET', `tenant:${slug.toLowerCase()}`);
+    if (!rawT) return res.status(404).json({ error: 'Studio not found' });
+    const t = JSON.parse(rawT);
+    const pkgMap = await getSaasPackages();
+    const pkg = pkgMap[planId];
+    if (!pkg) return res.status(400).json({ error: 'Invalid package plan' });
+
+    const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
+    const subRef = 'SUB-' + Date.now().toString(36).toUpperCase();
+
+    // If ToyyibPay Platform Key is set in env or Platform Settings, create a live FPX bill
+    let toyyibSecret = process.env.TOYYIBPAY_SECRET_KEY;
+    let toyyibCat    = process.env.TOYYIBPAY_CATEGORY_CODE;
+    if (!toyyibSecret || !toyyibCat) {
+      const rawTp = await redisCmd('GET', 'platform:toyyibpay');
+      if (rawTp) {
+        const tp = JSON.parse(rawTp);
+        if (!toyyibSecret && tp.secretKey) toyyibSecret = tp.secretKey;
+        if (!toyyibCat && tp.categoryCode) toyyibCat = tp.categoryCode;
+      }
+    }
+    if (toyyibSecret && toyyibCat && pkg.priceRM > 0) {
+      try {
+        const form = new URLSearchParams({
+          userSecretKey: toyyibSecret,
+          categoryCode: toyyibCat,
+          billName: `${pkg.name} Studio Plan`,
+          billDescription: `${pkg.limitGB} GB Storage Partition for ${t.studioName}`,
+          billPriceSetting: '1',
+          billPayorInfo: '1',
+          billAmount: String(Math.round(pkg.priceRM * 100)),
+          billReturnUrl: `${siteUrl}/saas.html?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
+          billCallbackUrl: `${siteUrl}/api/settings?action=sub_checkout_confirm`,
+          billExternalReferenceNo: subRef,
+          billTo: t.studioName,
+          billEmail: t.email,
+          billPhone: t.phone || '01118736810',
+        });
+        const tpRes = await fetch('https://toyyibpay.com/index.php/api/createBill', { method: 'POST', body: form });
+        const tpJson = await tpRes.json();
+        if (Array.isArray(tpJson) && tpJson[0]?.BillCode) {
+          return res.status(200).json({
+            ok: true,
+            mode: 'toyyibpay',
+            subRef,
+            paymentUrl: `https://toyyibpay.com/${tpJson[0].BillCode}`,
+            package: pkg,
+          });
+        }
+      } catch (e) {}
+    }
+
+    // If Stripe Secret Key is set, create a recurring monthly Stripe Checkout Session
+    if (process.env.STRIPE_SECRET_KEY && pkg.priceRM > 0) {
+      try {
+        const stripeParams = new URLSearchParams({
+          mode: 'subscription',
+          success_url: `${siteUrl}/saas.html?sub_paid=1&slug=${encodeURIComponent(t.slug)}&plan=${encodeURIComponent(pkg.id)}&ref=${subRef}`,
+          cancel_url: `${siteUrl}/saas.html?sub_cancelled=1`,
+          customer_email: t.email,
+          'line_items[0][price_data][currency]': 'myr',
+          'line_items[0][price_data][product_data][name]': `${pkg.name} Studio Plan (${pkg.limitGB} GB)`,
+          'line_items[0][price_data][recurring][interval]': 'month',
+          'line_items[0][price_data][unit_amount]': String(Math.round(pkg.priceRM * 100)),
+          'line_items[0][quantity]': '1',
+          'metadata[slug]': t.slug,
+          'metadata[planId]': pkg.id,
+          'metadata[subRef]': subRef,
+        });
+        const stRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: stripeParams,
+        });
+        const stJson = await stRes.json();
+        if (stRes.ok && stJson.url) {
+          return res.status(200).json({ ok: true, mode: 'stripe', subRef, paymentUrl: stJson.url, package: pkg });
+        }
+      } catch (e) {}
+    }
+
+    return res.status(200).json({ ok: true, mode: 'modal', subRef, package: pkg });
+  }
+
+  if (req.method === 'POST' && qAction === 'sub_checkout_confirm') {
+    const { slug, planId, subRef, method } = body || {};
+    if (!slug || !planId) return res.status(400).json({ error: 'Missing slug or planId' });
+    const rawT = await redisCmd('GET', `tenant:${slug.toLowerCase()}`);
+    if (!rawT) return res.status(404).json({ error: 'Studio not found' });
+    const t = JSON.parse(rawT);
+    const pkgMap = await getSaasPackages();
+    const pkg = pkgMap[planId];
+    if (!pkg) return res.status(400).json({ error: 'Invalid package' });
+
+    t.plan = pkg.id;
+    t.planLabel = `${pkg.name} (${pkg.limitGB} GB Partition)`;
+    t.storageLimitBytes = Number(pkg.limitGB) * 1024 * 1024 * 1024;
+    t.subscriptionStatus = 'active';
+    t.lastPaymentRef = subRef || ('SUB-' + Date.now().toString(36).toUpperCase());
+    t.lastPaymentMethod = method || 'FPX';
+    t.lastPaidAt = new Date().toISOString();
+    await redisCmd('SET', `tenant:${t.slug}`, JSON.stringify(t));
+    delete t.passwordHash;
+    return res.status(200).json({ ok: true, tenant: t });
+  }
+
+  /* ── STORAGE ADD-ON PACKS (+500 GB RM 25/mo, +1 TB RM 45/mo) ── */
+  if (req.method === 'POST' && qAction === 'sub_addon_purchase') {
+    const { slug, addonId } = body || {};
+    const addons = {
+      addon_500gb: { id: 'addon_500gb', label: '+500 GB Add-On', addGB: 500, priceRM: 25 },
+      addon_1tb:   { id: 'addon_1tb',   label: '+1 TB Add-On',   addGB: 1000, priceRM: 45 },
+    };
+    const addon = addons[addonId];
+    if (!slug || !addon) return res.status(400).json({ error: 'Invalid studio or add-on pack' });
+    const rawT = await redisCmd('GET', `tenant:${slug.toLowerCase()}`);
+    if (!rawT) return res.status(404).json({ error: 'Studio not found' });
+    const t = JSON.parse(rawT);
+
+    const addBytes = addon.addGB * 1024 * 1024 * 1024;
+    const TOTAL_POOL_BYTES = 5 * 1024 * 1024 * 1024 * 1024;
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    let allocated = 0;
+    for (const s of slugs) {
+      const r = await redisCmd('GET', `tenant:${s}`);
+      if (r) allocated += Number(JSON.parse(r).storageLimitBytes || 0);
+    }
+    if (allocated + addBytes > TOTAL_POOL_BYTES) {
+      return res.status(403).json({ error: 'Storage pool capacity reached for this add-on.' });
+    }
+
+    t.storageLimitBytes = (Number(t.storageLimitBytes) || 0) + addBytes;
+    const totalGB = Math.round(t.storageLimitBytes / (1024 * 1024 * 1024));
+    t.planLabel = `${t.planLabel.split(' + ')[0]} + ${addon.label} (${totalGB} GB Total)`;
+    t.lastAddonAt = new Date().toISOString();
+    await redisCmd('SET', `tenant:${t.slug}`, JSON.stringify(t));
+    delete t.passwordHash;
+    return res.status(200).json({ ok: true, tenant: t, addon });
+  }
+
+  /* ── AUTO-PURGE CANCELLED / UNPAID ACCOUNTS (>14 DAYS PAST GRACE) ── */
+  if (req.method === 'POST' && qAction === 'tenant_purge_unpaid') {
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    const graceMs = 14 * 86400000;
+    let purgedCount = 0;
+    for (const s of slugs) {
+      const r = await redisCmd('GET', `tenant:${s}`);
+      if (!r) continue;
+      const t = JSON.parse(r);
+      if (t.subscriptionStatus === 'cancelled' && t.cancelledAt && (Date.now() - new Date(t.cancelledAt).getTime() > graceMs)) {
+        t.storageUsedBytes = 0;
+        t.purgedAt = new Date().toISOString();
+        await redisCmd('SET', `tenant:${s}`, JSON.stringify(t));
+        purgedCount++;
+      }
+    }
+    return res.status(200).json({ ok: true, purgedCount });
+  }
+
+  /* ── CUSTOM SUBDOMAIN & CUSTOM DOMAIN RESOLVER ── */
+  if (qAction === 'resolve_host') {
+    const rawHost = (req.query?.host || req.headers.host || '').split(':')[0].toLowerCase().trim();
+    if (!rawHost) return res.status(200).json({ ok: true, slug: null });
+
+    // 1. Check explicit custom domain mapping (e.g., alivisuals.com -> ali-visuals)
+    const mappedSlug = await redisCmd('GET', `domain:${rawHost}`);
+    if (mappedSlug) return res.status(200).json({ ok: true, slug: mappedSlug, via: 'custom_domain' });
+
+    // 2. Check wildcard subdomain (e.g., ali-visuals.weddingclicks.us or ali-visuals.localhost)
+    const parts = rawHost.split('.');
+    if ((rawHost.endsWith('.localhost') && parts.length === 2) || (parts.length >= 3 && parts[0] !== 'www')) {
+      const sub = parts[0];
+      const exists = await redisCmd('GET', `tenant:${sub}`);
+      if (exists) return res.status(200).json({ ok: true, slug: sub, via: 'subdomain' });
+    }
+    return res.status(200).json({ ok: true, slug: null });
+  }
+
+  /* ── PER-STUDIO WEBSITE CUSTOMIZER (Hero, Colors, Bio, Toggles, Custom Domain) ── */
+  if (qAction === 'site_customizer_get') {
+    const slug = (req.query?.slug || 'nizar-studio').trim().toLowerCase();
+    const raw = await redisCmd('GET', `site_customizer:${slug}`);
+    const tRaw = await redisCmd('GET', `tenant:${slug}`);
+    const tenant = tRaw ? JSON.parse(tRaw) : null;
+    const defaults = {
+      slug,
+      studioName: tenant?.studioName || 'Nizar Naseer Studio',
+      heroEyebrow: 'Fine Art Wedding Photography',
+      heroTitle: 'Timeless Moments, Crafted With Soul',
+      heroSubtitle: 'Preserving your most cherished celebrations with editorial elegance.',
+      heroImage: '',
+      accentColor: '#c9a84c',
+      bio: '',
+      whatsapp: tenant?.phone || '601118736810',
+      showStudioBooking: false,
+      showAiAdvisor: true,
+      showReviews: true,
+    };
+    const saved = raw ? JSON.parse(raw) : {};
+    return res.status(200).json({ ok: true, config: { ...defaults, ...saved } });
+  }
+
+  if (req.method === 'POST' && qAction === 'site_customizer_save') {
+    const slug = (body?.slug || 'nizar-studio').trim().toLowerCase();
+    const cfg = body?.config || {};
+    await redisCmd('SET', `site_customizer:${slug}`, JSON.stringify(cfg));
+    if (cfg.customDomain) {
+      const cleanDomain = String(cfg.customDomain).toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0].trim();
+      if (cleanDomain) {
+        await redisCmd('SET', `domain:${cleanDomain}`, slug);
+      }
+    }
+    return res.status(200).json({ ok: true, config: cfg });
+  }
+
+  /* ── PER-STUDIO ANALYTICS (Page Views, Package Clicks, Gallery Downloads) ── */
+  if (qAction === 'analytics_track' && req.method === 'POST') {
+    const slug = (body?.slug || 'nizar-studio').toLowerCase().trim();
+    const ev = body?.event || 'page_view';
+    const raw = await redisCmd('GET', `analytics:${slug}`);
+    const stats = raw ? JSON.parse(raw) : { pageViews: 0, packageClicks: 0, galleryDownloads: 0 };
+    if (ev === 'page_view') stats.pageViews = (stats.pageViews || 0) + 1;
+    if (ev === 'package_click') stats.packageClicks = (stats.packageClicks || 0) + 1;
+    if (ev === 'gallery_download') stats.galleryDownloads = (stats.galleryDownloads || 0) + 1;
+    stats.updatedAt = new Date().toISOString();
+    await redisCmd('SET', `analytics:${slug}`, JSON.stringify(stats));
+    return res.status(200).json({ ok: true, stats });
+  }
+
+  if (qAction === 'analytics_get') {
+    const slug = (req.query?.slug || 'nizar-studio').toLowerCase().trim();
+    const raw = await redisCmd('GET', `analytics:${slug}`);
+    const stats = raw ? JSON.parse(raw) : { pageViews: 0, packageClicks: 0, galleryDownloads: 0 };
+    return res.status(200).json({ ok: true, stats });
+  }
+
+  /* ── SUBSCRIPTION RENEWAL & EXPIRY REMINDERS ── */
+  if (qAction === 'sub_renewal_reminders') {
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    const pkgMap = await getSaasPackages();
+    const now = Date.now();
+    const reminded = [];
+    for (const s of slugs) {
+      const raw = await redisCmd('GET', `tenant:${s}`);
+      if (!raw) continue;
+      const t = JSON.parse(raw);
+      const pkg = pkgMap[t.plan];
+      if (!pkg || Number(pkg.priceRM || 0) <= 0) continue;
+      const lastPaid = new Date(t.lastPaidAt || t.createdAt || now).getTime();
+      const nextDue = lastPaid + 30 * 86400000;
+      const daysLeft = Math.ceil((nextDue - now) / 86400000);
+      if (daysLeft <= 3) {
+        const subject = `Renewal Reminder: Your WeddingClicks ${pkg.name} Plan (${daysLeft <= 0 ? 'Due Now' : daysLeft + ' days left'})`;
+        const text = `Dear ${t.studioName},\n\nYour ${pkg.name} subscription (RM ${pkg.priceRM}/month · ${pkg.limitGB} GB storage) is ${daysLeft <= 0 ? 'due for renewal now' : `due in ${daysLeft} day(s)`}.\n\nRenew anytime from your Studio Admin or saas.html to keep your client galleries active.\n\nWarm regards,\nWeddingClicks Platform Team`;
+        if (process.env.RESEND_API_KEY) {
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL || 'WeddingClicks <noreply@weddingclicks.us>', to: [t.email], subject, text })
+          }).catch(() => {});
+        }
+        reminded.push({ slug: t.slug, email: t.email, plan: pkg.name, daysLeft });
+      }
+    }
+    return res.status(200).json({ ok: true, remindedCount: reminded.length, reminded });
+  }
+
+  /* ── PACKAGE STORAGE DISTRIBUTION RULES (5 TB POOL) ── */
+  if (qAction === 'platform_toyyibpay') {
+    if (req.method === 'GET') {
+      const raw = await redisCmd('GET', 'platform:toyyibpay');
+      const tp = raw ? JSON.parse(raw) : {};
+      return res.status(200).json({ ok: true, configured: !!(tp.secretKey && tp.categoryCode), categoryCode: tp.categoryCode || '' });
+    }
+    if (req.method === 'POST') {
+      const { secretKey, categoryCode } = body || {};
+      await redisCmd('SET', 'platform:toyyibpay', JSON.stringify({
+        secretKey: String(secretKey || '').trim(),
+        categoryCode: String(categoryCode || '').trim(),
+      }));
+      return res.status(200).json({ ok: true });
+    }
+  }
+
+  if (qAction === 'saas_packages') {
+    if (req.method === 'GET') {
+      return res.status(200).json({ ok: true, packages: await getSaasPackages() });
+    }
+    if (req.method === 'POST' && body?.packages) {
+      await redisCmd('SET', 'saas_packages', JSON.stringify(body.packages));
+      return res.status(200).json({ ok: true, packages: await getSaasPackages() });
+    }
+  }
+
+  /* ── MULTI-TENANT PHOTOGRAPHER ACCOUNTS & 5TB PARTITION MANAGER ── */
+  if (qAction === 'tenant_list') {
+    res.setHeader('Cache-Control', 'no-store');
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    const tenants = [];
+    for (const s of slugs) {
+      const raw = await redisCmd('GET', `tenant:${s}`);
+      if (!raw) continue;
+      const t = JSON.parse(raw);
+      delete t.passwordHash;
+      tenants.push(t);
+    }
+    const TOTAL_POOL_BYTES = 5 * 1024 * 1024 * 1024 * 1024; // 5 TB Google Drive Pool
+    const allocatedBytes = tenants.reduce((sum, t) => sum + (Number(t.storageLimitBytes) || 0), 0);
+    const usedBytes = tenants.reduce((sum, t) => sum + (Number(t.storageUsedBytes) || 0), 0);
+    return res.status(200).json({ ok: true, tenants, totalPoolBytes: TOTAL_POOL_BYTES, allocatedBytes, usedBytes });
+  }
+
+  if (qAction === 'check_slug') {
+    const rawSlug = (req.query?.slug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+    if (!rawSlug || rawSlug.length < 2) return res.status(200).json({ ok: true, available: false, slug: rawSlug, reason: 'Too short' });
+    const reserved = ['www', 'admin', 'api', 'portal', 'app', 'mail', 'smtp', 'weddingclicks'];
+    if (reserved.includes(rawSlug)) return res.status(200).json({ ok: true, available: false, slug: rawSlug, suggestion: `${rawSlug}-studio` });
+    const existing = await redisCmd('GET', `tenant:${rawSlug}`);
+    return res.status(200).json({
+      ok: true,
+      available: !existing,
+      slug: rawSlug,
+      suggestion: existing ? `${rawSlug}-${Math.floor(10 + Math.random() * 89)}` : rawSlug
+    });
+  }
+
+  if (qAction === 'tenant_get') {
+    const slug = (req.query?.slug || '').trim().toLowerCase();
+    if (!slug) return res.status(400).json({ error: 'Missing slug' });
+    const raw = await redisCmd('GET', `tenant:${slug}`);
+    if (!raw) return res.status(404).json({ error: 'Studio not found' });
+    const t = JSON.parse(raw);
+    delete t.passwordHash;
+    return res.status(200).json({ ok: true, tenant: t });
+  }
+
+  if (req.method === 'POST' && qAction === 'tenant_signup') {
+    const { studioName, slug, email, password, plan } = body || {};
+    const cleanSlug = (slug || studioName || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+    if (!studioName || !cleanSlug || !email || !password) {
+      return res.status(400).json({ error: 'Studio name, slug, email, and password are required.' });
+    }
+    const existing = await redisCmd('GET', `tenant:${cleanSlug}`);
+    if (existing) return res.status(409).json({ error: `Studio URL "${cleanSlug}" is already taken.` });
+
+    const pkgMap = await getSaasPackages();
+    const chosen = pkgMap[plan] || pkgMap.free;
+    const neededBytes = Number(chosen.limitGB) * 1024 * 1024 * 1024;
+
+    // Enforce 5 TB Pool limit before distributing storage
+    const TOTAL_POOL_BYTES = 5 * 1024 * 1024 * 1024 * 1024;
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    let allocatedBytes = 0;
+    for (const s of slugs) {
+      const r = await redisCmd('GET', `tenant:${s}`);
+      if (r) allocatedBytes += Number(JSON.parse(r).storageLimitBytes || 0);
+    }
+    if (allocatedBytes + neededBytes > TOTAL_POOL_BYTES) {
+      const leftGB = Math.max(0, Math.floor((TOTAL_POOL_BYTES - allocatedBytes) / (1024 * 1024 * 1024)));
+      return res.status(403).json({
+        error: `Not enough unallocated space in your 5 TB pool (${leftGB} GB left, package requires ${chosen.limitGB} GB).`
+      });
+    }
+
+    const crypto = require('crypto');
+    const passwordHash = crypto.createHash('sha256').update(String(password)).digest('hex');
+
+    const tenant = {
+      slug: cleanSlug,
+      studioName: studioName.trim(),
+      email: email.trim().toLowerCase(),
+      passwordHash,
+      plan: chosen.id,
+      planLabel: `${chosen.name} (${chosen.limitGB} GB Partition)`,
+      storageLimitBytes: neededBytes,
+      storageUsedBytes: 0,
+      drivePartitionFolder: `WeddingClicks_5TB/${cleanSlug}`,
+      phone: '',
+      bankName: 'Maybank',
+      bankAccount: '',
+      qrUrl: '',
+      toyyibKey: '',
+      createdAt: new Date().toISOString(),
+    };
+    await redisCmd('SET', `tenant:${cleanSlug}`, JSON.stringify(tenant));
+    await redisCmd('SADD', 'tenant-slugs', cleanSlug);
+
+    // Seed clean isolated starter website, gallery & packages (so new studio never shows Nizar's personal data)
+    const starterCustomizer = {
+      slug: cleanSlug,
+      studioName: tenant.studioName,
+      heroEyebrow: 'Photography & Visual Storytelling',
+      heroTitle: `Capturing Timeless Moments`,
+      heroSubtitle: `Weddings · Portraits · Editorial · Events`,
+      themePreset: 'obsidian',
+      bgColor: '#0a0a0a',
+      textColor: '#e8e4df',
+      accentColor: '#c9a96e',
+      whatsapp: '',
+      email: tenant.email,
+      bio: `${tenant.studioName} specializes in authentic, story-driven wedding and portrait photography. Customize this bio anytime in your Studio Admin.`,
+      showStudioBooking: false,
+      showAiAdvisor: true,
+    };
+    const starterPackages = [
+      { id: 'pkg_1', name: 'Solemnization / Engagement', price: 'RM 900', baseAmount: 900, category: 'photography', desc: 'Up to 4 hours coverage • All edited high-res photos • 30-day online gallery' },
+      { id: 'pkg_2', name: 'Full-Day Wedding', price: 'RM 1,800', baseAmount: 1800, category: 'photography', desc: 'Up to 8 hours coverage • All edited high-res photos • Private & Family Share gallery' },
+    ];
+    const starterGallery = {
+      albums: [
+        {
+          id: 'starter_1',
+          title: 'Signature Portfolio',
+          category: 'Weddings',
+          photos: [
+            { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&q=80', caption: 'Editorial Portrait' },
+            { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000&q=80', caption: 'Ceremony Moments' },
+            { src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=1000&q=80', caption: 'Couple Session' },
+          ]
+        }
+      ]
+    };
+    await redisCmd('SET', `site_customizer:${cleanSlug}`, JSON.stringify(starterCustomizer));
+    await redisCmd('SET', `tenant_data:${cleanSlug}:site_packages`, JSON.stringify(starterPackages));
+    await redisCmd('SET', `tenant_data:${cleanSlug}:gallery`, JSON.stringify(starterGallery));
+
+    // Send formal Welcome & Package Limits Email to the photographer
+    const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
+    const studioLiveUrl = siteUrl.includes('localhost')
+      ? `${siteUrl}/?studio=${cleanSlug}`
+      : `https://${cleanSlug}.weddingclicks.us`;
+    const adminUrl = `${siteUrl}/admin.html?studio=${cleanSlug}`;
+    const builderUrl = `${siteUrl}/?studio=${cleanSlug}&edit=1`;
+    const priceLabel = Number(chosen.priceRM) > 0 ? `RM ${chosen.priceRM} / month` : 'Free Starter Plan (RM 0/month)';
+
+    const welcomeSubject = `Welcome to WeddingClicks — Your Studio Account & Package Details (${tenant.studioName})`;
+    const welcomeText = [
+      `Dear ${tenant.studioName},`,
+      ``,
+      `Thank you for registering with WeddingClicks! Your photography studio account has been successfully created and is ready to use.`,
+      ``,
+      `ACCOUNT & PACKAGE SUMMARY`,
+      `----------------------------------------`,
+      `Studio Name       : ${tenant.studioName}`,
+      `Account Email     : ${tenant.email}`,
+      `Active Plan       : ${chosen.name} (${priceLabel})`,
+      `Storage Limit     : ${chosen.limitGB} GB Dedicated Partition`,
+      `Storage Folder    : ${tenant.drivePartitionFolder}`,
+      `Live Website      : ${studioLiveUrl}`,
+      `Studio Admin Hub  : ${adminUrl}`,
+      `Visual Builder    : ${builderUrl}`,
+      ``,
+      `INCLUDED IN YOUR PLAN`,
+      `• Customisable Portfolio Website (10 Themes + Live Visual Builder)`,
+      `• Client Galleries (30-Day Countdown, PIN Protection & Family Share Link)`,
+      `• Online Booking, Automated Invoices, Receipts & WhatsApp Reminders`,
+      `• Print & Album Add-On Store`,
+      ``,
+      `Enjoy building your studio brand with WeddingClicks. Should you require any assistance, simply reply to this email.`,
+      ``,
+      `Warm regards,`,
+      `WeddingClicks Platform Team`,
+    ].join('\n');
+
+    const welcomeHtml = `
+      <div style="font-family:Georgia,'Times New Roman',serif;max-width:620px;margin:0 auto;background:#0f0e0c;color:#e8e4df;border:1px solid #c9a96e;border-radius:12px;overflow:hidden;">
+        <div style="padding:28px 32px;background:#161411;border-bottom:1px solid rgba(201,169,110,0.3);text-align:center;">
+          <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#c9a96e;margin-bottom:6px;">WeddingClicks Studio Platform</div>
+          <h1 style="margin:0;font-size:24px;font-weight:400;color:#ffffff;">Welcome, ${tenant.studioName}</h1>
+        </div>
+        <div style="padding:28px 32px;font-family:Arial,sans-serif;font-size:14px;line-height:1.7;color:#d6d3d1;">
+          <p>Dear <strong>${tenant.studioName}</strong>,</p>
+          <p>Thank you for creating your account with <strong>WeddingClicks</strong>. Your studio workspace, client gallery storage partition, and customisable website are now active.</p>
+          <div style="background:#1a1714;border:1px solid rgba(201,169,110,0.35);border-radius:10px;padding:18px 20px;margin:20px 0;">
+            <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9a96e;margin-bottom:10px;">Your Package &amp; Storage Limits</div>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;color:#e8e4df;">
+              <tr><td style="padding:5px 0;color:#a8a29e;">Selected Plan</td><td style="padding:5px 0;text-align:right;font-weight:700;">${chosen.name} (${priceLabel})</td></tr>
+              <tr><td style="padding:5px 0;color:#a8a29e;">Storage Quota</td><td style="padding:5px 0;text-align:right;font-weight:700;color:#c9a96e;">${chosen.limitGB} GB Partition</td></tr>
+              <tr><td style="padding:5px 0;color:#a8a29e;">Live Website</td><td style="padding:5px 0;text-align:right;"><a href="${studioLiveUrl}" style="color:#c9a96e;">${studioLiveUrl}</a></td></tr>
+              <tr><td style="padding:5px 0;color:#a8a29e;">Studio Admin</td><td style="padding:5px 0;text-align:right;"><a href="${adminUrl}" style="color:#c9a96e;">Open Admin Center</a></td></tr>
+              <tr><td style="padding:5px 0;color:#a8a29e;">Visual Builder</td><td style="padding:5px 0;text-align:right;"><a href="${builderUrl}" style="color:#c9a96e;">Edit Website Live</a></td></tr>
+            </table>
+          </div>
+          <p>Enjoy growing your photography business with WeddingClicks. If you need any help setting up your domain or galleries, simply reply to this email.</p>
+          <p style="margin-top:24px;color:#a8a29e;">Warm regards,<br/><strong style="color:#c9a96e;">WeddingClicks Platform Team</strong></p>
+        </div>
+      </div>
+    `;
+
+    let welcomeEmailDriver = 'local_saved';
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const rRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: process.env.RESEND_FROM_EMAIL || 'WeddingClicks <noreply@weddingclicks.us>',
+            to: [tenant.email],
+            subject: welcomeSubject,
+            text: welcomeText,
+            html: welcomeHtml,
+          }),
+        });
+        if (rRes.ok) welcomeEmailDriver = 'resend';
+      } catch (_) {}
+    } else if (process.env.WEB3FORMS_ACCESS_KEY) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_key: process.env.WEB3FORMS_ACCESS_KEY,
+            subject: welcomeSubject,
+            from_name: 'WeddingClicks Platform',
+            replyto: tenant.email,
+            message: welcomeText,
+          }),
+        });
+        welcomeEmailDriver = 'web3forms';
+      } catch (_) {}
+    }
+    await redisCmd('SET', `welcome-email:${cleanSlug}`, JSON.stringify({
+      to: tenant.email,
+      subject: welcomeSubject,
+      text: welcomeText,
+      driver: welcomeEmailDriver,
+      sentAt: new Date().toISOString(),
+    }));
+
+    const safeTenant = { ...tenant };
+    delete safeTenant.passwordHash;
+    return res.status(200).json({ ok: true, tenant: safeTenant, welcomeEmailDriver });
+  }
+
+  if (req.method === 'POST' && qAction === 'tenant_login') {
+    const { slug, email, password } = body || {};
+    const crypto = require('crypto');
+    const hash = crypto.createHash('sha256').update(String(password || '')).digest('hex');
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    for (const s of slugs) {
+      const raw = await redisCmd('GET', `tenant:${s}`);
+      if (!raw) continue;
+      const t = JSON.parse(raw);
+      const matchId = (slug && t.slug === slug.toLowerCase()) || (email && t.email === email.toLowerCase());
+      if (matchId && t.passwordHash === hash) {
+        const safeTenant = { ...t };
+        delete safeTenant.passwordHash;
+        return res.status(200).json({ ok: true, tenant: safeTenant });
+      }
+    }
+    return res.status(401).json({ error: 'Invalid studio email/slug or password.' });
+  }
+
+  if (req.method === 'POST' && qAction === 'tenant_update_quota') {
+    const { slug, limitGB, plan } = body || {};
+    if (!slug) return res.status(400).json({ error: 'Missing slug' });
+    const raw = await redisCmd('GET', `tenant:${slug.toLowerCase()}`);
+    if (!raw) return res.status(404).json({ error: 'Tenant not found' });
+    const t = JSON.parse(raw);
+
+    const pkgMap = await getSaasPackages();
+    let gb = Number(limitGB) || 0;
+    let planLabel = '';
+    if (plan && pkgMap[plan]) {
+      gb = Number(pkgMap[plan].limitGB);
+      t.plan = plan;
+      planLabel = `${pkgMap[plan].name} (${gb} GB Partition)`;
+    } else {
+      gb = Math.max(1, Math.min(5000, gb || 10));
+      planLabel = `${gb} GB Partition`;
+    }
+
+    const newBytes = gb * 1024 * 1024 * 1024;
+    const TOTAL_POOL_BYTES = 5 * 1024 * 1024 * 1024 * 1024;
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    let otherAllocated = 0;
+    for (const s of slugs) {
+      if (s === t.slug) continue;
+      const r = await redisCmd('GET', `tenant:${s}`);
+      if (r) otherAllocated += Number(JSON.parse(r).storageLimitBytes || 0);
+    }
+    if (otherAllocated + newBytes > TOTAL_POOL_BYTES) {
+      const leftGB = Math.max(0, Math.floor((TOTAL_POOL_BYTES - otherAllocated) / (1024 * 1024 * 1024)));
+      return res.status(403).json({ error: `Exceeds 5 TB pool! Max available for this studio: ${leftGB} GB.` });
+    }
+
+    t.storageLimitBytes = newBytes;
+    t.planLabel = planLabel;
+    await redisCmd('SET', `tenant:${t.slug}`, JSON.stringify(t));
+    delete t.passwordHash;
+    return res.status(200).json({ ok: true, tenant: t });
+  }
+
   if (req.method === 'POST' && action === 'notify_whatsapp') {
     if (!message) return res.status(400).json({ error: 'Missing message parameter' });
     try {
@@ -33,10 +658,28 @@ module.exports = async (req, res) => {
   if (!key) return res.status(400).json({ error: 'Missing config key parameter' });
 
   // Whitelist of allowed keys to prevent arbitrary reads/writes
-  const allowedKeys = ['site_packages', 'site_discounts', 'booked_dates', 'studio_concepts', 'studio_schedule_config', 'whatsapp_settings', 'booking_statuses'];
+  const allowedKeys = ['site_packages', 'site_discounts', 'booked_dates', 'studio_concepts', 'studio_schedule_config', 'whatsapp_settings', 'booking_statuses', 'studio_profile'];
   if (!allowedKeys.includes(key)) {
     return res.status(400).json({ error: 'Key not allowed' });
   }
+
+  // Tenant isolation: scope Redis key per photographer studio if ?studio=<slug> or subdomain is active
+  let studioSlug = (req.query?.studio || body?.studio || '').trim().toLowerCase();
+  if (!studioSlug) {
+    const rawHost = (req.headers.host || '').split(':')[0].toLowerCase().trim();
+    if (rawHost) {
+      const mapped = await redisCmd('GET', `domain:${rawHost}`);
+      if (mapped) studioSlug = mapped;
+      else {
+        const parts = rawHost.split('.');
+        if ((rawHost.endsWith('.localhost') && parts.length === 2) || (parts.length >= 3 && parts[0] !== 'www')) {
+          const exists = await redisCmd('GET', `tenant:${parts[0]}`);
+          if (exists) studioSlug = parts[0];
+        }
+      }
+    }
+  }
+  const storageKey = (studioSlug && studioSlug !== 'nizar-studio') ? `tenant_data:${studioSlug}:${key}` : key;
 
   // GET — read value
   if (req.method === 'GET') {
@@ -45,7 +688,7 @@ module.exports = async (req, res) => {
       const r = await fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(['GET', key]),
+        body: JSON.stringify(['GET', storageKey]),
       });
       const j = await r.json();
       const data = j.result ? JSON.parse(j.result) : null;
@@ -82,7 +725,7 @@ module.exports = async (req, res) => {
       const r = await fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(['SET', key, JSON.stringify(value)]),
+        body: JSON.stringify(['SET', storageKey, JSON.stringify(value)]),
       });
       const j = await r.json();
       if (j.error) throw new Error(j.error);

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeddingClicks — The Modern Platform for Photography Studios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --ink: #141210;
+      --ink-muted: #645e56;
+      --bronze: #8c6d46;
+      --bronze-soft: rgba(140, 109, 70, 0.1);
+      --border: #e7e2da;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .wordmark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.18s;
+    }
+    nav a:hover { color: var(--ink); }
+
+    .dropdown { position: relative; }
+    .dropdown-panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: -16px;
+      padding-top: 12px;
+      z-index: 120;
+    }
+    .dropdown:hover .dropdown-panel { display: block; }
+    .dropdown-card {
+      width: 250px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(20, 18, 16, 0.1);
+    }
+    .dropdown-card a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+    .dropdown-card a span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+    .dropdown-card a:hover { background: var(--surface-alt); }
+
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-dark {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-dark:hover { background: #2c2824; border-color: #2c2824; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-muted); }
+    .btn-ghost:hover { color: var(--ink); border-color: transparent; }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 88px 28px 72px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 2.8px;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.5px;
+      margin-bottom: 20px;
+      color: var(--ink);
+    }
+    .hero h1 em { font-style: italic; color: var(--bronze); }
+    .hero p {
+      font-size: 1.04rem;
+      color: var(--ink-muted);
+      max-width: 500px;
+      margin-bottom: 32px;
+    }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+    /* Visual Editorial Browser Frame */
+    .hero-visual {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 30px 70px rgba(20, 18, 16, 0.08);
+    }
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+      padding: 4px 6px 12px;
+      align-items: center;
+    }
+    .browser-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ddd6cb; display: block; }
+    .browser-url {
+      margin-left: 10px;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      background: var(--bg);
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .mock-cover {
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      height: 290px;
+      background: url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80') center/cover no-repeat;
+      display: flex;
+      align-items: flex-end;
+      padding: 24px;
+    }
+    .mock-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(20,18,16,0.78), rgba(20,18,16,0.1));
+    }
+    .mock-cover-text { position: relative; z-index: 2; color: #fff; }
+    .mock-cover-text span { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+    .mock-cover-text h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 500; }
+    .mock-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mock-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .mock-stat small { display: block; font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .mock-stat strong { font-size: 0.86rem; color: var(--ink); font-weight: 600; }
+
+    /* ── SECTIONS ── */
+    .section { padding: 88px 28px; border-top: 1px solid var(--border); }
+    .section.white { background: var(--surface); }
+    .inner { max-width: 1240px; margin: 0 auto; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+    .section-head h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .section-head p { color: var(--ink-muted); font-size: 0.96rem; }
+
+    /* ── SUITE TABS & SHOWCASE ── */
+    .suite-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .suite-tab {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .suite-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .showcase-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .showcase-copy h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .showcase-copy p { color: var(--ink-muted); font-size: 0.94rem; margin-bottom: 20px; }
+    .check-list { list-style: none; display: grid; gap: 10px; margin-bottom: 26px; }
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bronze-soft);
+      color: var(--bronze);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .showcase-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(20, 18, 16, 0.06);
+    }
+    .showcase-preview img { width: 100%; height: 260px; object-fit: cover; display: block; }
+    .showcase-preview-bar {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── PRICING TABLE ── */
+    .pricing-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow-x: auto;
+      box-shadow: 0 18px 50px rgba(20, 18, 16, 0.04);
+    }
+    table.pricing {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 0.86rem;
+    }
+    table.pricing th, table.pricing td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    table.pricing th:first-child, table.pricing td:first-child {
+      text-align: left;
+      color: var(--ink-muted);
+      width: 28%;
+    }
+    table.pricing thead th { padding: 26px 16px; vertical-align: top; }
+    .col-rec { background: #fbf9f5; }
+    .rec-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--bronze);
+      background: var(--bronze-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .plan-name { font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+    .plan-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 6px 0 14px;
+    }
+    .plan-price span { font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 400; color: var(--ink-muted); }
+    .group-row td {
+      background: var(--bg);
+      font-weight: 600;
+      color: var(--ink) !important;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: left !important;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 28px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+    }
+
+    /* ── AUTH & CHECKOUT MODALS ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 30px;
+      box-shadow: 0 30px 70px rgba(20, 18, 16, 0.22);
+      position: relative;
+    }
+    .modal-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    label { display: block; font-size: 0.76rem; font-weight: 500; color: var(--ink-muted); margin: 14px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--ink); background: #fff; }
+
+    @media (max-width: 860px) {
+      .hero, .showcase-card { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="/" class="wordmark">WeddingClicks</a>
+      <nav>
+        <div class="dropdown">
+          <a href="#suite">Products</a>
+          <div class="dropdown-panel">
+            <div class="dropdown-card">
+              <a href="#suite" onclick="showSuite('gallery')">Client Gallery<span>Editorial delivery, PIN &amp; family link</span></a>
+              <a href="#suite" onclick="showSuite('website')">Studio Website<span>Custom domain, portfolio &amp; booking</span></a>
+              <a href="#suite" onclick="showSuite('manager')">Studio Manager<span>Invoices, contracts &amp; questionnaires</span></a>
+              <a href="#suite" onclick="showSuite('store')">Print Store<span>Prints, canvas &amp; album fulfillment</span></a>
+            </div>
+          </div>
+        </div>
+        <a href="#suite">Examples</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-ghost" onclick="openAuthModal('login')">Log In</button>
+        <button class="btn btn-dark" onclick="openAuthModal('signup')">Get Started</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Built for Modern Photography Studios</div>
+      <h1>Deliver work that feels <em>unforgettable.</em></h1>
+      <p>
+        A complete studio platform combining editorial client galleries, customizable portfolio websites, online slot booking, digital contracts, and automated invoicing.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-dark" style="padding:13px 26px;" onclick="openAuthModal('signup')">Start Free Studio</button>
+        <a href="#suite" class="btn" style="padding:13px 22px;">Explore the Suite</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="browser-dots">
+        <i></i><i></i><i></i>
+        <span class="browser-url">alivisuals.weddingclicks.us</span>
+      </div>
+      <div class="mock-cover">
+        <div class="mock-cover-text">
+          <span>Client Collection</span>
+          <h3>Afiq &amp; Dania</h3>
+        </div>
+      </div>
+      <div class="mock-strip">
+        <div class="mock-stat"><small>Website</small><strong>Custom Domain</strong></div>
+        <div class="mock-stat"><small>Delivery</small><strong>Private &amp; Family</strong></div>
+        <div class="mock-stat"><small>Studio CRM</small><strong>Invoices &amp; Contracts</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SUITE SHOWCASE ── -->
+  <section class="section white" id="suite">
+    <div class="inner">
+      <div class="section-head">
+        <div class="eyebrow">The Complete Suite</div>
+        <h2>Everything your studio needs, under one roof.</h2>
+        <p>Every photographer receives an isolated website, booking engine, client gallery suite, and business manager.</p>
+      </div>
+
+      <div class="suite-tabs">
+        <button class="suite-tab active" id="tab-gallery" onclick="showSuite('gallery')">Client Gallery</button>
+        <button class="suite-tab" id="tab-website" onclick="showSuite('website')">Studio Website</button>
+        <button class="suite-tab" id="tab-manager" onclick="showSuite('manager')">Studio Manager</button>
+        <button class="suite-tab" id="tab-store" onclick="showSuite('store')">Print Store</button>
+      </div>
+
+      <div class="showcase-card" id="showcaseContent"></div>
+    </div>
+  </section>
+
+  <!-- ── PRICING ── -->
+  <section class="section" id="pricing">
+    <div class="inner">
+      <div class="section-head">
+        <div class="eyebrow">Simple Studio Plans</div>
+        <h2>Start free, scale as you grow.</h2>
+        <p>Every plan includes your customizable studio website, client galleries, studio booking, and automated invoicing.</p>
+      </div>
+
+      <div class="pricing-wrap">
+        <table class="pricing">
+          <thead>
+            <tr>
+              <th>Suite Comparison</th>
+              <th>
+                <div class="plan-name" id="tbl_name_free">Starter</div>
+                <div class="plan-price" id="tbl_rm_free">RM 0<span>/mo</span></div>
+                <button class="btn" style="width:100%;" onclick="openAuthModal('signup','free')">Start Free</button>
+              </th>
+              <th>
+                <div class="plan-name" id="tbl_name_pro">Pro Studio</div>
+                <div class="plan-price" id="tbl_rm_pro">RM 39<span>/mo</span></div>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','pro')">Start Free</button>
+              </th>
+              <th class="col-rec">
+                <div class="rec-tag">Recommended</div>
+                <div class="plan-name" id="tbl_name_studio">Master Studio</div>
+                <div class="plan-price" id="tbl_rm_studio">RM 79<span>/mo</span></div>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','studio')">Start Free</button>
+              </th>
+              <th>
+                <div class="plan-name" id="tbl_name_agency">Agency Elite</div>
+                <div class="plan-price" id="tbl_rm_agency">RM 149<span>/mo</span></div>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','agency')">Start Free</button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="5">Client Gallery</td></tr>
+            <tr><td>Photo storage allocation</td><td><strong id="tbl_gb_free">10 GB</strong></td><td><strong id="tbl_gb_pro">100 GB</strong></td><td class="col-rec"><strong id="tbl_gb_studio">500 GB</strong></td><td><strong id="tbl_gb_agency">1 TB</strong></td></tr>
+            <tr><td>Gallery retention</td><td>30 Days</td><td>Permanent</td><td class="col-rec">Permanent</td><td>Permanent</td></tr>
+            <tr><td>Private selection &amp; Family Share link + QR</td><td>Included</td><td>Included</td><td class="col-rec">Included</td><td>Included</td></tr>
+            <tr><td>4-digit Download PIN &amp; watermark</td><td>Included</td><td>Included</td><td class="col-rec">Included</td><td>Included</td></tr>
+
+            <tr class="group-row"><td colspan="5">Website &amp; Booking</td></tr>
+            <tr><td>Portfolio, packages &amp; studio slot booking</td><td>Unlimited</td><td>Unlimited</td><td class="col-rec">Unlimited</td><td>Unlimited</td></tr>
+            <tr><td>Custom domain &amp; SSL</td><td>Subdomain</td><td>Custom Domain</td><td class="col-rec">Custom Domain</td><td>Custom Domain</td></tr>
+            <tr><td>Brand, hero &amp; theme color customizer</td><td>—</td><td>Included</td><td class="col-rec">Included</td><td>Included</td></tr>
+
+            <tr class="group-row"><td colspan="5">Studio Manager &amp; Store</td></tr>
+            <tr><td>Invoices, receipts &amp; online balance links</td><td>Unlimited</td><td>Unlimited</td><td class="col-rec">Unlimited</td><td>Unlimited</td></tr>
+            <tr><td>Digital contracts (eSignature) &amp; questionnaires</td><td>Up to 3</td><td>Unlimited</td><td class="col-rec">Unlimited</td><td>Unlimited</td></tr>
+            <tr><td>Print Store commission</td><td>15%</td><td>0%</td><td class="col-rec">0%</td><td>0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ACCORDION ── -->
+  <section id="faq" style="padding:72px 24px;max-width:860px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:36px;">
+      <p style="font-size:0.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--bronze);font-weight:700;margin-bottom:8px;">Frequently Asked Questions</p>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;font-weight:500;">Everything you need to know</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Can I use my own domain (e.g. yourstudio.com)?</summary>
+        <p style="margin-top:10px;font-size:0.86rem;color:var(--ink-muted);line-height:1.65;">Yes. Every studio gets an instant free subdomain (yourname.weddingclicks.us) on signup, and paid plans let you connect any custom domain with automatic SSL routing from Studio Admin → System Settings.</p>
+      </details>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">How does the storage quota &amp; 5 TB pool work?</summary>
+        <p style="margin-top:10px;font-size:0.86rem;color:var(--ink-muted);line-height:1.65;">Your plan gives you a dedicated, isolated storage partition (10 GB on Free, up to 1 TB+ with add-ons). Client gallery photos are stored securely inside your studio folder and counted cleanly toward your limit.</p>
+      </details>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Do you take any commission on my photography bookings?</summary>
+        <p style="margin-top:10px;font-size:0.86rem;color:var(--ink-muted);line-height:1.65;">Zero commission on bookings. Client deposits and balance payments go straight into your own ToyyibPay FPX, Bank Account, or DuitNow QR.</p>
+      </details>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">Can I customize my website design without coding?</summary>
+        <p style="margin-top:10px;font-size:0.86rem;color:var(--ink-muted);line-height:1.65;">Yes. Open Edit Website Visually to switch between 10 full-site redesign themes, drag-and-add WordPress-style blocks, upload photos straight from your laptop, and edit text inline with automatic saving.</p>
+      </details>
+      <details style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+        <summary style="cursor:pointer;font-weight:600;font-size:0.95rem;">How do clients share wedding photos with family safely?</summary>
+        <p style="margin-top:10px;font-size:0.86rem;color:var(--ink-muted);line-height:1.65;">Couples receive a private Master Link where they can lock intimate photos, then generate a separate Family Share Link and printable reception QR standee that automatically hides private photos.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    WeddingClicks Studio Platform &middot; Built for Independent Photographers
+  </footer>
+
+  <!-- ── AUTH MODAL (SIGN UP / LOG IN) ── -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+
+      <div id="paneSignup">
+        <h3>Launch Your Studio</h3>
+        <p style="font-size:0.84rem;color:var(--ink-muted);">Create your photography studio workspace in seconds.</p>
+        <label>Studio Name</label>
+        <input type="text" id="suName" placeholder="e.g. Ali Visuals Studio" oninput="autoSlug()"/>
+        <label>Studio Subdomain</label>
+        <input type="text" id="suSlug" placeholder="ali-visuals" oninput="checkSubdomainAvailability()"/>
+        <div id="suSlugStatus" style="font-size:0.76rem;margin-top:4px;min-height:18px;"></div>
+        <label>Email Address</label>
+        <input type="email" id="suEmail" placeholder="ali@studio.com"/>
+        <label>Password</label>
+        <input type="password" id="suPass" placeholder="Create password"/>
+        <label>Selected Plan</label>
+        <select id="suPlan"></select>
+        <button class="btn btn-dark" style="width:100%;margin-top:18px;padding:12px;" onclick="signupTenant()">Create Studio Account</button>
+        <p style="text-align:center;font-size:0.8rem;color:var(--ink-muted);margin-top:14px;">
+          Already have a studio? <a href="#" onclick="switchAuthTab('login');return false;" style="color:var(--ink);font-weight:600;">Log In</a>
+        </p>
+      </div>
+
+      <div id="paneLogin" style="display:none;">
+        <h3>Welcome Back</h3>
+        <p style="font-size:0.84rem;color:var(--ink-muted);">Sign in to manage your studio, galleries, and bookings.</p>
+        <label>Studio Email or Subdomain</label>
+        <input type="text" id="liId" placeholder="ali@studio.com or ali-visuals"/>
+        <label>Password</label>
+        <input type="password" id="liPass" placeholder="Enter your password"/>
+        <button class="btn btn-dark" style="width:100%;margin-top:18px;padding:12px;" onclick="loginTenant()">Sign In to Studio</button>
+
+        <div id="activeSessionBox" style="display:none;margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+          <div id="activeSessionTitle" style="font-weight:600;font-size:0.86rem;"></div>
+          <div id="activeSessionStorage" style="font-size:0.78rem;color:var(--ink-muted);margin:4px 0 10px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="btnOpenTenantAdmin" href="/admin.html" class="btn btn-dark" style="padding:8px 14px;font-size:0.8rem;">Open Studio Admin</a>
+            <a id="btnOpenTenantSite" href="/?studio=nizar-studio" class="btn" style="padding:8px 14px;font-size:0.8rem;">View Website</a>
+            <button class="btn" style="padding:8px 14px;font-size:0.8rem;" onclick="openSubCheckout()">Upgrade</button>
+          </div>
+        </div>
+
+        <p style="text-align:center;font-size:0.8rem;color:var(--ink-muted);margin-top:14px;">
+          New to WeddingClicks? <a href="#" onclick="switchAuthTab('signup');return false;" style="color:var(--ink);font-weight:600;">Start Free</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUBSCRIPTION CHECKOUT MODAL ── -->
+  <div class="modal-overlay" id="subCheckoutModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeSubCheckout()">&times;</button>
+      <h3>Activate Studio Plan</h3>
+      <p style="font-size:0.84rem;color:var(--ink-muted);">Your storage partition activates immediately upon confirmation.</p>
+      <label>Subscription Plan</label>
+      <select id="subPlanSelect" onchange="updateSubPrice()"></select>
+      <label>Payment Method</label>
+      <select id="subPayMethod">
+        <option value="FPX">FPX Online Banking</option>
+        <option value="ToyyibPay">ToyyibPay Recurring FPX</option>
+        <option value="Card">Credit / Debit Card</option>
+      </select>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+        <strong id="subTotalLabel" style="font-size:1rem;">RM 39 / mo</strong>
+        <button class="btn btn-dark" id="btnConfirmSubPay" onclick="confirmSubPayment()">Complete Payment</button>
+      </div>
+      <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:14px;">
+        <div style="font-size:0.76rem;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">Need extra space? Buy Storage Add-On Packs:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_500gb')">+500 GB (RM 25/mo)</button>
+          <button class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_1tb')">+1 TB (RM 45/mo)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUITE_DATA = {
+      gallery: {
+        title: 'Editorial Client Galleries',
+        desc: 'Deliver weddings in a clean, light-filled gallery with full-bleed cover photography, organized Photo Sets, 4-digit Download PINs, and a separate Family Share Link + QR code that hides private photos.',
+        bullets: ['Photo Sets (Preparation, Nikah, Sanding, Outdoor)', 'Private photo lock + dedicated Family Share Link & QR', 'Client Favorites list & one-click ZIP downloads', 'Automated 7-day & 2-day expiry email reminders'],
+        label: 'Afiq & Dania — Master & Family Views',
+        ctaText: 'Open Live Gallery Demo',
+        ctaHref: '/client-gallery.html?id=GAL-DEMO01&key=demo123456',
+        previewHtml: `
+          <div style="background:#fff;padding:14px;color:#111;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ececec;padding-bottom:8px;margin-bottom:10px;font-size:0.72rem;">
+              <strong style="font-family:'Cormorant Garamond',serif;font-size:1rem;">Nizar Naseer Studio</strong>
+              <span style="background:#f3f4f6;padding:2px 8px;border-radius:4px;font-weight:600;">29d : 14h : 22m left</span>
+            </div>
+            <div style="height:125px;border-radius:6px;background:linear-gradient(to top,rgba(0,0,0,0.65),rgba(0,0,0,0.15)),url('https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80') center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#fff;margin-bottom:10px;">
+              <span style="font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;opacity:0.85;">Nikah &amp; Sanding</span>
+              <strong style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:500;">Afiq &amp; Dania</strong>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              <div style="position:relative;height:66px;border-radius:4px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400&q=75" style="height:100%;width:100%;object-fit:cover;"/><span style="position:absolute;top:4px;right:4px;background:rgba(255,255,255,0.92);font-size:0.6rem;padding:1px 5px;border-radius:3px;">Fav</span></div>
+              <div style="position:relative;height:66px;border-radius:4px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=400&q=75" style="height:100%;width:100%;object-fit:cover;"/><span style="position:absolute;top:4px;right:4px;background:#dc2626;color:#fff;font-size:0.58rem;padding:1px 5px;border-radius:3px;">Private</span></div>
+              <div style="position:relative;height:66px;border-radius:4px;overflow:hidden;"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&q=75" style="height:100%;width:100%;object-fit:cover;"/><span style="position:absolute;top:4px;right:4px;background:#16a34a;color:#fff;font-size:0.58rem;padding:1px 5px;border-radius:3px;">Family</span></div>
+            </div>
+          </div>`
+      },
+      website: {
+        title: 'Customizable Studio Website',
+        desc: 'Every photographer receives a dedicated website matching your live weddingclicks.us look — complete with editable theme colors, portfolio, packages, AI Package Advisor, and Studio Slot Booking.',
+        bullets: ['Custom domain & automatic SSL routing', 'Live theme color, hero & brand customizer', 'Interactive wedding packages & travel fee calculator', 'Dedicated Studio Slot Booking calendar'],
+        label: 'Live Theme Preview (Try Changing Color)',
+        ctaText: 'Preview Studio Website',
+        ctaHref: '/?studio=nizar-studio',
+        previewHtml: `
+          <div id="siteMockWrap" style="background:#0a0a0a;color:#f3efe9;padding:14px;transition:all 0.25s;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px;margin-bottom:12px;font-size:0.65rem;">
+              <strong id="siteMockLogo" style="letter-spacing:1.5px;color:#c9a96e;">NIZAR NASEER STUDIO</strong>
+              <div style="display:flex;gap:10px;opacity:0.75;"><span>WORK</span><span>PACKAGES</span><span>BOOK NOW</span></div>
+            </div>
+            <div style="background:rgba(201,169,110,0.08);border:1px solid rgba(201,169,110,0.28);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div style="font-size:0.68rem;"><strong>Studio Raya Session</strong><span style="display:block;opacity:0.7;font-size:0.6rem;">RM 50 Deposit &middot; 4 Curated Concepts</span></div>
+              <span id="siteMockBadge" style="background:#c9a96e;color:#0a0a0a;font-size:0.6rem;font-weight:700;padding:4px 8px;border-radius:4px;">Book Session</span>
+            </div>
+            <div style="text-align:center;padding:12px 8px 16px;">
+              <div style="font-family:'Cormorant Garamond',serif;font-size:1.75rem;line-height:1.05;margin-bottom:6px;">
+                Capturing <em id="siteMockAccent" style="color:#c9a96e;font-style:italic;">Timeless</em> Moments
+              </div>
+              <div style="font-size:0.58rem;letter-spacing:2px;opacity:0.65;margin-bottom:12px;">WEDDINGS &middot; PORTRAITS &middot; EDITORIAL &middot; EVENTS</div>
+              <div style="display:flex;justify-content:center;gap:8px;">
+                <span style="border:1px solid rgba(255,255,255,0.25);padding:5px 12px;border-radius:999px;font-size:0.62rem;">VIEW WORK</span>
+                <span id="siteMockCta" style="background:#c9a96e;color:#0a0a0a;padding:5px 12px;border-radius:999px;font-size:0.62rem;font-weight:700;">BOOK A SESSION</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);font-size:0.68rem;">
+              <span style="opacity:0.7;">Theme Color:</span>
+              <button onclick="setSiteMockTheme('#0a0a0a','#f3efe9','#c9a96e')" style="width:16px;height:16px;border-radius:50%;background:#c9a96e;border:1px solid #fff;cursor:pointer;" title="Obsidian Gold (Default)"></button>
+              <button onclick="setSiteMockTheme('#faf8f5','#141210','#8c6d46')" style="width:16px;height:16px;border-radius:50%;background:#faf8f5;border:1px solid #8c6d46;cursor:pointer;" title="Alabaster Bronze"></button>
+              <button onclick="setSiteMockTheme('#0f1714','#eef4f0','#52a87b')" style="width:16px;height:16px;border-radius:50%;background:#52a87b;border:1px solid #fff;cursor:pointer;" title="Emerald Forest"></button>
+              <button onclick="setSiteMockTheme('#181114','#f7eef1','#d4849a')" style="width:16px;height:16px;border-radius:50%;background:#d4849a;border:1px solid #fff;cursor:pointer;" title="Rose Editorial"></button>
+            </div>
+          </div>`
+      },
+      manager: {
+        title: 'Studio Manager & Client Portal',
+        desc: 'Streamline every booking from initial proposal to final receipt. Send itemized quotes, collect digital e-signatures, gather wedding timelines, and track deposit & balance payments.',
+        bullets: ['Proposals & quotes that convert into invoices', 'Legally binding contracts with drawn e-signatures', 'Deposit & balance invoices with online FPX/QR links', 'Unified Client Portal for couples'],
+        label: 'Portal, Contracts, Quotes & Invoices',
+        ctaText: 'Open Client Portal Demo',
+        ctaHref: '/portal.html?demo=1',
+        previewHtml: `
+          <div style="background:#f9f8f6;padding:14px;color:#141210;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div style="background:#fff;border:1px solid #e7e2da;border-radius:8px;padding:10px;">
+                <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:1px;color:#8c6d46;font-weight:700;">Invoice #BK-DEMO01</div>
+                <div style="font-size:1.15rem;font-weight:700;margin:4px 0;">RM 1,400 Due</div>
+                <div style="font-size:0.68rem;color:#645e56;">Total RM 1,600 &middot; Paid RM 200</div>
+              </div>
+              <div style="background:#fff;border:1px solid #e7e2da;border-radius:8px;padding:10px;">
+                <div style="font-size:0.62rem;text-transform:uppercase;letter-spacing:1px;color:#16a34a;font-weight:700;">Service Contract</div>
+                <div style="font-size:0.86rem;font-weight:600;margin:4px 0;">Signed Electronically</div>
+                <div style="font-size:0.68rem;color:#645e56;">Timeline &amp; Shot-List Saved</div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #e7e2da;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;">
+              <div><strong style="font-size:0.8rem;">Studio Booking Calendar</strong><div style="font-size:0.68rem;color:#645e56;">12 Dec 2026 &middot; 10:30 AM Confirmed</div></div>
+              <span style="background:#141210;color:#fff;font-size:0.66rem;padding:5px 10px;border-radius:6px;">Synced</span>
+            </div>
+          </div>`
+      },
+      store: {
+        title: 'Integrated Print & Album Store',
+        desc: 'Turn every delivered gallery into a storefront. Clients order 4R prints, fine-art frames, canvas wraps, and hardcover wedding albums straight from their favorite photos.',
+        bullets: ['Commission-free sales on all paid studio plans', 'Instant print order routing to fulfillment lab', 'Automated buyer & studio email confirmations', 'Order tracking inside Admin Hub'],
+        label: 'Commission-Free Gallery Storefront',
+        ctaText: 'Try Print Store in Gallery',
+        ctaHref: '/client-gallery.html?id=GAL-DEMO01&key=demo123456',
+        previewHtml: `
+          <div style="background:#fff;padding:14px;color:#141210;">
+            <div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #ececec;padding-bottom:10px;margin-bottom:10px;">
+              <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=400&q=75" style="width:62px;height:62px;border-radius:6px;object-fit:cover;"/>
+              <div>
+                <div style="font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;color:#8c6d46;font-weight:700;">Lab Fulfillment Store</div>
+                <strong style="font-size:0.95rem;">Select Print or Album</strong>
+                <div style="font-size:0.72rem;color:#645e56;">0% Studio Commission on Paid Plans</div>
+              </div>
+            </div>
+            <div style="display:grid;gap:6px;font-size:0.76rem;">
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#faf8f5;border-radius:6px;"><span>4R Glossy Fine Print</span><strong>RM 5</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#faf8f5;border-radius:6px;"><span>12&times;18&quot; Gallery Canvas Wrap</span><strong>RM 140</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#faf8f5;border-radius:6px;"><span>Hardcover Wedding Photobook</span><strong>RM 450</strong></div>
+            </div>
+          </div>`
+      }
+    };
+
+    function setSiteMockTheme(bg, fg, accent) {
+      const wrap = document.getElementById('siteMockWrap');
+      if (!wrap) return;
+      wrap.style.background = bg;
+      wrap.style.color = fg;
+      ['siteMockLogo', 'siteMockAccent'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.color = accent;
+      });
+      ['siteMockBadge', 'siteMockCta'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.background = accent;
+      });
+    }
+
+    function showSuite(key) {
+      const d = SUITE_DATA[key] || SUITE_DATA.gallery;
+      ['gallery', 'website', 'manager', 'store'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active', k === key);
+      });
+      document.getElementById('showcaseContent').innerHTML = `
+        <div class="showcase-copy">
+          <h3>${d.title}</h3>
+          <p>${d.desc}</p>
+          <ul class="check-list">
+            ${d.bullets.map(b => `<li><span class="check-dot">&#10003;</span><span>${b}</span></li>`).join('')}
+          </ul>
+          <a href="${d.ctaHref}" class="btn btn-dark">${d.ctaText} &rarr;</a>
+        </div>
+        <div class="showcase-preview">
+          ${d.previewHtml}
+          <div class="showcase-preview-bar">
+            <span style="font-size:0.82rem;color:var(--ink-muted);">${d.label}</span>
+            <a href="${d.ctaHref}" class="btn" style="padding:7px 14px;font-size:0.78rem;">Open Full Demo</a>
+          </div>
+        </div>
+      `;
+    }
+
+    let saasPackages = {};
+    let currentTenantObj = null;
+
+    function fmtBytes(b) {
+      if (!b || b <= 0) return '0 GB';
+      if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+      if (b < 1024 * 1024 * 1024 * 1024) return (b / (1024 * 1024 * 1024)).toFixed(0) + ' GB';
+      return (b / (1024 * 1024 * 1024 * 1024)).toFixed(1) + ' TB';
+    }
+
+    async function loadPackageRules() {
+      try {
+        const res = await fetch('/api/settings?action=saas_packages');
+        const data = await res.json();
+        saasPackages = data.packages || {};
+        document.getElementById('suPlan').innerHTML = Object.values(saasPackages).map(p =>
+          `<option value="${p.id}">${p.name} — ${p.limitGB} GB (RM ${p.priceRM}/mo)</option>`
+        ).join('');
+        Object.values(saasPackages).forEach(p => {
+          const nm = document.getElementById('tbl_name_' + p.id);
+          const rm = document.getElementById('tbl_rm_' + p.id);
+          const gb = document.getElementById('tbl_gb_' + p.id);
+          if (nm) nm.textContent = p.name;
+          if (rm) rm.innerHTML = `RM ${p.priceRM}<span>/mo</span>`;
+          if (gb) gb.textContent = p.limitGB >= 1000 ? `${(p.limitGB/1000).toFixed(p.limitGB%1000===0?0:1)} TB` : `${p.limitGB} GB`;
+        });
+      } catch (e) {}
+    }
+
+    function openAuthModal(tab, preselectPlan) {
+      switchAuthTab(tab || 'signup');
+      if (preselectPlan && document.getElementById('suPlan')) {
+        document.getElementById('suPlan').value = preselectPlan;
+      }
+      document.getElementById('authModal').classList.add('show');
+    }
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('show'); }
+    function switchAuthTab(tab) {
+      document.getElementById('paneSignup').style.display = tab === 'signup' ? 'block' : 'none';
+      document.getElementById('paneLogin').style.display  = tab === 'login' ? 'block' : 'none';
+    }
+
+    let slugCheckTimer = null;
+    function checkSubdomainAvailability() {
+      const slug = (document.getElementById('suSlug')?.value || '').trim().toLowerCase();
+      const st = document.getElementById('suSlugStatus');
+      if (!st) return;
+      if (!slug || slug.length < 2) { st.textContent = ''; return; }
+      st.style.color = '#6b7280';
+      st.textContent = 'Checking availability…';
+      clearTimeout(slugCheckTimer);
+      slugCheckTimer = setTimeout(async () => {
+        try {
+          const r = await fetch(`/api/settings?action=check_slug&slug=${encodeURIComponent(slug)}`);
+          const d = await r.json();
+          if (d.available) {
+            st.style.color = '#16a34a';
+            st.textContent = `✓ ${d.slug}.weddingclicks.us is available!`;
+          } else {
+            st.style.color = '#dc2626';
+            st.innerHTML = `✕ "${d.slug}" is taken. Try <a href="#" onclick="document.getElementById('suSlug').value='${d.suggestion}';checkSubdomainAvailability();return false;" style="color:#111;font-weight:700;text-decoration:underline;">${d.suggestion}</a>`;
+          }
+        } catch (_) {}
+      }, 280);
+    }
+
+    function autoSlug() {
+      const n = document.getElementById('suName').value;
+      document.getElementById('suSlug').value = n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      checkSubdomainAvailability();
+    }
+
+    async function signupTenant() {
+      const studioName = document.getElementById('suName').value.trim();
+      const slug       = document.getElementById('suSlug').value.trim();
+      const email      = document.getElementById('suEmail').value.trim();
+      const password   = document.getElementById('suPass').value;
+      const plan       = document.getElementById('suPlan').value;
+      if (!studioName || !slug || !email || !password) { alert('Please complete all fields.'); return; }
+
+      const res = await fetch('/api/settings?action=tenant_signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studioName, slug, email, password, plan })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Signup failed'); return; }
+      sessionStorage.setItem('admin_auth', 'true');
+      localStorage.setItem('active_studio_slug', data.tenant.slug);
+      localStorage.setItem('active_studio_name', data.tenant.studioName);
+      showSession(data.tenant);
+      switchAuthTab('login');
+      if (plan !== 'free' && saasPackages[plan]?.priceRM > 0) {
+        closeAuthModal();
+        openSubCheckout(plan);
+      }
+    }
+
+    async function loginTenant() {
+      const idVal = document.getElementById('liId').value.trim();
+      const password = document.getElementById('liPass').value;
+      const payload = idVal.includes('@') ? { email: idVal, password } : { slug: idVal, password };
+      const res = await fetch('/api/settings?action=tenant_login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Invalid credentials'); return; }
+      sessionStorage.setItem('admin_auth', 'true');
+      localStorage.setItem('active_studio_slug', data.tenant.slug);
+      localStorage.setItem('active_studio_name', data.tenant.studioName);
+      showSession(data.tenant);
+    }
+
+    function showSession(t) {
+      currentTenantObj = t;
+      document.getElementById('activeSessionBox').style.display = 'block';
+      document.getElementById('activeSessionTitle').textContent = `${t.studioName} (${t.planLabel})`;
+      document.getElementById('activeSessionStorage').textContent =
+        `Storage Used: ${fmtBytes(t.storageUsedBytes)} / ${fmtBytes(t.storageLimitBytes)}`;
+      document.getElementById('btnOpenTenantAdmin').href = `/admin.html?studio=${encodeURIComponent(t.slug)}`;
+      document.getElementById('btnOpenTenantSite').href  = `/?studio=${encodeURIComponent(t.slug)}`;
+    }
+
+    function openSubCheckout(preselectPlan) {
+      if (!currentTenantObj) return;
+      const sel = document.getElementById('subPlanSelect');
+      sel.innerHTML = Object.values(saasPackages).filter(p => p.priceRM > 0).map(p =>
+        `<option value="${p.id}">${p.name} — ${p.limitGB} GB (RM ${p.priceRM}/mo)</option>`
+      ).join('');
+      if (preselectPlan && saasPackages[preselectPlan]?.priceRM > 0) sel.value = preselectPlan;
+      updateSubPrice();
+      document.getElementById('subCheckoutModal').classList.add('show');
+    }
+    function closeSubCheckout() { document.getElementById('subCheckoutModal').classList.remove('show'); }
+    function updateSubPrice() {
+      const p = saasPackages[document.getElementById('subPlanSelect').value];
+      if (p) document.getElementById('subTotalLabel').textContent = `RM ${p.priceRM} / mo (${p.limitGB} GB)`;
+    }
+    async function buyStorageAddon(addonId) {
+      if (!currentTenantObj) return;
+      const res = await fetch('/api/settings?action=sub_addon_purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: currentTenantObj.slug, addonId })
+      });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Add-on failed'); return; }
+      showSession(data.tenant);
+      closeSubCheckout();
+      openAuthModal('login');
+      alert(`Storage expanded! ${data.addon.label} added to ${data.tenant.studioName}.`);
+    }
+
+    async function confirmSubPayment() {
+      if (!currentTenantObj) return;
+      const planId = document.getElementById('subPlanSelect').value;
+      const method = document.getElementById('subPayMethod').value;
+      const btn = document.getElementById('btnConfirmSubPay');
+      btn.disabled = true; btn.textContent = 'Activating…';
+      try {
+        const initRes = await fetch('/api/settings?action=sub_checkout_create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: currentTenantObj.slug, planId })
+        });
+        const initData = await initRes.json();
+        if (initData.mode === 'toyyibpay' && initData.paymentUrl) {
+          window.open(initData.paymentUrl, '_blank');
+          closeSubCheckout();
+          return;
+        }
+        const confRes = await fetch('/api/settings?action=sub_checkout_confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: currentTenantObj.slug, planId, subRef: initData.subRef, method })
+        });
+        const confData = await confRes.json();
+        if (!confRes.ok) throw new Error(confData.error || 'Payment failed');
+        showSession(confData.tenant);
+        closeSubCheckout();
+        openAuthModal('login');
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Complete Payment';
+      }
+    }
+
+    showSuite('gallery');
+    loadPackageRules();
+  </script>
+</body>
+</html>

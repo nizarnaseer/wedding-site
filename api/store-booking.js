@@ -88,6 +88,22 @@ async function sendWhatsApp(msg) {
 }
 
 async function sendEmail(to, subject, message) {
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey && to) {
+    try {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM || 'WeddingClicks <notifications@weddingclicks.us>',
+          to: [to],
+          subject,
+          text: message,
+        }),
+      });
+      return;
+    } catch (e) {}
+  }
   const web3Key = process.env.WEB3FORMS_KEY || '6be870cf-b9ec-42bd-a26f-8d5f09087bf3';
   if (!web3Key) return;
   try {
@@ -97,7 +113,7 @@ async function sendEmail(to, subject, message) {
       body: JSON.stringify({
         access_key: web3Key,
         to, subject, message,
-        from_name: 'Nizar Naseer Studio',
+        from_name: 'WeddingClicks Studio',
       }),
     });
   } catch (e) {
@@ -209,12 +225,53 @@ module.exports = async (req, res) => {
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
+  const { action: postAction } = req.body || {};
+  if (postAction === 'save_contract' || postAction === 'save_questionnaire') {
+    const cleanRef = (req.body.bookingId || req.body.ref || '').toLowerCase();
+    if (!cleanRef) return res.status(400).json({ error: 'Missing bookingId' });
+    const raw = await redis('GET', `booking:${cleanRef}`);
+    if (!raw) return res.status(404).json({ error: 'Booking not found' });
+    const bk = JSON.parse(raw);
+
+    if (postAction === 'save_contract') {
+      bk.contractSigned = true;
+      bk.contractSignedAt = new Date().toISOString();
+      bk.contractSignerName = req.body.signerName || '';
+      bk.contractSignerId = req.body.signerId || '';
+      bk.contractSignature = req.body.signatureDataUrl || '';
+      await redis('SET', `booking:${cleanRef}`, JSON.stringify(bk));
+      await sendEmail(photographerEmail, `✍️ Contract Signed: ${bk.bookingId} (${bk.clientName})`, `Signer: ${bk.contractSignerName}\nSigned At: ${bk.contractSignedAt}`);
+      return res.status(200).json({ ok: true, booking: bk });
+    }
+
+    if (postAction === 'save_questionnaire') {
+      bk.questionnaire = req.body.questionnaire || {};
+      bk.questionnaireUpdatedAt = new Date().toISOString();
+      await redis('SET', `booking:${cleanRef}`, JSON.stringify(bk));
+      await sendEmail(photographerEmail, `📝 Pre-Event Questionnaire Submitted: ${bk.bookingId}`, JSON.stringify(bk.questionnaire, null, 2));
+      return res.status(200).json({ ok: true, booking: bk });
+    }
+  }
+
   const {
     bookingId, clientName, couple, clientEmail, clientPhone,
     packageName, eventDate, location, notes,
     totalAmount, depositAmount, datesBlock, approveLink,
     notify,   // true = new client booking, send WA to photographer
+    studioSlug,
   } = req.body || {};
+
+  // Resolve photographer email automatically from tenant account when studioSlug is present
+  let resolvedPhotographerEmail = photographerEmail;
+  if (studioSlug && studioSlug !== 'nizar-studio') {
+    try {
+      const tRaw = await redis('GET', `tenant:${String(studioSlug).toLowerCase()}`);
+      if (tRaw) {
+        const t = JSON.parse(tRaw);
+        if (t.email) resolvedPhotographerEmail = t.email;
+      }
+    } catch (e) {}
+  }
 
   if (!bookingId || !clientEmail || !eventDate) {
     return res.status(400).json({ error: 'Missing required fields' });

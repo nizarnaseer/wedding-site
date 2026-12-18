@@ -1,1 +1,4 @@
 .vercel
+.local-db.json
+.env.local
+uploads/

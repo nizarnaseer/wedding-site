@@ -1776,22 +1776,13 @@ function handleContact(e) {
   const s = document.getElementById('formSuccess');
   s.classList.add('show');
   
-  // 1. Submit email notification via Web3Forms
-  const key = (window.STUDIO_CONFIG || {}).web3forms_key || '6be870cf-b9ec-42bd-a26f-8d5f09067bf3';
-  if (key) {
-    fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        access_key: key,
-        subject: `✉️ [Contact Form] ${subject}`,
-        from_name: 'WeddingClicks Portfolio',
-        name,
-        email,
-        message
-      })
-    }).catch(err => console.error('Contact email submit failed:', err));
-  }
+  // 1. Central Platform Enquiry Router (auto-routes to photographer's signup email)
+  const slug = new URLSearchParams(window.location.search).get('studio') || 'nizar-studio';
+  fetch('/api/send-enquiry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug, name, email, subject, message })
+  }).catch(err => console.error('Central enquiry route failed:', err));
 
   // 2. Submit to Netlify Form to display in Admin Dashboard
   const ctRef = 'CT-' + Math.random().toString(36).substring(2, 8).toUpperCase();

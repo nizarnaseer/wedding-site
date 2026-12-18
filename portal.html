@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Client Portal — Nizar Naseer Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #191920;
+      --gold: #c9a96e;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3efe9;
+      --muted: #9a9690;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(12,12,15,0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    nav a:hover, nav a.active { color: var(--gold); border-color: rgba(201,169,110,0.35); }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 42px 20px 80px; }
+    .hero { text-align: center; margin-bottom: 34px; }
+    .hero .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+    .hero p { color: var(--muted); font-size: 0.92rem; max-width: 580px; margin: 0 auto; }
+
+    .search-box {
+      max-width: 600px;
+      margin: 26px auto 0;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4b475, #b6914c);
+      color: #0b0b0d;
+      border-color: transparent;
+    }
+    .btn:hover { border-color: var(--gold); }
+
+    .suite-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .suite-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .suite-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      color: var(--gold);
+    }
+    .suite-card p { color: var(--muted); font-size: 0.84rem; line-height: 1.55; }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(34,197,94,0.16);
+      color: #86efac;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/index.html" class="logo">Nizar Naseer Studio</a>
+    <nav>
+      <a href="/index.html">Portfolio</a>
+      <a href="/portal.html" class="active">Client Portal</a>
+      <a href="/studio.html">Raya Studio</a>
+      <a href="/invoice.html">Invoices</a>
+      <a href="/review.html">Reviews</a>
+      <a href="/admin.html">Admin Hub</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">All-in-One Wedding Client Suite</div>
+      <h1>Your Personal Studio Portal</h1>
+      <p>Access your 30-day wedding photo gallery, favorite album picks, family share link, official tax invoice, and online balance settlement in one place.</p>
+
+      <div class="search-box">
+        <input type="text" id="portalLookup" placeholder="Enter Booking Ref (BK-...) or Gallery ID (GAL-...) or Email"/>
+        <button class="btn btn-gold" onclick="lookupPortal()">Open My Portal</button>
+        <button class="btn" onclick="loadDemoPortal()">✨ Preview Demo</button>
+      </div>
+    </section>
+
+    <div id="portalResults"></div>
+  </main>
+
+  <script>
+    async function loadDemoPortal() {
+      document.getElementById('portalLookup').value = 'demo@weddingclicks.us';
+      await lookupPortal();
+    }
+
+    async function lookupPortal() {
+      const q = document.getElementById('portalLookup').value.trim();
+      if (!q) return;
+      const out = document.getElementById('portalResults');
+      out.innerHTML = `<p style="text-align:center;color:var(--muted);">Searching your studio records…</p>`;
+
+      const qLower = q.toLowerCase();
+      const qUpper = q.toUpperCase();
+
+      let matchedGallery = null;
+      let matchedBooking = null;
+
+      try {
+        const gRes = await fetch('/api/gallery?action=client_list');
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          matchedGallery = (gData.galleries || []).find(g =>
+            g.id.toUpperCase() === qUpper ||
+            (g.clientEmail || '').toLowerCase() === qLower
+          );
+        }
+      } catch (e) {}
+
+      try {
+        if (qUpper.startsWith('BK-') || qUpper.startsWith('WC-') || qUpper.startsWith('ENQ-')) {
+          const bRes = await fetch(`/api/store-booking?ref=${encodeURIComponent(qUpper)}`);
+          if (bRes.ok) {
+            const bData = await bRes.json();
+            if (bData.booking) matchedBooking = bData.booking;
+          }
+        } else {
+          const bRes = await fetch('/api/store-booking');
+          if (bRes.ok) {
+            const bData = await bRes.json();
+            matchedBooking = (bData.bookings || []).find(b =>
+              (b.bookingId || '').toUpperCase() === qUpper ||
+              (b.clientEmail || '').toLowerCase() === qLower
+            );
+          }
+        }
+      } catch (e) {}
+
+      if (!matchedGallery && !matchedBooking) {
+        out.innerHTML = `
+          <div class="suite-card" style="max-width:520px;margin:20px auto;text-align:center;">
+            <h3>No Records Found</h3>
+            <p>We couldn't find a booking or gallery matching <strong>${q}</strong>. Try your Booking Reference (e.g., <code>BK-DEMO01</code>) or email address.</p>
+          </div>`;
+        return;
+      }
+
+      const gDaysLeft = matchedGallery
+        ? Math.max(0, Math.ceil((new Date(matchedGallery.expiresAt).getTime() - Date.now()) / 86400000))
+        : 0;
+
+      const totalAmt = matchedBooking ? Number(matchedBooking.totalAmount || 0) : 0;
+      const depAmt = matchedBooking ? Number(matchedBooking.depositAmount || 0) : 0;
+      const balAmt = matchedBooking ? Math.max(0, totalAmt - depAmt) : 0;
+      const isPaid = matchedBooking && (matchedBooking.paymentStatus === 'full_paid' || balAmt <= 0);
+
+      out.innerHTML = `
+        <div class="suite-grid">
+          <!-- 1. Photo Gallery Card -->
+          <div class="suite-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>📸 Wedding Gallery</h3>
+                ${matchedGallery ? `<span class="badge">${matchedGallery.expired ? 'Expired' : gDaysLeft + 'd left'}</span>` : ''}
+              </div>
+              ${matchedGallery ? `
+                <div class="stat-row"><span>Couple</span><strong>${matchedGallery.coupleName}</strong></div>
+                <div class="stat-row"><span>Photos Ready</span><strong>${matchedGallery.photoCount} photos</strong></div>
+                <div class="stat-row"><span>Private Hidden</span><strong>${matchedGallery.privateCount} photos</strong></div>
+                <p style="margin-top:10px;">View in editorial layout, heart favorites, hide private photos, and generate your Family Share Link.</p>
+              ` : `<p>Your wedding photos will appear here once edited &amp; uploaded by Nizar Naseer Studio.</p>`}
+            </div>
+            ${matchedGallery ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-gold" href="${matchedGallery.masterUrl}">Open Master Gallery</a>
+                <a class="btn" href="${matchedGallery.familyUrl}">Family View</a>
+              </div>
+            ` : `<a class="btn" href="/index.html#packages">Book a Session</a>`}
+          </div>
+
+          <!-- 2. Invoice & Balance Settlement Card -->
+          <div class="suite-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>🧾 Invoice &amp; Balance</h3>
+                ${matchedBooking ? `<span class="badge">${isPaid ? 'PAID IN FULL' : 'DEPOSIT PAID'}</span>` : ''}
+              </div>
+              ${matchedBooking ? `
+                <div class="stat-row"><span>Reference</span><strong>${matchedBooking.bookingId}</strong></div>
+                <div class="stat-row"><span>Package</span><strong>${matchedBooking.packageName}</strong></div>
+                <div class="stat-row"><span>Total Price</span><strong>RM ${totalAmt.toLocaleString()}</strong></div>
+                <div class="stat-row"><span>Deposit Paid</span><strong>RM ${depAmt.toLocaleString()}</strong></div>
+                <div class="stat-row"><span>Balance Due</span><strong style="color:var(--gold);">RM ${isPaid ? '0' : balAmt.toLocaleString()}</strong></div>
+              ` : `<p>No invoice linked to this lookup. You can also search directly on the Invoice page.</p>`}
+            </div>
+            ${matchedBooking ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-gold" href="/invoice.html?type=${isPaid ? 'receipt' : 'invoice'}&ref=${encodeURIComponent(matchedBooking.bookingId)}${isPaid ? '' : '&pay=balance'}">
+                  ${isPaid ? '📄 View Tax Receipt' : '💳 Pay Balance Online'}
+                </a>
+                <a class="btn" href="/invoice.html?ref=${encodeURIComponent(matchedBooking.bookingId)}">View Invoice</a>
+              </div>
+            ` : `<a class="btn" href="/invoice.html">Open Invoice Lookup</a>`}
+          </div>
+
+          <!-- 3. Contract & Pre-Event Questionnaire -->
+          <div class="suite-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3>✍️ Contract &amp; Timeline</h3>
+                ${matchedBooking ? `<span class="badge">${matchedBooking.contractSigned ? 'SIGNED' : 'PENDING'}</span>` : ''}
+              </div>
+              <p style="margin-top:8px;">Review and digitally sign your photography service agreement, and fill in your wedding timeline &amp; family shot-list.</p>
+            </div>
+            ${matchedBooking ? `
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-gold" href="/contract.html?ref=${encodeURIComponent(matchedBooking.bookingId)}">${matchedBooking.contractSigned ? '📄 View Signed Contract' : '✍️ Sign Contract & Timeline'}</a>
+              </div>
+            ` : `<a class="btn" href="/contract.html?ref=BK-DEMO01">Preview Contract Demo</a>`}
+          </div>
+
+          <!-- 4. Review & Studio Links -->
+          <div class="suite-card">
+            <div>
+              <h3>⭐ Studio &amp; Feedback</h3>
+              <p style="margin-top:8px;">Loved your photos? Leave a testimonial for Nizar Naseer Studio, or book an upcoming Raya Studio / Couple session.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-gold" href="/review.html">⭐ Leave a Review</a>
+              <a class="btn" href="/studio.html">🌙 Raya Studio</a>
+              <a class="btn" href="https://wa.me/601118736810" target="_blank">💬 WhatsApp Studio</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Auto-load demo if ?demo=1
+    if (new URLSearchParams(window.location.search).get('demo') === '1') {
+      loadDemoPortal();
+    }
+  </script>
+</body>
+</html>

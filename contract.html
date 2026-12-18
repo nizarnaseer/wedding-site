@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contract &amp; Pre-Event Questionnaire — Nizar Naseer Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #1a1a20;
+      --gold: #c9a96e;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3efe9;
+      --muted: #9a9690;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(12,12,15,0.92);
+    }
+    .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--gold); text-decoration: none; }
+    .container { max-width: 820px; margin: 0 auto; padding: 34px 20px 80px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 22px;
+    }
+    h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.3rem; font-weight: 400; margin-bottom: 6px; }
+    h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 400; color: var(--gold); margin-bottom: 12px; }
+    .muted { color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+    .terms-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: #d6d1c9;
+      margin: 14px 0;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    canvas.sig-pad {
+      width: 100%;
+      height: 150px;
+      background: #fff;
+      border-radius: 10px;
+      cursor: crosshair;
+      touch-action: none;
+      margin-top: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-gold { background: linear-gradient(135deg, #d4b475, #b6914c); color: #0b0b0d; border-color: transparent; }
+    .badge-signed {
+      display: inline-block;
+      background: rgba(34,197,94,0.18);
+      color: #86efac;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/portal.html" class="logo">Nizar Naseer Studio</a>
+    <a href="/portal.html" class="btn">← Back to Client Portal</a>
+  </header>
+
+  <main class="container">
+    <div class="card" id="headerCard">
+      <h1>Wedding Agreement &amp; Questionnaire</h1>
+      <p class="muted" id="bookingSummary">Loading booking details…</p>
+    </div>
+
+    <!-- 1. Digital Contract & E-Signature -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2>✍️ Photography Service Agreement</h2>
+        <span id="contractBadge" style="font-size:0.78rem;color:var(--gold);">Pending Signature</span>
+      </div>
+
+      <div class="terms-box">
+        <p><strong>1. Reservation &amp; Deposit:</strong> The booking deposit locks the agreed event date exclusively for the Client and is non-refundable upon cancellation.</p><br/>
+        <p><strong>2. Balance Settlement:</strong> Remaining package balance must be settled at least 7 days prior to the event date via the official invoice link.</p><br/>
+        <p><strong>3. Delivery &amp; 30-Day Gallery Access:</strong> Edited high-resolution photos are delivered via an online private gallery active for 30 days. Clients are responsible for downloading &amp; backing up their photos before expiry.</p><br/>
+        <p><strong>4. Liability &amp; Force Majeure:</strong> In the unlikely event of illness, equipment failure, or force majeure, Nizar Naseer Studio will arrange a qualified replacement photographer or refund paid amounts.</p>
+      </div>
+
+      <div id="signedView" style="display:none;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.35);border-radius:12px;padding:16px;">
+        <div class="badge-signed">✅ CONTRACT DIGITALLY SIGNED</div>
+        <p class="muted" id="signedMeta" style="margin-top:8px;"></p>
+        <img id="signedPreviewImg" src="" alt="Signature" style="max-height:80px;background:#fff;border-radius:8px;padding:6px;margin-top:10px;"/>
+      </div>
+
+      <div id="signForm">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label>Full Name (as per IC / Passport)</label>
+            <input type="text" id="signerName" placeholder="e.g. Muhammad Afiq"/>
+          </div>
+          <div>
+            <label>IC / Passport (Last 4 Digits)</label>
+            <input type="text" id="signerId" placeholder="e.g. 5421" maxlength="12"/>
+          </div>
+        </div>
+        <label>Draw Signature Below</label>
+        <canvas id="sigCanvas" class="sig-pad"></canvas>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:10px;">
+          <button class="btn" type="button" onclick="clearSig()">Clear Signature</button>
+          <button class="btn btn-gold" type="button" onclick="submitContract()">✍️ Sign &amp; Accept Agreement</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pre-Wedding Questionnaire -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2>📝 Pre-Event Timeline &amp; Shot-List</h2>
+        <span id="qBadge" style="font-size:0.78rem;color:var(--muted);">Not yet submitted</span>
+      </div>
+      <p class="muted">Help our photography team prepare seamlessly for your big day.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <label>Make-up / Prep Finish Time</label>
+          <input type="text" id="qPrepTime" placeholder="e.g. 9:00 AM"/>
+        </div>
+        <div>
+          <label>Main Ceremony (Nikah / Sanding) Time</label>
+          <input type="text" id="qCeremonyTime" placeholder="e.g. 10:30 AM"/>
+        </div>
+      </div>
+      <label>Prep Location / Hotel / Home Address</label>
+      <input type="text" id="qPrepAddress" placeholder="Full address for morning prep coverage"/>
+
+      <label>VIP Family Group Photo List (Must-Have Shots)</label>
+      <textarea id="qFamilyList" rows="3" placeholder="e.g. Parents, Siblings, Grandparents, Bridesmaids/Groomsmen"></textarea>
+
+      <label>Special Requests / Cultural Notes</label>
+      <textarea id="qNotes" rows="2" placeholder="Any specific moments, surprises, or family sensitivities?"></textarea>
+
+      <div style="margin-top:16px;text-align:right;">
+        <button class="btn btn-gold" type="button" onclick="submitQuestionnaire()">💾 Save Questionnaire</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ref = (new URLSearchParams(window.location.search).get('ref') || 'BK-DEMO01').trim();
+    const canvas = document.getElementById('sigCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let hasDrawn = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = 150;
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+    }
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 50);
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+    }
+    canvas.addEventListener('mousedown', (e) => { drawing = true; hasDrawn = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('mousemove', (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('mouseup', () => { drawing = false; });
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); drawing = true; hasDrawn = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener('touchend', () => { drawing = false; });
+
+    function clearSig() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasDrawn = false;
+    }
+
+    async function loadBooking() {
+      try {
+        const res = await fetch(`/api/store-booking?ref=${encodeURIComponent(ref)}`);
+        const data = await res.json();
+        if (!res.ok || !data.booking) {
+          document.getElementById('bookingSummary').textContent = `Booking ${ref} not found.`;
+          return;
+        }
+        const b = data.booking;
+        document.getElementById('bookingSummary').innerHTML =
+          `Ref: <strong style="color:var(--gold)">${b.bookingId}</strong> • ${b.clientName} • ${b.packageName} • ${b.eventDate}`;
+
+        if (b.contractSigned) {
+          document.getElementById('contractBadge').innerHTML = '<span class="badge-signed">Signed ✓</span>';
+          document.getElementById('signForm').style.display = 'none';
+          document.getElementById('signedView').style.display = 'block';
+          document.getElementById('signedMeta').textContent =
+            `Signed by ${b.contractSignerName} (ID: ${b.contractSignerId || '—'}) on ${new Date(b.contractSignedAt).toLocaleString('en-MY')}`;
+          if (b.contractSignature) document.getElementById('signedPreviewImg').src = b.contractSignature;
+        }
+        if (b.questionnaire) {
+          document.getElementById('qBadge').innerHTML = '<span class="badge-signed">Submitted ✓</span>';
+          document.getElementById('qPrepTime').value = b.questionnaire.prepTime || '';
+          document.getElementById('qCeremonyTime').value = b.questionnaire.ceremonyTime || '';
+          document.getElementById('qPrepAddress').value = b.questionnaire.prepAddress || '';
+          document.getElementById('qFamilyList').value = b.questionnaire.familyList || '';
+          document.getElementById('qNotes').value = b.questionnaire.notes || '';
+        }
+      } catch (e) {}
+    }
+
+    async function submitContract() {
+      const signerName = document.getElementById('signerName').value.trim();
+      const signerId = document.getElementById('signerId').value.trim();
+      if (!signerName || !hasDrawn) {
+        alert('Please enter your full name and draw your signature.');
+        return;
+      }
+      const res = await fetch('/api/store-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_contract',
+          bookingId: ref,
+          signerName,
+          signerId,
+          signatureDataUrl: canvas.toDataURL('image/png')
+        })
+      });
+      if (res.ok) {
+        alert('✅ Contract signed & saved!');
+        loadBooking();
+      } else {
+        alert('Failed to save contract.');
+      }
+    }
+
+    async function submitQuestionnaire() {
+      const questionnaire = {
+        prepTime: document.getElementById('qPrepTime').value.trim(),
+        ceremonyTime: document.getElementById('qCeremonyTime').value.trim(),
+        prepAddress: document.getElementById('qPrepAddress').value.trim(),
+        familyList: document.getElementById('qFamilyList').value.trim(),
+        notes: document.getElementById('qNotes').value.trim(),
+      };
+      const res = await fetch('/api/store-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save_questionnaire', bookingId: ref, questionnaire })
+      });
+      if (res.ok) {
+        alert('✅ Pre-event questionnaire saved!');
+        loadBooking();
+      } else {
+        alert('Failed to save questionnaire.');
+      }
+    }
+
+    loadBooking();
+  </script>
+</body>
+</html>

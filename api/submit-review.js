@@ -91,16 +91,17 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const { name, stars, text, pkg } = req.body || {};
+  const { name, stars, text, pkg, studioSlug } = req.body || {};
   if (!name || !text) return res.status(400).json({ error: 'Missing name or text' });
 
   const review = {
-    id:    Date.now().toString(),
-    name:  String(name).slice(0, 80),
-    stars: Math.min(5, Math.max(1, parseInt(stars) || 5)),
-    text:  String(text).slice(0, 500),
-    pkg:   String(pkg || '').slice(0, 80),
-    date:  new Date().toISOString(),
+    id:         Date.now().toString(),
+    studioSlug: String(studioSlug || 'nizar-studio').toLowerCase().trim(),
+    name:       String(name).slice(0, 80),
+    stars:      Math.min(5, Math.max(1, parseInt(stars) || 5)),
+    text:       String(text).slice(0, 500),
+    pkg:        String(pkg || '').slice(0, 80),
+    date:       new Date().toISOString(),
   };
 
   try {

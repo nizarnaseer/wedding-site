@@ -16,6 +16,26 @@
 })();
 </script>
   <meta charset="UTF-8"/>
+  <script>
+  (function() {
+    var sp = new URLSearchParams(window.location.search).get('studio');
+    if (!sp && window.location.hostname.endsWith('.localhost') && window.location.hostname.split('.').length === 2) {
+      sp = window.location.hostname.split('.')[0];
+    }
+    if (sp) {
+      window.__ACTIVE_STUDIO__ = sp.toLowerCase();
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        if (typeof input === 'string' && (input.indexOf('/api/settings') === 0 || input.indexOf('/api/gallery') === 0)) {
+          if (input.indexOf('studio=') === -1) {
+            input += (input.indexOf('?') === -1 ? '?' : '&') + 'studio=' + encodeURIComponent(window.__ACTIVE_STUDIO__);
+          }
+        }
+        return origFetch(input, init);
+      };
+    }
+  })();
+  </script>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Admin Panel — Nizar Naseer Studio</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -27,19 +47,20 @@
     /* ─── RESET & BASE ─── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0a0a0b;
-      --card: #111114;
-      --card-light: #16161a;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(201, 169, 110, 0.4);
-      --text: #e8e6e0;
-      --muted: #7a7870;
-      --gold: #c9a96e;
-      --gold-light: #e8c98a;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --card-light: #f3efe8;
+      --surface: #ffffff;
+      --border: #e7e2da;
+      --border-focus: #8c6d46;
+      --text: #141210;
+      --muted: #645e56;
+      --gold: #8c6d46;
+      --gold-light: #6e5434;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+      --blue: #2563eb;
       --radius: 12px;
       --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -51,8 +72,20 @@
       overflow-x: hidden;
       display: flex;
     }
-    input, textarea, select {
-      background: rgba(255, 255, 255, 0.04);
+    .app-sidebar, .app-header, .card-box, .stat-card, .notice-bar, .quick-action-btn, .modal-custom {
+      background: #ffffff !important;
+      color: #141210 !important;
+      border-color: #e7e2da !important;
+    }
+    .nav-item { color: #645e56 !important; }
+    .nav-item:hover, .nav-item.active { background: #f3efe8 !important; color: #141210 !important; }
+    .screen-title, .stat-value, h1, h2, h3, strong { color: #141210; }
+    .btn-sm { background: #f3efe8; color: #141210; border: 1px solid #e7e2da; }
+    .btn-sm-gold { background: #141210 !important; color: #ffffff !important; border-color: #141210 !important; }
+    input, textarea, select, .form-input {
+      background: #faf8f5 !important;
+      color: #141210 !important;
+      border: 1px solid #dcd5ca !important;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
@@ -1312,49 +1345,67 @@
   <!-- ─── SIDEBAR ─── -->
   <aside class="app-sidebar">
     <div class="sidebar-brand">
-      <div class="logo">Nizar Naseer<span> STUDIO</span></div>
-      <div class="subtitle">Unified Dashboard</div>
+      <div class="logo" id="sidebarStudioLogo">Studio Admin</div>
+      <div class="subtitle">Powered by WeddingClicks</div>
     </div>
     
     <nav class="sidebar-nav">
       <div class="nav-header">Main</div>
       <a class="nav-item active" id="nav-overview" onclick="switchSection('overview')">
-        <span>📊</span> Overview
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Overview
       </a>
       <a class="nav-item" id="nav-bookings" onclick="switchSection('bookings')">
-        <span>📥</span> Bookings & Enquiries
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H4z"/><path d="M22 6l-10 7L2 6"/></svg> Bookings &amp; Enquiries
       </a>
       <a class="nav-item" id="nav-calendar" onclick="switchSection('calendar')">
-        <span>📅</span> Calendar Manager
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Calendar Manager
       </a>
       
-      <div class="nav-header">Content & Pricing</div>
+      <div class="nav-header">Content &amp; Pricing</div>
       <a class="nav-item" id="nav-packages" onclick="switchSection('packages')">
-        <span>📝</span> Packages Editor
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Packages Editor
       </a>
       <a class="nav-item" id="nav-discounts" onclick="switchSection('discounts')">
-        <span>🏷️</span> Discounts & Promos
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Discounts &amp; Promos
       </a>
       <a class="nav-item" id="nav-gallery" onclick="switchSection('gallery')">
-        <span>🖼️</span> Gallery Manager
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Gallery Manager
       </a>
       <a class="nav-item" id="nav-client-galleries" onclick="switchSection('client-galleries')">
-        <span>📸</span> Client Galleries (30d)
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg> Client Galleries (30d)
+      </a>
+      <a class="nav-item" id="nav-visual-editor" onclick="openVisualWebsiteEditor()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Edit Website Visually
       </a>
       <a class="nav-item" id="nav-reviews" onclick="switchSection('reviews')">
-        <span>⭐️</span> Reviews Manager
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Reviews Manager
       </a>
       <a class="nav-item" id="nav-studio" onclick="switchSection('studio')">
-        <span>🌙</span> Raya Concepts
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg> Raya Concepts
       </a>
 
       <div class="nav-header">System</div>
       <a class="nav-item" id="nav-whatsapp" onclick="switchSection('whatsapp')">
-        <span>⚙️</span> System Settings
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg> System Settings
+      </a>
+      <a class="nav-item" id="nav-saas" style="display:none;" onclick="switchSection('saas')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg> SaaS Plans &amp; Studios
+      </a>
+      <a class="nav-item" id="nav-live-saas" style="display:none;" href="/saas.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg> Live SaaS Page
       </a>
     </nav>
 
     <div class="sidebar-footer">
+      <div id="sidebarStorageMeter" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:0.72rem;display:none;">
+        <div style="display:flex;justify-content:space-between;color:var(--muted);margin-bottom:5px;">
+          <span>Storage</span>
+          <strong id="sidebarStorageText" style="color:var(--text);">0 / 10 GB</strong>
+        </div>
+        <div style="width:100%;height:5px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;">
+          <div id="sidebarStorageFill" style="width:0%;height:100%;background:var(--gold);border-radius:999px;transition:width 0.3s;"></div>
+        </div>
+      </div>
       <a href="index.html" class="btn-sm btn-sm-gold" style="width:100%;justify-content:center">← Live Website</a>
     </div>
   </aside>
@@ -1376,6 +1427,34 @@
       
       <section id="section-overview" class="section-pane active">
 
+        <!-- One-Click Copy Studio Links Card -->
+        <div class="card-box" style="margin-bottom:18px;border-color:rgba(201,168,76,0.3);padding:14px 18px;">
+          <div style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px;">Your Studio Quick Links</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:0.72rem;color:var(--muted);">Live Website</div>
+                <div id="qlLiveUrl" style="font-size:0.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+              </div>
+              <button class="btn-sm" onclick="copyQuickLink('qlLiveUrl')">Copy</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:0.72rem;color:var(--muted);">Edit Website Visually</div>
+                <div id="qlEditUrl" style="font-size:0.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+              </div>
+              <button class="btn-sm" onclick="copyQuickLink('qlEditUrl')">Copy</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+              <div style="min-width:0;">
+                <div style="font-size:0.72rem;color:var(--muted);">Client Portal</div>
+                <div id="qlPortalUrl" style="font-size:0.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+              </div>
+              <button class="btn-sm" onclick="copyQuickLink('qlPortalUrl')">Copy</button>
+            </div>
+          </div>
+        </div>
+
         <div class="overview-stats" id="statsGrid">
           <div class="stat-card">
             <div class="num" id="statTotal">0</div>
@@ -1383,15 +1462,27 @@
           </div>
           <div class="stat-card pending">
             <div class="num" id="statPending">0</div>
-            <div class="label">⏳ Pending</div>
+            <div class="label">Pending</div>
           </div>
           <div class="stat-card approved">
             <div class="num" id="statApproved">0</div>
-            <div class="label">✅ Approved</div>
+            <div class="label">Approved</div>
           </div>
           <div class="stat-card declined">
             <div class="num" id="statDeclined">0</div>
-            <div class="label">❌ Declined</div>
+            <div class="label">Declined</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statViews">0</div>
+            <div class="label">Website Views</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statPkgClicks">0</div>
+            <div class="label">Package Clicks</div>
+          </div>
+          <div class="stat-card">
+            <div class="num" id="statDownloads">0</div>
+            <div class="label">Gallery Downloads</div>
           </div>
         </div>
 
@@ -1432,7 +1523,7 @@
             <div style="margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
               <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:8px;">Live Spreadsheet Job Report</h3>
               <p style="font-size:0.75rem;color:var(--muted);line-height:1.5;margin-bottom:12px;">All booking entries are also synced to your main spreadsheet database for long-term records.</p>
-              <a href="https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?gid=0#gid=0" target="_blank" class="btn-sm">📊 Open Google Sheets Spreadsheet →</a>
+              <a href="https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?gid=0#gid=0" target="_blank" class="btn-sm">Open Google Sheets Spreadsheet →</a>
             </div>
           </div>
         </div>
@@ -1468,7 +1559,7 @@
       <section id="section-packages" class="section-pane">
         <!-- Git setup notice -->
         <div class="setup-block" id="ghSetupBlockPackages" style="display:none !important;">
-          <h3>🔑 GitHub Authentication</h3>
+          <h3>GitHub Authentication</h3>
           <p style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">This is required once to commit edits back to your code repository and trigger automatic deployment updates to Vercel.</p>
           <div class="setup-row">
             <input type="password" class="ghTokenInput" placeholder="GitHub Personal Access Token (repo scope)" />
@@ -1483,23 +1574,23 @@
 
         <div class="toolbar">
           <div class="toolbar-left">
-            <button class="btn-sm btn-sm-gold" id="btn-publish-packages" onclick="publishPackages()">☁️ Publish All Packages</button>
+            <button class="btn-sm btn-sm-gold" id="btn-publish-packages" onclick="publishPackages()">Publish All Packages</button>
           </div>
           <button class="btn-sm" onclick="addNewPackage('photography')">+ Add Photography Package</button>
           <button class="btn-sm" onclick="addNewPackage('videography')">+ Add Videography Package</button>
         </div>
 
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:24px 0 14px;color:var(--gold)">📸 Photography Packages</h3>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:24px 0 14px;color:var(--gold)">Photography Packages</h3>
         <div class="editor-grid" id="photographyPackagesGrid"></div>
 
-        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:32px 0 14px;color:var(--gold)">🎬 Videography Packages</h3>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin:32px 0 14px;color:var(--gold)">Videography Packages</h3>
         <div class="editor-grid" id="videographyPackagesGrid"></div>
       </section>
 
       <!-- ══════════════════ SECTION: DISCOUNTS ══════════════════ -->
       <section id="section-discounts" class="section-pane">
         <div class="setup-block" id="ghSetupBlockDiscounts" style="display:none !important;">
-          <h3>🔑 GitHub Authentication</h3>
+          <h3>GitHub Authentication</h3>
           <div class="setup-row">
             <input type="password" class="ghTokenInput" placeholder="GitHub Personal Access Token (repo scope)" />
             <button class="btn-sm btn-sm-gold" onclick="saveGhToken()">Save Token</button>
@@ -1511,7 +1602,7 @@
         </div>
 
         <div class="toolbar" style="margin-bottom:20px;">
-          <button class="btn-sm btn-sm-gold" id="btn-sync-discounts" onclick="publishDiscounts()">☁️ Save & Sync Discounts</button>
+          <button class="btn-sm btn-sm-gold" id="btn-sync-discounts" onclick="publishDiscounts()">Save &amp; Sync Discounts</button>
         </div>
 
         <div class="grid-2">
@@ -1522,7 +1613,7 @@
             </div>
             
             <div style="border-top: 1px solid var(--border); margin-top: 24px; padding-top: 20px;">
-              <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:12px;color:var(--gold)">✨ AI Package Advisor Combo Discount</h3>
+              <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:12px;color:var(--gold)">AI Package Advisor Combo Discount</h3>
               <p style="font-size:0.75rem;color:var(--muted);line-height:1.4;margin-bottom:14px;">Set the discount amount applied when a client selects a photo + video combo in the AI Package Advisor.</p>
               <div class="field-group" style="display:flex; align-items:center; gap:12px;">
                 <label style="margin:0; font-size:0.8rem; color:var(--muted); flex-shrink:0;">Combo Discount (RM)</label>
@@ -1586,7 +1677,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin-top:18px;align-items:start;">
           <!-- Create New Client Gallery Card -->
           <div class="card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
-            <h3 style="margin:0 0 14px;font-size:1.1rem;color:var(--gold);">📤 Upload &amp; Send Client Gallery</h3>
+            <h3 style="margin:0 0 14px;font-size:1.1rem;color:var(--gold);">Upload &amp; Send Client Gallery</h3>
 
             <div class="field-group" style="margin-bottom:10px;">
               <label>Couple / Wedding Title *</label>
@@ -1610,8 +1701,12 @@
                 <input type="text" id="cgEventDate" class="form-input" placeholder="e.g. 12 Dec 2026"/>
               </div>
               <div class="field-group">
-                <label>Access Duration (Days)</label>
-                <input type="number" id="cgValidityDays" class="form-input" value="30" min="1" max="365"/>
+                <label>Access Duration</label>
+                <select id="cgValidityDays" class="form-input">
+                  <option value="30">30 Days (Auto-Clean After Expiry)</option>
+                  <option value="90">90 Days</option>
+                  <option value="0">♾️ Never Expire (Permanent — Paid Plans)</option>
+                </select>
               </div>
             </div>
 
@@ -1620,13 +1715,40 @@
               <select id="cgResizeMode" class="form-input">
                 <option value="2500">High-Res Web &amp; Print (2500px JPEG ~500 KB — Saves ~90% storage)</option>
                 <option value="3200">Album Ready (3200px JPEG ~1 MB — Saves ~75% storage)</option>
-                <option value="0">Original Size (No resize — Uses full storage)</option>
+                <option value="-1">Full Resolution 90% Quality (Keep 100% Pixels — Saves ~65% storage)</option>
+                <option value="0">Original File (No compression — Exact raw bytes)</option>
               </select>
             </div>
 
             <div class="field-group" style="margin-bottom:12px;">
               <label>Optional Full-Res Print Link (Google Drive / WeTransfer — Master Link Only)</label>
               <input type="url" id="cgFullResUrl" class="form-input" placeholder="https://drive.google.com/drive/folders/..."/>
+            </div>
+
+            <div class="field-group" style="margin-bottom:12px;">
+              <label>Wedding Film / 4K Slideshow Video URL (Optional — MP4, YouTube, Vimeo, or Google Drive)</label>
+              <input type="url" id="cgVideoUrl" class="form-input" placeholder="https://youtu.be/... or https://.../film.mp4"/>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div class="field-group">
+                <label>Photo Set / Folder (For Next Upload)</label>
+                <input type="text" id="cgSetName" class="form-input" value="Highlights" placeholder="e.g. Nikah, Sanding, Outdoor"/>
+              </div>
+              <div class="field-group">
+                <label>4-Digit Download PIN (Optional)</label>
+                <input type="text" id="cgDownloadPin" class="form-input" maxlength="6" placeholder="e.g. 4829"/>
+              </div>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="cgWatermarkToggle"/>
+              <span>Show preview watermark on gallery thumbnails</span>
+            </label>
+
+            <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);">
+              <span style="font-size:0.78rem;color:var(--muted);">Export straight from Adobe Lightroom Classic into your studio partition:</span>
+              <a id="lrPluginDownloadBtn" href="/api/lightroom-plugin?studio=nizar-studio" class="btn-sm" style="text-decoration:none;">Download Lightroom Plugin (.lrplugin.zip)</a>
             </div>
 
             <div class="field-group" style="margin-bottom:12px;">
@@ -1655,12 +1777,22 @@
 
           <!-- Active Client Galleries List -->
           <div class="card" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
               <h3 style="margin:0;font-size:1.1rem;color:#fff;">🗂️ Active &amp; Expired Client Galleries</h3>
-              <button class="btn-sm" onclick="loadClientGalleriesData(true)">↻ Refresh</button>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-sm" onclick="cleanupOldGalleries()" title="Remove expired or 90+ day old galleries to free quota">🧹 Clean Old (90d+)</button>
+                <button class="btn-sm" onclick="loadClientGalleriesData(true)">↻ Refresh</button>
+              </div>
             </div>
             <div id="cgListContainer" style="display:flex;flex-direction:column;gap:12px;">
               <p style="color:var(--muted);font-size:0.82rem;">Loading client galleries…</p>
+            </div>
+
+            <div style="border-top:1px solid var(--border);margin-top:20px;padding-top:16px;">
+              <h3 style="margin:0 0 10px;font-size:1rem;color:var(--gold);">🛒 Print Lab Fulfillment Orders</h3>
+              <div id="cgPrintOrdersContainer" style="display:flex;flex-direction:column;gap:8px;">
+                <p style="color:var(--muted);font-size:0.8rem;">Loading print orders…</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1668,9 +1800,19 @@
 
       <!-- ══════════════════ SECTION: REVIEWS ══════════════════ -->
       <section id="section-reviews" class="section-pane">
-        <div class="notice-bar">
-          View and manage customer reviews. Share this URL with your clients to collect testimonials:<br/>
-          <strong style="color:var(--gold)" id="reviewPageLink">https://weddingclicks.us/review.html</strong>
+        <div class="card-box" style="margin-bottom:20px;border-color:rgba(201,168,76,0.3);">
+          <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:6px;color:var(--gold)">Collect Client Reviews</h3>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Copy your studio review link or send it straight to a client via WhatsApp or Email.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+            <strong style="color:var(--gold);font-size:0.82rem;word-break:break-all;flex:1;" id="reviewPageLink">https://weddingclicks.us/review.html</strong>
+            <button class="btn-sm btn-sm-gold" onclick="copyStudioReviewLink()">Copy Review Link</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--border);">
+            <input type="text" id="rvSendClientName" class="form-input" placeholder="Client Name (e.g. Afiq &amp; Dania)" style="flex:1 1 160px;"/>
+            <input type="text" id="rvSendContact" class="form-input" placeholder="WhatsApp (0123456789) or Email" style="flex:1 1 180px;"/>
+            <button class="btn-sm" onclick="sendReviewLinkWhatsApp()">Send via WhatsApp</button>
+            <button class="btn-sm" onclick="sendReviewLinkEmail()">Send via Email</button>
+          </div>
         </div>
 
         <div class="overview-stats" style="margin-bottom:24px;">
@@ -1696,7 +1838,7 @@
       <!-- ══════════════════ SECTION: STUDIO ══════════════════ -->
       <section id="section-studio" class="section-pane">
         <div class="setup-block" id="ghSetupBlockStudio" style="display:none !important;">
-          <h3>🔑 GitHub Authentication</h3>
+          <h3>GitHub Authentication</h3>
           <div class="setup-row">
             <input type="password" class="ghTokenInput" placeholder="GitHub Personal Access Token (repo scope)" />
             <button class="btn-sm btn-sm-gold" onclick="saveGhToken()">Save Token</button>
@@ -1840,94 +1982,119 @@
       <!-- ══════════════════ SECTION: SYSTEM SETTINGS ══════════════════ -->
       <section id="section-whatsapp" class="section-pane">
         <div class="notice-bar">
-          Configure system APIs, Web3Forms email notifications, and view communication settings. Stored locally in your browser session.
+          Manage your studio profile, custom domain, social links, direct payment details, and Terma &amp; Syarat. Hero text, themes, and layout are edited directly in <strong>Edit Website Visually</strong>.
         </div>
 
         <div class="grid-2">
-          <!-- Netlify API Setup -->
-          <div class="card-box">
-            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:12px;color:var(--gold)">Netlify API Setup</h3>
-            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:16px;">
-              This is required once to fetch your incoming client enquiries from Netlify Forms. Stored locally in your browser.
-            </p>
-            <div class="field-group">
-              <label>Netlify Site ID</label>
-              <input type="text" id="siteIdInput" placeholder="e.g. abcd1234-ab12-cd34-ef56-abcdef123456"/>
+          <!-- Card 1: Studio Profile, Domain & Social Links -->
+          <div class="card-box" style="grid-column:1/-1;border-color:rgba(201,168,76,0.35);">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;margin-bottom:4px;color:var(--gold)">1. Studio Profile, Domain &amp; Social Links</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">Your studio identity, custom domain, notification email, logo (auto-used as browser favicon), and social profiles.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <div class="field-group"><label>Studio Name</label><input type="text" id="spName" class="form-input" value="Nizar Naseer Studio"/></div>
+              <div class="field-group"><label>Custom Domain (Optional)</label><input type="text" id="spCustomDomain" class="form-input" placeholder="e.g. yourstudio.com"/></div>
+              <div class="field-group"><label>Studio WhatsApp Number</label><input type="text" id="spPhone" class="form-input" value="601118736810"/></div>
+              <div class="field-group"><label>Notification Email (Auto-routed)</label><input type="email" id="web3formsApiKeyInput" class="form-input" placeholder="your@studio.com"/></div>
+              <div class="field-group">
+                <label>Studio Logo (PNG / SVG — also Favicon)</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="url" id="spLogoUrl" class="form-input" placeholder="https://... or upload" style="flex:1;"/>
+                  <label class="btn-sm" style="cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;">Upload<input type="file" accept="image/*" style="display:none;" onchange="uploadAdminAsset(this, 'spLogoUrl', 'logo')"/></label>
+                </div>
+              </div>
+              <div class="field-group"><label>Google Maps 5-Star Review Link</label><input type="url" id="spGoogleReviewUrl" class="form-input" placeholder="https://g.page/r/.../review"/></div>
+              <div class="field-group"><label>Instagram URL</label><input type="url" id="spIgUrl" class="form-input" placeholder="https://www.instagram.com/yourstudio/"/></div>
+              <div class="field-group"><label>Facebook URL</label><input type="url" id="spFbUrl" class="form-input" placeholder="https://www.facebook.com/yourstudio/"/></div>
+              <div class="field-group"><label>TikTok URL</label><input type="url" id="spTiktokUrl" class="form-input" placeholder="https://www.tiktok.com/@yourstudio"/></div>
             </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>Netlify Personal Access Token</label>
-              <input type="password" id="tokenInput" placeholder="Your Netlify personal access token"/>
-            </div>
-            <button class="btn-sm btn-sm-gold" onclick="saveNetlifySetup()" style="margin-top:14px;width:100%;justify-content:center">💾 Save Netlify Settings</button>
+            <!-- Hidden visual builder sync fields (edited visually in Edit Website Visually) -->
+            <input type="hidden" id="spHeroTitle" value="Timeless Moments, Crafted With Soul"/>
+            <input type="hidden" id="spHeroSub" value="Preserving your most cherished celebrations with editorial elegance."/>
+            <input type="hidden" id="spHeroImg" value=""/>
+            <input type="hidden" id="spThemePreset" value="obsidian"/>
+            <input type="hidden" id="spColor" value="#c9a84c"/>
+            <input type="hidden" id="spBgColor" value="#0a0a0a"/>
+            <input type="hidden" id="spTextColor" value="#e8e4df"/>
           </div>
 
-          <!-- Web3Forms API Key -->
-          <div class="card-box">
-            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:12px;color:var(--gold)">Email Notifications Setup</h3>
-            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:16px;">Web3Forms handles incoming enquiries. If you don't have a key, fetch a free one at <a href="https://web3forms.com" target="_blank" style="color:var(--gold)">web3forms.com</a>.</p>
-            <div class="field-group">
-              <label>Web3Forms Access Key</label>
-              <input type="text" id="web3formsApiKeyInput" placeholder="Paste Access Key here"/>
+          <!-- Card 2: Payments, Booking & Add-Ons -->
+          <div class="card-box" style="grid-column:1/-1;">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;margin-bottom:4px;color:var(--gold)">2. Payments, Booking &amp; Add-Ons</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">Configure how clients pay booking deposits and balances (Bank Transfer, DuitNow QR, or ToyyibPay FPX).</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+              <div class="field-group"><label>Bank Name</label><input type="text" id="spBank" class="form-input" value="Maybank"/></div>
+              <div class="field-group"><label>Bank Account Number</label><input type="text" id="spAccount" class="form-input" value="158172900000"/></div>
+              <div class="field-group">
+                <label>DuitNow QR Image (Optional)</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="url" id="spQrUrl" class="form-input" placeholder="https://... or upload" style="flex:1;"/>
+                  <label class="btn-sm" style="cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;">Upload<input type="file" accept="image/*" style="display:none;" onchange="uploadAdminAsset(this, 'spQrUrl', 'qr')"/></label>
+                </div>
+              </div>
+              <div class="field-group"><label>ToyyibPay Secret Key (Optional FPX)</label><input type="password" id="spToyyibKey" class="form-input" placeholder="Direct FPX key"/></div>
+              <div class="field-group"><label>ToyyibPay Category Code (Optional FPX)</label><input type="text" id="spToyyibCat" class="form-input" placeholder="e.g. abc12345"/></div>
             </div>
-            <button class="btn-sm btn-sm-gold" onclick="saveWeb3formsSettings()" style="margin-top:14px;width:100%;justify-content:center">💾 Save API Key</button>
-            <button class="btn-sm" onclick="sendTestNotificationEmail()" style="margin-top:10px;width:100%;justify-content:center;background:transparent;">🧪 Send Test Email Alert</button>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.82rem;color:var(--muted);">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-weight:600;"><input type="checkbox" id="spBookingEnabled" checked/> Enable Online Booking (Uncheck for Portfolio &amp; Pricing Only)</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spAddonsEnabled" checked/> Enable Print &amp; Album Add-Ons</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spShowAi" checked/> Show AI Package Advisor</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="spShowStudio"/> Show Studio Raya Banner <button type="button" class="btn-sm" style="padding:2px 8px;font-size:0.7rem;" onclick="switchSection('studio')">Edit Raya Concepts →</button></label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px;">
+              <div class="field-group"><label>Physical Frame Price (RM)</label><input type="number" id="spAddonFramePrice" class="form-input" value="150"/></div>
+              <div class="field-group"><label>Physical Album Price (RM)</label><input type="number" id="spAddonAlbumPrice" class="form-input" value="300"/></div>
+              <div class="field-group"><label>E-Album Price (RM)</label><input type="number" id="spAddonEAlbumPrice" class="form-input" value="100"/></div>
+            </div>
           </div>
 
-          <!-- WhatsApp Notifications Setup -->
-          <div class="card-box">
-            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:12px;color:var(--gold)">WhatsApp API Setup (OpenWA)</h3>
-            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:16px;">
-              Configure OpenWA gateway to receive instant WhatsApp notifications for orders, contacts, chatbot leads, and reviews. 
-              <br/><small style="color:var(--muted)">For production safety, configure Vercel variables: `OPENWA_API_URL`, `OPENWA_API_KEY`, `OPENWA_SESSION_ID`, `PHOTOGRAPHER_PHONE`, `CALLMEBOT_API_KEY`.</small>
-            </p>
-            <div class="field-group">
-              <label>Photographer Phone Number (e.g. 601187381984)</label>
-              <input type="text" id="whatsappPhoneInput" placeholder="Enter number with country code, no + or spaces"/>
+          <!-- Card 3: Terma & Syarat -->
+          <div class="card-box" style="grid-column:1/-1;">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;margin-bottom:4px;color:var(--gold)">3. Terma &amp; Syarat (Terms &amp; Conditions)</h3>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Shown in your website footer and booking confirmation popup. Leave blank to use the default template with your studio name.</p>
+            <textarea id="spTermsText" class="form-input" rows="5" placeholder="Write your studio's Terma &amp; Syarat here..."></textarea>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+              <button class="btn-sm btn-sm-gold" onclick="saveStudioProfileSettings()">Save All Settings</button>
+              <button class="btn-sm" onclick="previewCustomStudioSite()">Preview Live Website</button>
+              <button class="btn-sm" onclick="sendTestNotificationEmail()">Send Test Email</button>
             </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>OpenWA Gateway URL</label>
-              <input type="text" id="openwaUrlInput" placeholder="e.g. https://openwa.weddingclicks.us"/>
-            </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>OpenWA API Key</label>
-              <input type="password" id="openwaKeyInput" placeholder="X-API-Key for access"/>
-            </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>OpenWA Session ID</label>
-              <input type="text" id="openwaSessionInput" placeholder="default"/>
-            </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>CallMeBot API Key (Fallback)</label>
-              <input type="password" id="callmebotKeyInput" placeholder="CallMeBot key (optional fallback)"/>
-            </div>
-            <button class="btn-sm btn-sm-gold" onclick="saveWhatsAppSettings()" style="margin-top:14px;width:100%;justify-content:center">💾 Save WhatsApp Credentials</button>
-            <button class="btn-sm" onclick="sendTestWhatsAppAlert()" style="margin-top:10px;width:100%;justify-content:center;background:transparent;">🧪 Send Test WhatsApp Alert</button>
           </div>
 
-          <!-- Minute-Based Reminder Simulation Tester -->
-          <div class="card-box">
-            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:12px;color:var(--gold)">⏱️ Minute-Based Payment Reminder Tester</h3>
-            <p style="font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:14px;">
-              Test customer & photographer payment reminders in <strong>minutes</strong> instead of waiting days. Simulate an upcoming due balance notification immediately.
-            </p>
-            <div class="field-group">
-              <label>Reminder Interval (Minutes)</label>
-              <input type="number" id="testReminderMinutesInput" value="1" min="1" max="60"/>
+          <!-- Collapsed Developer & Gateway Diagnostics (Hidden from clutter by default) -->
+          <details style="grid-column:1/-1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;">
+            <summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--muted);">Advanced: WhatsApp Gateway (OpenWA), Legacy Netlify &amp; Reminder Diagnostics</summary>
+            <div class="grid-2" style="margin-top:16px;">
+              <div class="card-box" style="margin-bottom:0;">
+                <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:10px;color:var(--gold)">WhatsApp Gateway (OpenWA)</h3>
+                <div class="field-group"><label>Photographer Phone Number</label><input type="text" id="whatsappPhoneInput" placeholder="e.g. 601187381984"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>OpenWA Gateway URL</label><input type="text" id="openwaUrlInput" placeholder="https://openwa.weddingclicks.us"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>OpenWA API Key</label><input type="password" id="openwaKeyInput" placeholder="X-API-Key"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>OpenWA Session ID</label><input type="text" id="openwaSessionInput" placeholder="default"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>CallMeBot API Key (Fallback)</label><input type="password" id="callmebotKeyInput" placeholder="Optional"/></div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                  <button class="btn-sm btn-sm-gold" onclick="saveWhatsAppSettings()">Save WhatsApp</button>
+                  <button class="btn-sm" onclick="sendTestWhatsAppAlert()">Test WhatsApp</button>
+                </div>
+              </div>
+              <div class="card-box" style="margin-bottom:0;">
+                <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:10px;color:var(--gold)">Reminder Tester &amp; Legacy Netlify</h3>
+                <div class="field-group"><label>Reminder Interval (Minutes)</label><input type="number" id="testReminderMinutesInput" value="1" min="1" max="60"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>Target Booking Ref (Optional)</label><input type="text" id="testReminderRefInput" placeholder="e.g. WC-xxx"/></div>
+                <button class="btn-sm btn-sm-gold" onclick="runMinuteReminderTest()" style="margin-top:10px;">Trigger Payment Reminders</button>
+                <div id="testReminderResultBox" style="font-size:0.75rem;color:var(--muted);margin-top:8px;display:none;padding:8px;border-radius:6px;border:1px solid var(--border);"></div>
+                <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;"/>
+                <div class="field-group"><label>Netlify Site ID (Legacy)</label><input type="text" id="siteIdInput" placeholder="Optional"/></div>
+                <div class="field-group" style="margin-top:8px;"><label>Netlify Access Token (Legacy)</label><input type="password" id="tokenInput" placeholder="Optional"/></div>
+                <button class="btn-sm" onclick="saveNetlifySetup()" style="margin-top:10px;">Save Netlify</button>
+              </div>
             </div>
-            <div class="field-group" style="margin-top:10px;">
-              <label>Target Booking Ref (Optional, or leave empty for all pending)</label>
-              <input type="text" id="testReminderRefInput" placeholder="e.g. WC-xxx or RAYA-xxx"/>
-            </div>
-            <button class="btn-sm btn-sm-gold" onclick="runMinuteReminderTest()" style="margin-top:14px;width:100%;justify-content:center;">⚡ Trigger Minute-Based Reminders Now</button>
-            <div id="testReminderResultBox" style="font-size:0.75rem;color:var(--muted);margin-top:10px;display:none;background:rgba(255,255,255,0.02);padding:10px;border-radius:6px;border:1px solid var(--border);"></div>
-          </div>
+          </details>
         </div>
       </section>
 
       <!-- ══════════════════ SECTION: CALENDAR ══════════════════ -->
       <section id="section-calendar" class="section-pane">
         <div class="setup-block" id="ghSetupBlockCalendar" style="display:none !important;">
-          <h3>🔑 GitHub Authentication</h3>
+          <h3>GitHub Authentication</h3>
           <p style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">This is required once to commit edits back to your code repository and trigger automatic deployment updates to Vercel.</p>
           <div class="setup-row">
             <input type="password" class="ghTokenInput" placeholder="GitHub Personal Access Token (repo scope)" />
@@ -1963,6 +2130,46 @@
           <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:10px;">Blocked Dates List</h3>
           <div id="adminBlockedDatesList" style="max-height:160px;overflow-y:auto;font-size:0.8rem;color:var(--muted);">
             No dates currently blocked.
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ SECTION: SAAS PLANS & STUDIOS ══════════════════ -->
+      <section id="section-saas" class="section-pane">
+        <div class="notice-bar">
+          Platform Owner Controls: Edit your SaaS subscription pricing packages, storage limits, and manage registered photographer studios. Changes update <strong>saas.html</strong> immediately.
+        </div>
+
+        <div class="card-box" style="margin-bottom:20px;border-color:rgba(201,168,76,0.35);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--gold);">Platform ToyyibPay Billing (SaaS Subscriptions)</h3>
+            <span id="platformTpStatus" style="font-size:0.75rem;color:var(--muted);"></span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Enter your ToyyibPay Secret Key &amp; Category Code so photographers who upgrade on <strong>saas.html</strong> pay directly into your ToyyibPay account and auto-activate.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div class="field-group"><label>ToyyibPay Secret Key</label><input type="password" id="platformTpSecret" class="form-input" placeholder="Your ToyyibPay userSecretKey"/></div>
+            <div class="field-group"><label>ToyyibPay Category Code</label><input type="text" id="platformTpCat" class="form-input" placeholder="Your Category Code"/></div>
+          </div>
+          <button class="btn-sm btn-sm-gold" style="margin-top:10px;" onclick="savePlatformToyyibpay()">Save Platform ToyyibPay</button>
+        </div>
+
+        <div class="card-box" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--gold);">Edit SaaS Subscription Pricing &amp; Storage Plans</h3>
+            <button class="btn-sm btn-sm-gold" onclick="saveAdminSaasPackages()">Save SaaS Pricing Plans</button>
+          </div>
+          <div id="adminSaasPkgGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+            <p style="color:var(--muted);font-size:0.82rem;">Loading SaaS plans…</p>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:#fff;">Registered Photographer Studios</h3>
+            <button class="btn-sm" onclick="loadAdminSaasData()">↻ Refresh</button>
+          </div>
+          <div id="adminSaasTenantsList" style="display:flex;flex-direction:column;gap:10px;">
+            <p style="color:var(--muted);font-size:0.82rem;">Loading studios…</p>
           </div>
         </div>
       </section>
@@ -2079,7 +2286,7 @@
       <div class="field-group">
         <label>Payment / Booking Status</label>
         <select id="drawerStatusSelect">
-          <option value="Pending">⏳ Pending Deposit</option>
+          <option value="Pending">Pending Deposit</option>
           <option value="Confirmed">✓ Confirmed (Deposit Paid)</option>
         </select>
       </div>
@@ -2182,8 +2389,86 @@
   }, 1000);
 
   window.addEventListener('DOMContentLoaded', () => {
+    // Only show Platform Owner SaaS tabs when ?owner=1 (hidden from photographer clients!)
+    if (new URLSearchParams(window.location.search).get('owner') === '1') {
+      const nSaas = document.getElementById('nav-saas');
+      const nLive = document.getElementById('nav-live-saas');
+      if (nSaas) nSaas.style.display = 'flex';
+      if (nLive) nLive.style.display = 'flex';
+    }
+
+    // Load active photographer studio identity & website customizer
+    const activeSlug = window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || '';
+    const cachedName = localStorage.getItem('active_studio_name');
+    const logoEl = document.getElementById('sidebarStudioLogo');
+    if (logoEl && cachedName) logoEl.textContent = cachedName;
+
+    if (activeSlug) {
+      const lrBtn = document.getElementById('lrPluginDownloadBtn');
+      if (lrBtn) lrBtn.href = `/api/lightroom-plugin?studio=${encodeURIComponent(activeSlug)}`;
+      const liveBtn = document.querySelector('.sidebar-footer a');
+      if (liveBtn) liveBtn.href = `/?studio=${encodeURIComponent(activeSlug)}`;
+      fetch(`/api/settings?action=site_customizer_get&slug=${encodeURIComponent(activeSlug)}`)
+        .then(r => r.json())
+        .then(d => {
+          const c = d.config;
+          if (!c) return;
+          window.__SAVED_SITE_CONFIG__ = c;
+          if (logoEl && c.studioName) {
+            logoEl.textContent = c.studioName;
+            document.title = `${c.studioName} — Studio Admin`;
+          }
+          if (document.getElementById('spName') && c.studioName) document.getElementById('spName').value = c.studioName;
+          if (document.getElementById('web3formsApiKeyInput') && c.email) document.getElementById('web3formsApiKeyInput').value = c.email;
+          if (document.getElementById('spHeroTitle') && c.heroTitle) document.getElementById('spHeroTitle').value = c.heroTitle;
+          if (document.getElementById('spHeroSub') && c.heroSubtitle) document.getElementById('spHeroSub').value = c.heroSubtitle;
+          if (document.getElementById('spColor') && c.accentColor) document.getElementById('spColor').value = c.accentColor;
+          if (document.getElementById('spBookingEnabled')) document.getElementById('spBookingEnabled').checked = (c.bookingEnabled !== false);
+          if (document.getElementById('spAddonsEnabled')) document.getElementById('spAddonsEnabled').checked = (c.addonsEnabled !== false);
+          if (document.getElementById('spShowStudio')) document.getElementById('spShowStudio').checked = !!c.showStudioBooking;
+          if (document.getElementById('spIgUrl') && c.instagramUrl) document.getElementById('spIgUrl').value = c.instagramUrl;
+          if (document.getElementById('spFbUrl') && c.facebookUrl) document.getElementById('spFbUrl').value = c.facebookUrl;
+          if (document.getElementById('spTiktokUrl') && c.tiktokUrl) document.getElementById('spTiktokUrl').value = c.tiktokUrl;
+          if (document.getElementById('spLogoUrl') && c.logoUrl) document.getElementById('spLogoUrl').value = c.logoUrl;
+          if (document.getElementById('spGoogleReviewUrl') && c.googleReviewUrl) document.getElementById('spGoogleReviewUrl').value = c.googleReviewUrl;
+          if (document.getElementById('spTermsText') && c.termsText) document.getElementById('spTermsText').value = c.termsText;
+          if (c.addonPrices) {
+            if (document.getElementById('spAddonFramePrice')) document.getElementById('spAddonFramePrice').value = c.addonPrices.frame ?? 150;
+            if (document.getElementById('spAddonAlbumPrice')) document.getElementById('spAddonAlbumPrice').value = c.addonPrices.album ?? 300;
+            if (document.getElementById('spAddonEAlbumPrice')) document.getElementById('spAddonEAlbumPrice').value = c.addonPrices.ealbum ?? 100;
+          }
+        }).catch(() => {});
+      fetch(`/api/settings?action=tenant_get&slug=${encodeURIComponent(activeSlug)}`)
+        .then(r => r.json())
+        .then(d => {
+          if (!d?.tenant) return;
+          const t = d.tenant;
+          const meter = document.getElementById('sidebarStorageMeter');
+          if (meter && t.storageLimitBytes > 0) {
+            const usedGB = (Number(t.storageUsedBytes || 0) / (1024 * 1024 * 1024)).toFixed(2);
+            const limitGB = Math.round(Number(t.storageLimitBytes) / (1024 * 1024 * 1024));
+            const pct = Math.min(100, Math.round((Number(t.storageUsedBytes || 0) / Number(t.storageLimitBytes)) * 100));
+            document.getElementById('sidebarStorageText').textContent = `${usedGB} / ${limitGB} GB`;
+            document.getElementById('sidebarStorageFill').style.width = `${Math.max(3, pct)}%`;
+            meter.style.display = 'block';
+          }
+        }).catch(() => {});
+      fetch(`/api/settings?action=analytics_get&slug=${encodeURIComponent(activeSlug)}`)
+        .then(r => r.json())
+        .then(d => {
+          if (!d?.stats) return;
+          if (document.getElementById('statViews')) document.getElementById('statViews').textContent = d.stats.pageViews || 0;
+          if (document.getElementById('statPkgClicks')) document.getElementById('statPkgClicks').textContent = d.stats.packageClicks || 0;
+          if (document.getElementById('statDownloads')) document.getElementById('statDownloads').textContent = d.stats.galleryDownloads || 0;
+        }).catch(() => {});
+    }
+
     // Set review page link
-    document.getElementById('reviewPageLink').textContent = window.location.origin + '/review.html';
+    const revSlug = activeSlug || 'nizar-studio';
+    document.getElementById('reviewPageLink').textContent = `${window.location.origin}/review.html?studio=${encodeURIComponent(revSlug)}`;
+    if (document.getElementById('qlLiveUrl')) document.getElementById('qlLiveUrl').textContent = `${window.location.origin}/?studio=${encodeURIComponent(revSlug)}`;
+    if (document.getElementById('qlEditUrl')) document.getElementById('qlEditUrl').textContent = `${window.location.origin}/?studio=${encodeURIComponent(revSlug)}&edit=1`;
+    if (document.getElementById('qlPortalUrl')) document.getElementById('qlPortalUrl').textContent = `${window.location.origin}/portal.html?studio=${encodeURIComponent(revSlug)}`;
     
     // Switch to overview by default
     switchSection('overview');
@@ -2241,6 +2526,7 @@
       'client-galleries': 'Client Galleries (30-Day Delivery)',
       reviews: 'Client Testimonials',
       whatsapp: 'System Settings & API Setup',
+      saas: 'SaaS Pricing Plans & Studios',
       studio: 'Raya Studio Concept Editor'
     };
     document.getElementById('screenTitle').textContent = titles[secId] || 'Admin Hub';
@@ -2274,6 +2560,8 @@
       loadStudioData(forceRefresh);
     } else if (secId === 'whatsapp') {
       loadWhatsAppSettings();
+    } else if (secId === 'saas') {
+      loadAdminSaasData();
     }
   }
 
@@ -2388,7 +2676,7 @@
       } else {
         document.getElementById('recentSubmissionsList').innerHTML = recent.map(r => {
           const badgeClass = `badge badge-${r.status}`;
-          const statusText = r.status === 'pending' ? '⏳ Pending' : r.status === 'approved' ? '✅ Approved' : '❌ Declined';
+          const statusText = r.status === 'pending' ? 'Pending' : r.status === 'approved' ? 'Approved' : 'Declined';
           return `
             <div style="padding:12px;border-bottom:1px solid var(--border);display:flex;justify-content:between;align-items:center;">
               <div style="flex:1;min-width:0;padding-right:12px;">
@@ -2613,8 +2901,8 @@
       : isApproved
       ? '💳 Deposit Verified'
       : booking.status === 'declined'
-      ? '❌ Declined'
-      : '⏳ Pending Approval';
+      ? 'Declined'
+      : 'Pending Approval';
     
     const waPhone = (booking.phone || '').replace(/[\s\-\+\(\)]/g,'');
     const totalAmt = booking.totalAmount || parseFloat((booking.price || '0').replace(/[^0-9.]/g, '')) || 0;
@@ -2787,12 +3075,12 @@
       }
 
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank');
-      showToast('✅ Approved! WhatsApp invoice message ready.');
+      showToast('Approved! WhatsApp invoice message ready.');
     } else if(status === 'declined') {
       const waMsg = `Hi ${booking.name},\n\nThank you for your interest in Nizar Naseer Studio. Unfortunately, we are fully booked on your requested date (${booking.date}) and are unable to accommodate your booking (${refId}).\n\nWe apologize for any inconvenience.`;
       
       window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank');
-      showToast('❌ Declined. WhatsApp decline message ready.');
+      showToast('Declined. WhatsApp decline message ready.');
     } else {
       showToast('↺ Booking reset back to pending.');
     }
@@ -3156,12 +3444,12 @@
       if(res.ok) {
         btn.textContent = '✅ Published Live!';
         showToast('☁️ Packages updated and saved live!');
-        setTimeout(() => { btn.textContent = '☁️ Publish All Packages'; btn.disabled = false; }, 4000);
+        setTimeout(() => { btn.textContent = 'Publish All Packages'; btn.disabled = false; }, 4000);
       } else {
         throw new Error(data.error || 'Server error');
       }
     } catch(err) {
-      btn.textContent = '☁️ Publish All Packages'; btn.disabled = false;
+      btn.textContent = 'Publish All Packages'; btn.disabled = false;
       alert('Failed: ' + err.message);
     }
   }
@@ -3360,12 +3648,12 @@
         localStorage.setItem('promo_codes', JSON.stringify(discountsEditCache.promo_codes || {}));
         localStorage.setItem('combo_bundle_discount', String(discountsEditCache.combo_bundle_discount !== undefined ? discountsEditCache.combo_bundle_discount : 150));
         
-        setTimeout(() => { btn.textContent = '☁️ Save & Sync Discounts'; btn.disabled = false; }, 4000);
+        setTimeout(() => { btn.textContent = 'Save &amp; Sync Discounts'; btn.disabled = false; }, 4000);
       } else {
         throw new Error(data.error || 'Server error');
       }
     } catch(err) {
-      btn.textContent = '☁️ Save & Sync Discounts'; btn.disabled = false;
+      btn.textContent = 'Save &amp; Sync Discounts'; btn.disabled = false;
       alert('Failed: ' + err.message);
     }
   }
@@ -3405,6 +3693,25 @@
     }
   }
 
+  function copyQuickLink(elId) {
+    const val = document.getElementById(elId)?.textContent?.trim();
+    if (!val || val === '—') return;
+    navigator.clipboard.writeText(val);
+    showToast('Link copied!');
+  }
+
+  let dragAlbumIdx = null;
+  function reorderPortfolioAlbums(fromIdx, toIdx) {
+    if (fromIdx === null || fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+    const [moved] = galleryAlbumsCache.splice(fromIdx, 1);
+    galleryAlbumsCache.splice(toIdx, 0, moved);
+    renderGalleryAlbums();
+    if (typeof publishGallery === 'function') {
+      try { publishGallery(true); } catch (_) {}
+    }
+    showToast('Album order updated');
+  }
+
   function renderGalleryAlbums() {
     const grid = document.getElementById('galleryAlbumsGrid');
     
@@ -3418,7 +3725,7 @@
       const bgStyle = coverImg ? `background-image:url('${coverImg}')` : `background:${a.coverGradient || '#1c1610'}`;
       
       return `
-        <div class="album-card-box">
+        <div class="album-card-box" draggable="true" ondragstart="dragAlbumIdx=${i}" ondragover="event.preventDefault()" ondrop="reorderPortfolioAlbums(dragAlbumIdx, ${i})" style="cursor:grab;" title="Drag to reorder">
           <div class="album-card-cover" style="${bgStyle}">
             <span class="album-card-badge">${a.category}</span>
           </div>
@@ -3678,7 +3985,8 @@
     container.innerHTML = '<p style="color:var(--muted);font-size:0.8rem">Loading reviews…</p>';
 
     try {
-      const res = await fetch('/api/reviews');
+      const sSlug = window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || 'nizar-studio';
+      const res = await fetch(`/api/reviews?includeHidden=1&studio=${encodeURIComponent(sSlug)}`);
       const data = await res.json();
       
       const reviews = data.reviews || [];
@@ -3700,18 +4008,21 @@
       if(real.length) {
         html += '<h4 style="font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">Client Testimonials</h4>';
         html += real.map(r => `
-          <div class="review-card-item" id="rcard-${r.id}">
+          <div class="review-card-item" id="rcard-${r.id}" style="${r.hidden ? 'opacity:0.55;' : ''}">
             <div class="review-left-content">
               <div class="review-header-row">
                 <div class="review-stars">${starStr(r.stars)}</div>
                 <div class="review-client-name">${r.name || 'Anonymous'}</div>
-                <span class="review-badge review-badge-real">Client</span>
+                <span class="review-badge review-badge-real">${r.hidden ? 'Hidden' : 'Visible'}</span>
               </div>
               <div class="review-meta">${r.pkg || ''}</div>
               <div class="review-text">${r.text || ''}</div>
-              <div class="review-date">📅 ${r.date ? new Date(r.date).toLocaleDateString('en-MY', {dateStyle:'medium'}) : '—'}</div>
+              <div class="review-date">${r.date ? new Date(r.date).toLocaleDateString('en-MY', {dateStyle:'medium'}) : '—'}</div>
             </div>
-            <button class="btn-delete-review" onclick="deleteReviewsEndpoint('${r.id}')">🗑 Delete</button>
+            <div style="display:flex;gap:6px;flex-shrink:0;align-items:flex-start;">
+              <button class="btn-sm" onclick="toggleHideReview('${r.id}')">${r.hidden ? 'Show' : 'Hide'}</button>
+              <button class="btn-delete-review" onclick="deleteReviewsEndpoint('${r.id}')">Remove</button>
+            </div>
           </div>
         `).join('');
       }
@@ -3719,17 +4030,17 @@
       if(demo.length) {
         html += '<h4 style="font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:24px 0 12px;">Built-in Demo Reviews</h4>';
         html += demo.map(r => `
-          <div class="review-card-item" id="rcard-${r.id}">
+          <div class="review-card-item" id="rcard-${r.id}" style="${r.hidden ? 'opacity:0.55;' : ''}">
             <div class="review-left-content">
               <div class="review-header-row">
                 <div class="review-stars">${starStr(r.stars)}</div>
                 <div class="review-client-name">${r.name || 'Anonymous'}</div>
-                <span class="review-badge review-badge-demo">Demo</span>
+                <span class="review-badge review-badge-demo">${r.hidden ? 'Hidden' : 'Demo'}</span>
               </div>
               <div class="review-meta">${r.pkg || ''}</div>
               <div class="review-text">${r.text || ''}</div>
             </div>
-            <span style="font-size:0.7rem;color:var(--muted);padding-top:4px;">Protected</span>
+            <button class="btn-sm" onclick="toggleHideReview('${r.id}')">${r.hidden ? 'Show' : 'Hide'}</button>
           </div>
         `).join('');
       }
@@ -3737,6 +4048,52 @@
       container.innerHTML = html;
     } catch(err) {
       container.innerHTML = '<p style="color:var(--red);font-size:0.8rem">Failed to load reviews.</p>';
+    }
+  }
+
+  function copyStudioReviewLink() {
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    navigator.clipboard.writeText(link);
+    showToast('Review link copied!');
+  }
+
+  function sendReviewLinkWhatsApp() {
+    const name = (document.getElementById('rvSendClientName')?.value || '').trim();
+    const rawContact = (document.getElementById('rvSendContact')?.value || '').trim();
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    const studioName = document.getElementById('sidebarStudioLogo')?.textContent?.trim() || 'our studio';
+    const msg = `Hi${name ? ' ' + name : ''}! Thank you for choosing ${studioName}. We would really appreciate it if you could share a quick review here: ${link}`;
+    let digits = rawContact.replace(/[^0-9]/g, '');
+    if (digits.startsWith('0')) digits = '60' + digits.slice(1);
+    const waUrl = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank');
+  }
+
+  function sendReviewLinkEmail() {
+    const name = (document.getElementById('rvSendClientName')?.value || '').trim();
+    const email = (document.getElementById('rvSendContact')?.value || '').trim();
+    const link = document.getElementById('reviewPageLink')?.textContent?.trim() || (window.location.origin + '/review.html');
+    const studioName = document.getElementById('sidebarStudioLogo')?.textContent?.trim() || 'Our Studio';
+    const subj = `Share Your Experience with ${studioName}`;
+    const body = `Hi${name ? ' ' + name : ''},\n\nThank you for trusting ${studioName} with your special moments! If you enjoyed your photos, please take 30 seconds to leave us a review:\n${link}\n\nWarm regards,\n${studioName}`;
+    window.location.href = `mailto:${encodeURIComponent(email.includes('@') ? email : '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  }
+
+  async function toggleHideReview(id) {
+    const sSlug = window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || 'nizar-studio';
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'toggle_hide', id, studioSlug: sSlug })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showToast(data.hidden ? 'Review hidden from website' : 'Review is now visible');
+        loadReviewsData();
+      }
+    } catch (_) {
+      showToast('Failed to update review visibility.');
     }
   }
 
@@ -4726,7 +5083,7 @@
 
   function resizeImageForStorage(file, maxDim) {
     return new Promise((resolve) => {
-      if (!maxDim || maxDim <= 0) {
+      if (maxDim === 0) {
         resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
         return;
       }
@@ -4736,29 +5093,32 @@
         URL.revokeObjectURL(objUrl);
         let w = img.width;
         let h = img.height;
-        if (w <= maxDim && h <= maxDim && file.size < 900 * 1024) {
-          resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
-          return;
-        }
-        if (w > h && w > maxDim) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else if (h >= w && h > maxDim) {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
+        if (maxDim > 0) {
+          if (w <= maxDim && h <= maxDim && file.size < 900 * 1024) {
+            resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
+            return;
+          }
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h >= w && h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
         }
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
+        const quality = (maxDim === -1) ? 0.90 : 0.88;
         canvas.toBlob((blob) => {
-          if (!blob) {
+          if (!blob || blob.size >= file.size) {
             resolve({ blob: file, originalBytes: file.size, resizedBytes: file.size });
           } else {
             resolve({ blob, originalBytes: file.size, resizedBytes: blob.size });
           }
-        }, 'image/jpeg', 0.88);
+        }, 'image/jpeg', quality);
       };
       img.onerror = () => {
         URL.revokeObjectURL(objUrl);
@@ -4766,6 +5126,33 @@
       };
       img.src = objUrl;
     });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function uploadBlobToDrive(blob, filename, studioSlug, folderLabel) {
+    const base64Data = await blobToBase64(blob);
+    const res = await fetch('/api/gallery?action=drive_upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        studioSlug: studioSlug || 'nizar-studio',
+        folderLabel: folderLabel || 'Deliveries',
+        filename,
+        base64Data,
+        mimeType: 'image/jpeg'
+      })
+    });
+    const j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || j.reason || 'Drive upload failed');
+    return j;
   }
 
   function uploadBlobToCloudinary(blob, filename, cldName, cldPreset, onProgress) {
@@ -4811,6 +5198,15 @@
     const createBtn = document.getElementById('btnCreateClientGallery');
 
     cgUploadInProgress = true;
+    const activeStudio = (new URLSearchParams(window.location.search).get('studio') || 'nizar-studio').trim().toLowerCase();
+    const coupleLabel = (document.getElementById('cgCoupleName')?.value || 'Wedding').trim() || 'Wedding';
+    let useDriveDriver = false;
+    try {
+      const dRes = await fetch('/api/gallery?action=drive_status');
+      const dJson = await dRes.json();
+      useDriveDriver = !!dJson.configured;
+    } catch (e) {}
+
     progWrap.style.display = 'block';
     progBar.style.width = '2%';
     progPct.textContent = '0%';
@@ -4846,16 +5242,19 @@
           fileFractions[idx] = 0.2;
           updateBar();
 
-          const uploaded = await uploadBlobToCloudinary(
-            blob,
-            file.name.replace(/\.[^.]+$/, '.jpg'),
-            cldName,
-            cldPreset,
-            (ratio) => {
-              fileFractions[idx] = 0.2 + ratio * 0.8;
-              updateBar();
-            }
-          );
+          const outName = file.name.replace(/\.[^.]+$/, '.jpg');
+          const uploaded = useDriveDriver
+            ? await uploadBlobToDrive(blob, outName, activeStudio, coupleLabel)
+            : await uploadBlobToCloudinary(
+                blob,
+                outName,
+                cldName,
+                cldPreset,
+                (ratio) => {
+                  fileFractions[idx] = 0.2 + ratio * 0.8;
+                  updateBar();
+                }
+              );
           finalTotal += uploaded.bytes;
           cgUploadedPhotos.push({
             id: 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
@@ -4863,6 +5262,7 @@
             publicId: uploaded.publicId,
             bytes: uploaded.bytes,
             name: file.name.replace(/\.[^.]+$/, '.jpg'),
+            setName: (document.getElementById('cgSetName')?.value || 'Highlights').trim() || 'Highlights',
           });
         } catch (err) {
           console.warn('Skipped file:', file.name, err.message);
@@ -4901,8 +5301,13 @@
     const clientEmail = document.getElementById('cgClientEmail').value.trim();
     const clientPhone = document.getElementById('cgClientPhone').value.trim();
     const eventDate   = document.getElementById('cgEventDate').value.trim();
-    const validityDays = parseInt(document.getElementById('cgValidityDays').value, 10) || 30;
+    const rawVal = document.getElementById('cgValidityDays').value;
+    const validityDays = rawVal === '0' ? 0 : (parseInt(rawVal, 10) || 30);
+    const neverExpire = rawVal === '0';
     const fullResUrl  = document.getElementById('cgFullResUrl').value.trim();
+    const videoUrl    = (document.getElementById('cgVideoUrl')?.value || '').trim();
+    const downloadPin = (document.getElementById('cgDownloadPin')?.value || '').trim();
+    const watermarkEnabled = !!document.getElementById('cgWatermarkToggle')?.checked;
 
     if (!coupleName || !clientEmail) {
       alert('Please enter both Couple / Wedding Title and Client Email.');
@@ -4917,12 +5322,15 @@
     btn.disabled = true;
     btn.textContent = '⏳ Creating Gallery & Emailing Client…';
 
+    const ACTIVE_STUDIO_SLUG = (new URLSearchParams(window.location.search).get('studio') || '').trim().toLowerCase();
     try {
       const res = await fetch('/api/gallery?action=client_create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          coupleName, clientEmail, clientPhone, eventDate, fullResUrl, validityDays,
+          coupleName, clientEmail, clientPhone, eventDate, fullResUrl, videoUrl, validityDays,
+          neverExpire, downloadPin, watermarkEnabled,
+          studioSlug: ACTIVE_STUDIO_SLUG || 'nizar-studio',
           photos: cgUploadedPhotos
         })
       });
@@ -4936,6 +5344,7 @@
       document.getElementById('cgClientPhone').value = '';
       document.getElementById('cgEventDate').value = '';
       document.getElementById('cgFullResUrl').value = '';
+      if (document.getElementById('cgVideoUrl')) document.getElementById('cgVideoUrl').value = '';
       document.getElementById('cgFileInput').value = '';
       document.getElementById('cgUploadStatus').textContent = 'No photos uploaded yet.';
       document.getElementById('cgProgressWrap').style.display = 'none';
@@ -4953,21 +5362,34 @@
   async function loadClientGalleriesData() {
     const container = document.getElementById('cgListContainer');
     const statsEl   = document.getElementById('cgStorageStats');
+    const ordersEl  = document.getElementById('cgPrintOrdersContainer');
+    const ACTIVE_STUDIO_SLUG = (new URLSearchParams(window.location.search).get('studio') || '').trim().toLowerCase();
+    const studioQs = ACTIVE_STUDIO_SLUG ? `&studio=${encodeURIComponent(ACTIVE_STUDIO_SLUG)}` : '';
     try {
-      const res = await fetch('/api/gallery?action=client_list');
+      const res = await fetch('/api/gallery?action=client_list' + studioQs);
       const data = await res.json();
       const list = data.galleries || [];
+
+      let tenantInfo = null;
+      if (ACTIVE_STUDIO_SLUG) {
+        try {
+          const tRes = await fetch(`/api/settings?action=tenant_get&slug=${encodeURIComponent(ACTIVE_STUDIO_SLUG)}`);
+          if (tRes.ok) tenantInfo = (await tRes.json()).tenant;
+        } catch (e) {}
+      }
 
       const totalBytes = list.reduce((sum, g) => sum + (g.estimatedBytes || 0), 0);
       const totalPhotos = list.reduce((sum, g) => sum + (g.cleanedUp ? 0 : g.photoCount), 0);
       const FREE_QUOTA_BYTES = 25 * 1024 * 1024 * 1024; // 25 GB Cloudinary Free Tier (credits)
       const cu = data.cloudUsage;
 
-      const usedBytes = cu ? cu.storageBytes : totalBytes;
-      const limitBytes = cu ? (cu.creditsLimit * 1024 * 1024 * 1024) : FREE_QUOTA_BYTES;
+      const usedBytes = tenantInfo ? (tenantInfo.storageUsedBytes || totalBytes) : (cu ? cu.storageBytes : totalBytes);
+      const limitBytes = tenantInfo ? tenantInfo.storageLimitBytes : (cu ? (cu.creditsLimit * 1024 * 1024 * 1024) : FREE_QUOTA_BYTES);
       const leftBytes = Math.max(0, limitBytes - usedBytes);
       const usedPct = Math.min(100, (usedBytes / limitBytes) * 100);
-      const sourceLabel = cu ? `Cloudinary ${cu.plan} (${cu.creditsUsed.toFixed(2)}/${cu.creditsLimit} credits)` : '25 GB Free Estimate';
+      const sourceLabel = tenantInfo
+        ? `${tenantInfo.studioName} (${tenantInfo.planLabel})`
+        : (cu ? `Cloudinary ${cu.plan} (${cu.creditsUsed.toFixed(2)}/${cu.creditsLimit} credits)` : '25 GB Free Estimate');
 
       statsEl.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:5px;min-width:250px;">
@@ -4991,10 +5413,13 @@
       }
 
       container.innerHTML = list.map(g => {
-        const daysLeft = Math.ceil((new Date(g.expiresAt).getTime() - Date.now()) / 86400000);
-        const badge = g.expired
-          ? `<span style="background:rgba(239,68,68,0.2);color:#fca5a5;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">EXPIRED</span>`
-          : `<span style="background:rgba(34,197,94,0.2);color:#86efac;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">${daysLeft}d left</span>`;
+        const isPerm = g.neverExpire || !g.expiresAt;
+        const daysLeft = isPerm ? 999 : Math.ceil((new Date(g.expiresAt).getTime() - Date.now()) / 86400000);
+        const badge = isPerm
+          ? `<span style="background:rgba(201,168,76,0.2);color:var(--gold);padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">♾️ PERMANENT</span>`
+          : (g.expired
+            ? `<span style="background:rgba(239,68,68,0.2);color:#fca5a5;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">EXPIRED</span>`
+            : `<span style="background:rgba(34,197,94,0.2);color:#86efac;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;">${daysLeft}d left</span>`);
 
         return `
           <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;">
@@ -5021,6 +5446,27 @@
       }).join('');
     } catch (err) {
       container.innerHTML = `<p style="color:#fca5a5;font-size:0.84rem;">Failed to load galleries: ${err.message}</p>`;
+    }
+
+    if (ordersEl) {
+      try {
+        const oRes = await fetch('/api/gallery?action=print_order_list' + studioQs);
+        const oData = await oRes.json();
+        const orders = oData.orders || [];
+        if (orders.length === 0) {
+          ordersEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">No print lab orders yet.</p>`;
+        } else {
+          ordersEl.innerHTML = orders.map(o => `
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong style="color:#fff;">${o.orderId}</strong> • ${o.product} ×${o.qty} (<strong style="color:var(--gold)">RM ${o.total}</strong>)<br/>
+                <span style="color:var(--muted);">${o.buyerName} • ${o.address}</span>
+              </div>
+              <span style="background:rgba(34,197,94,0.16);color:#86efac;padding:3px 9px;border-radius:999px;font-weight:700;">${o.status}</span>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
     }
   }
 
@@ -5066,6 +5512,24 @@
     }
   }
 
+  async function cleanupOldGalleries() {
+    if (!confirm('Delete all expired galleries and galleries older than 90 days to free up your storage quota?')) return;
+    const ACTIVE_STUDIO_SLUG = (new URLSearchParams(window.location.search).get('studio') || '').trim().toLowerCase();
+    try {
+      const res = await fetch('/api/gallery?action=client_cleanup_old', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studioSlug: ACTIVE_STUDIO_SLUG, days: 90 })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Cleanup failed');
+      showToast(`🧹 Cleaned ${data.cleanedGalleries} old gallery(s), freed ${formatBytes(data.freedBytes)}!`);
+      loadClientGalleriesData();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
   async function deleteClientGallery(id) {
     if (!confirm(`Delete gallery ${id} and remove its photos from Cloudinary storage?`)) return;
     try {
@@ -5077,6 +5541,240 @@
     } catch (e) {
       alert(e.message);
     }
+  }
+
+  function applyAdminThemePreset(preset) {
+    const map = {
+      obsidian:   { bg: '#0a0a0a', text: '#e8e4df', accent: '#c9a96e' },
+      alabaster:  { bg: '#faf8f5', text: '#141210', accent: '#8c6d46' },
+      emerald:    { bg: '#0d1814', text: '#edf5f0', accent: '#52a87b' },
+      rose:       { bg: '#1a1014', text: '#f9edf1', accent: '#d4849a' },
+      sapphire:   { bg: '#0b1120', text: '#e2e8f0', accent: '#60a5fa' },
+      ivory:      { bg: '#ffffff', text: '#111111', accent: '#111111' },
+      terracotta: { bg: '#fdf6f0', text: '#2c1d16', accent: '#b45309' },
+      sage:       { bg: '#f3f6f2', text: '#1e2b22', accent: '#4d7c5b' },
+      burgundy:   { bg: '#1c0c10', text: '#f7ebee', accent: '#d99b66' },
+      slate:      { bg: '#141619', text: '#e5e7eb', accent: '#a1a1aa' },
+    };
+    const p = map[preset] || map.obsidian;
+    document.getElementById('spBgColor').value = p.bg;
+    document.getElementById('spTextColor').value = p.text;
+    document.getElementById('spColor').value = p.accent;
+  }
+
+  function openVisualWebsiteEditor() {
+    const slug = (window.__ACTIVE_STUDIO__ || new URLSearchParams(window.location.search).get('studio') || 'nizar-studio').trim().toLowerCase();
+    window.location.href = `/?studio=${encodeURIComponent(slug)}&edit=1`;
+  }
+
+  function previewCustomStudioSite() {
+    const slug = (new URLSearchParams(window.location.search).get('studio') || 'nizar-studio').trim().toLowerCase();
+    window.open(`/?studio=${encodeURIComponent(slug)}`, '_blank');
+  }
+
+  async function uploadAdminAsset(input, targetInputId, folder) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    const slug = window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || 'nizar-studio';
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        showToast('⏳ Uploading image…');
+        const res = await fetch('/api/upload-asset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl: reader.result, fileName: file.name, slug, folder })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed');
+        const el = document.getElementById(targetInputId);
+        if (el) el.value = data.url;
+        showToast('✅ Uploaded!');
+      } catch (e) {
+        alert('Upload error: ' + e.message);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveStudioProfileSettings(silent = false) {
+    const slug = (new URLSearchParams(window.location.search).get('studio') || 'nizar-studio').trim().toLowerCase();
+    const profile = {
+      studioName: document.getElementById('spName').value.trim(),
+      phone: document.getElementById('spPhone').value.trim(),
+      bankName: document.getElementById('spBank').value.trim(),
+      bankAccount: document.getElementById('spAccount').value.trim(),
+      qrUrl: document.getElementById('spQrUrl').value.trim(),
+      toyyibKey: document.getElementById('spToyyibKey').value.trim(),
+      toyyibCat: (document.getElementById('spToyyibCat')?.value || '').trim(),
+    };
+    const igRaw = (document.getElementById('spIgUrl')?.value || '').trim();
+    const igHandle = igRaw.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').split(/[?#/]/)[0].replace(/^@+/, '').trim();
+    const siteConfig = {
+      ...(window.__SAVED_SITE_CONFIG__ || {}),
+      studioName: profile.studioName,
+      whatsapp: profile.phone,
+      heroTitle: document.getElementById('spHeroTitle').value.trim(),
+      heroSubtitle: document.getElementById('spHeroSub').value.trim(),
+      heroImage: document.getElementById('spHeroImg').value.trim(),
+      themePreset: document.getElementById('spThemePreset')?.value || 'obsidian',
+      bgColor: document.getElementById('spBgColor')?.value || '#0a0a0a',
+      textColor: document.getElementById('spTextColor')?.value || '#e8e4df',
+      accentColor: document.getElementById('spColor').value,
+      customDomain: (document.getElementById('spCustomDomain')?.value || '').trim(),
+      instagramUrl: igRaw,
+      instagramHandle: igHandle || (window.__SAVED_SITE_CONFIG__?.instagramHandle || ''),
+      facebookUrl: (document.getElementById('spFbUrl')?.value || '').trim(),
+      tiktokUrl: (document.getElementById('spTiktokUrl')?.value || '').trim(),
+      logoUrl: (document.getElementById('spLogoUrl')?.value || '').trim(),
+      googleReviewUrl: (document.getElementById('spGoogleReviewUrl')?.value || '').trim(),
+      termsText: (document.getElementById('spTermsText')?.value || '').trim(),
+      bookingEnabled: !!document.getElementById('spBookingEnabled')?.checked,
+      addonsEnabled: !!document.getElementById('spAddonsEnabled')?.checked,
+      addonPrices: {
+        frame: Number(document.getElementById('spAddonFramePrice')?.value || 150),
+        album: Number(document.getElementById('spAddonAlbumPrice')?.value || 300),
+        ealbum: Number(document.getElementById('spAddonEAlbumPrice')?.value || 100),
+      },
+      showStudioBooking: !!document.getElementById('spShowStudio')?.checked,
+      showAiAdvisor: !!document.getElementById('spShowAi')?.checked,
+    };
+    window.__SAVED_SITE_CONFIG__ = siteConfig;
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'studio_profile', value: profile })
+      });
+      await fetch('/api/settings?action=site_customizer_save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, config: siteConfig })
+      });
+      if (!res.ok) throw new Error('Failed to save');
+      showToast(silent ? 'Auto-saved' : 'All settings saved!');
+    } catch (e) {
+      if (!silent) alert('Error: ' + e.message);
+    }
+  }
+
+  // Auto-save any changes inside System Settings automatically (1s debounce)
+  (function initSettingsAutoSave() {
+    const sec = document.getElementById('section-whatsapp');
+    if (!sec) return;
+    let timer = null;
+    const trigger = (e) => {
+      if (e.target && e.target.closest && e.target.closest('details')) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => saveStudioProfileSettings(true), 1000);
+    };
+    sec.addEventListener('input', trigger);
+    sec.addEventListener('change', trigger);
+  })();
+
+  /* ═══════════════════════════════════════════════════════════════
+     SAAS PRICING PACKAGES & STUDIOS MANAGER (PLATFORM OWNER)
+     ═══════════════════════════════════════════════════════════════ */
+  async function savePlatformToyyibpay() {
+    const secretKey = (document.getElementById('platformTpSecret')?.value || '').trim();
+    const categoryCode = (document.getElementById('platformTpCat')?.value || '').trim();
+    if (!secretKey || !categoryCode) return alert('Enter both ToyyibPay Secret Key and Category Code.');
+    const res = await fetch('/api/settings?action=platform_toyyibpay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secretKey, categoryCode })
+    });
+    if (res.ok) {
+      const st = document.getElementById('platformTpStatus');
+      if (st) st.textContent = '✅ Connected';
+      showToast('✅ Platform ToyyibPay saved! Live FPX checkout is now active.');
+    }
+  }
+
+  let adminSaasPackagesCache = {};
+
+  async function loadAdminSaasData() {
+    try {
+      const [pRes, tRes] = await Promise.all([
+        fetch('/api/settings?action=saas_packages'),
+        fetch('/api/settings?action=tenant_list')
+      ]);
+      const pData = await pRes.json();
+      const tData = await tRes.json();
+      adminSaasPackagesCache = pData.packages || {};
+
+      document.getElementById('adminSaasPkgGrid').innerHTML = Object.values(adminSaasPackagesCache).map(p => `
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;">
+          <div style="font-size:0.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Tier ID: ${p.id}</div>
+          <div class="field-group" style="margin-bottom:8px;"><label>Plan Name</label><input type="text" id="as_name_${p.id}" class="form-input" value="${p.name}"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field-group"><label>Price (RM/mo)</label><input type="number" id="as_rm_${p.id}" class="form-input" value="${p.priceRM}" min="0"/></div>
+            <div class="field-group"><label>Storage (GB)</label><input type="number" id="as_gb_${p.id}" class="form-input" value="${p.limitGB}" min="1" max="5000"/></div>
+          </div>
+        </div>
+      `).join('');
+
+      const tenants = tData.tenants || [];
+      const listEl = document.getElementById('adminSaasTenantsList');
+      if (tenants.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted);font-size:0.82rem;">No photographer studios signed up yet. Test signup at /saas.html</p>`;
+      } else {
+        listEl.innerHTML = tenants.map(t => `
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong style="color:#fff;">${t.studioName}</strong>
+              <span style="color:var(--gold);font-size:0.78rem;margin-left:6px;">?studio=${t.slug}</span>
+              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
+                ✉️ ${t.email} • ${t.planLabel} • Used: ${formatBytes(t.storageUsedBytes)} / ${formatBytes(t.storageLimitBytes)}
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select onchange="adminSwitchTenantPlan('${t.slug}', this.value)" class="form-input" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+                ${Object.values(adminSaasPackagesCache).map(p => `<option value="${p.id}" ${t.plan===p.id?'selected':''}>${p.name} (${p.limitGB} GB)</option>`).join('')}
+              </select>
+              <a class="btn-sm btn-sm-gold" href="/admin.html?studio=${encodeURIComponent(t.slug)}">Open Studio Admin</a>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (e) {
+      alert('Failed to load SaaS data: ' + e.message);
+    }
+  }
+
+  async function saveAdminSaasPackages() {
+    const updated = {};
+    for (const p of Object.values(adminSaasPackagesCache)) {
+      updated[p.id] = {
+        ...p,
+        name: document.getElementById('as_name_' + p.id).value.trim() || p.name,
+        priceRM: Math.max(0, Number(document.getElementById('as_rm_' + p.id).value) || 0),
+        limitGB: Math.max(1, Number(document.getElementById('as_gb_' + p.id).value) || p.limitGB),
+      };
+    }
+    const res = await fetch('/api/settings?action=saas_packages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ packages: updated })
+    });
+    if (res.ok) {
+      showToast('✅ SaaS Pricing Plans saved! Updated live on saas.html.');
+      loadAdminSaasData();
+    } else {
+      alert('Failed to save SaaS plans.');
+    }
+  }
+
+  async function adminSwitchTenantPlan(slug, planId) {
+    const res = await fetch('/api/settings?action=tenant_update_quota', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug, plan: planId })
+    });
+    const data = await res.json();
+    if (!res.ok) { alert(data.error || 'Failed'); loadAdminSaasData(); return; }
+    showToast(`✅ Switched ${slug} to ${data.tenant.planLabel}`);
+    loadAdminSaasData();
   }
 </script>
 

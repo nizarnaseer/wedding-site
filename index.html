@@ -2,6 +2,26 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8" />
+  <script>
+  (function() {
+    var sp = new URLSearchParams(window.location.search).get('studio');
+    if (!sp && window.location.hostname.endsWith('.localhost') && window.location.hostname.split('.').length === 2) {
+      sp = window.location.hostname.split('.')[0];
+    }
+    if (sp) {
+      window.__ACTIVE_STUDIO__ = sp.toLowerCase();
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        if (typeof input === 'string' && (input.indexOf('/api/settings') === 0 || input.indexOf('/api/gallery') === 0)) {
+          if (input.indexOf('studio=') === -1) {
+            input += (input.indexOf('?') === -1 ? '?' : '&') + 'studio=' + encodeURIComponent(window.__ACTIVE_STUDIO__);
+          }
+        }
+        return origFetch(input, init);
+      };
+    }
+  })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- ═══ PRIMARY SEO ═══ -->
@@ -253,7 +273,7 @@
   </div>
 
   <!-- ══════════ RAYA HAJI STICKY BANNER ══════════ -->
-  <div id="rayaPromoBanner">
+  <div id="rayaPromoBanner" style="display:none;">
     <!-- Close button -->
     <button class="raya-close-btn" onclick="collapseRayaBanner()" title="Close">✕</button>
     <div class="raya-promo-inner">
@@ -271,7 +291,7 @@
   </div>
 
   <!-- Mini pill shown after banner is closed -->
-  <div id="rayaMiniPill" onclick="expandRayaBanner()">
+  <div id="rayaMiniPill" onclick="expandRayaBanner()" style="display:none;">
     🌙 Studio Raya
   </div>
 
@@ -638,15 +658,15 @@
         <div class="contact-details">
           <div class="contact-item">
             <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="1.8"/><polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>hello@nizarnaseer.com</span>
+            <a class="contact-email-link" href="mailto:hello@nizarnaseer.com" style="color:inherit;text-decoration:none;">hello@nizarnaseer.com</a>
           </div>
           <div class="contact-item">
             <svg viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.6 11.17a19.79 19.79 0 01-3.07-8.67A2 2 0 012.51 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 9.91a16 16 0 006.06 6.06l1.27-.85a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>+60 12-345 6789</span>
+            <a class="contact-phone-link" href="https://wa.me/60123456789" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">+60 12-345 6789</a>
           </div>
           <div class="contact-item">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>Kuala Lumpur, Malaysia</span>
+            <span class="contact-location-text">Kuala Lumpur, Malaysia</span>
           </div>
         </div>
       </div>
@@ -1566,6 +1586,1472 @@
           e.preventDefault();
         }
       });
+    })();
+  </script>
+
+  <!-- Per-Studio Website Customizer Loader (?studio=<slug> OR Subdomain/Custom Domain) -->
+  <script>
+    (async function applyStudioCustomization() {
+      let slug = new URLSearchParams(window.location.search).get('studio');
+      if (!slug) {
+        try {
+          const rHost = await fetch(`/api/settings?action=resolve_host&host=${encodeURIComponent(window.location.hostname)}`);
+          if (rHost.ok) {
+            const hData = await rHost.json();
+            if (hData.slug) slug = hData.slug;
+          }
+        } catch (e) {}
+      }
+      if (!slug) return;
+      try {
+        const res = await fetch(`/api/settings?action=site_customizer_get&slug=${encodeURIComponent(slug)}`);
+        if (!res.ok) return;
+        const { config: c } = await res.json();
+        if (!c) return;
+        if (c.studioName) {
+          document.title = c.seoTitle || `${c.studioName} — Photography & Studio`;
+          document.querySelectorAll('.nav-logo, .footer-logo').forEach(el => {
+            if (c.logoUrl) {
+              el.innerHTML = `<img src="${c.logoUrl}" alt="${c.studioName}" style="height:36px;max-width:190px;object-fit:contain;vertical-align:middle;" />`;
+            } else {
+              el.textContent = c.studioName;
+            }
+          });
+        }
+        // Auto-grab SEO & GEO directly from the live website content
+        const autoTitle = c.seoTitle || (c.studioName ? `${c.studioName} — ${c.heroTitle || document.querySelector('#hero h1, .hero h1')?.textContent?.trim() || 'Photography & Studio'}` : '');
+        const autoDesc = c.seoDesc || c.heroSubtitle || c.bio || document.querySelector('#about p, #hero p')?.textContent?.trim() || '';
+        const autoOgImg = c.ogImage || c.heroImage || document.querySelector('#work img, #gallery img')?.src || '';
+        const contactItems = document.querySelectorAll('#contact .contact-item');
+        const autoGeoLoc = c.geoLocation || (contactItems[2]?.textContent?.trim() || '');
+
+        if (autoTitle) {
+          document.title = autoTitle;
+          const ogT = document.querySelector('meta[property="og:title"]');
+          if (ogT) ogT.content = autoTitle;
+          const twT = document.querySelector('meta[name="twitter:title"]');
+          if (twT) twT.content = autoTitle;
+        }
+        if (autoDesc) {
+          const md = document.querySelector('meta[name="description"]');
+          if (md) md.content = autoDesc;
+          const ogD = document.querySelector('meta[property="og:description"]');
+          if (ogD) ogD.content = autoDesc;
+          const twD = document.querySelector('meta[name="twitter:description"]');
+          if (twD) twD.content = autoDesc;
+        }
+        if (autoOgImg) {
+          const ogI = document.querySelector('meta[property="og:image"]');
+          if (ogI) ogI.content = autoOgImg;
+          const twI = document.querySelector('meta[name="twitter:image"]');
+          if (twI) twI.content = autoOgImg;
+        }
+        // Per-studio Favicon (uses faviconUrl -> logoUrl -> auto-generated SVG Monogram from Studio Name)
+        function makeMonogramFavicon(name, bgHex, acHex) {
+          const words = String(name || 'WC').trim().split(/\s+/).filter(Boolean);
+          const initials = (words.length >= 2 ? (words[0][0] + words[1][0]) : String(name || 'WC').slice(0, 2)).toUpperCase();
+          const bg = bgHex || '#0a0a0a';
+          const ac = acHex || '#c9a96e';
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg}"/><rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="${ac}" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="700" fill="${ac}">${initials}</text></svg>`;
+          return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        }
+        const favHref = c.faviconUrl || c.logoUrl || (slug !== 'nizar-studio' && c.studioName ? makeMonogramFavicon(c.studioName, c.bgColor, c.accentColor) : '');
+        if (favHref) {
+          document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(el => {
+            el.href = favHref;
+          });
+        }
+        // Per-studio Canonical URL, GEO SEO & JSON-LD LocalBusiness Schema
+        const canonicalHref = c.customDomain
+          ? `https://${c.customDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}/`
+          : (window.location.hostname.includes('localhost') ? window.location.origin + `/?studio=${encodeURIComponent(slug)}` : `https://${slug}.weddingclicks.us/`);
+        const canLink = document.querySelector('link[rel="canonical"]');
+        if (canLink) canLink.href = canonicalHref;
+        const ogUrlMeta = document.querySelector('meta[property="og:url"]');
+        if (ogUrlMeta) ogUrlMeta.content = canonicalHref;
+        const ogSiteMeta = document.querySelector('meta[property="og:site_name"]');
+        if (ogSiteMeta && c.studioName) ogSiteMeta.content = c.studioName;
+        if (autoGeoLoc) {
+          const gp = document.querySelector('meta[name="geo.placename"]');
+          if (gp) gp.content = autoGeoLoc;
+        }
+        if (c.geoRegion) {
+          const gr = document.querySelector('meta[name="geo.region"]');
+          if (gr) gr.content = c.geoRegion;
+        }
+        if (c.bgColor) {
+          const tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.content = c.bgColor;
+        }
+        if (slug !== 'nizar-studio' && c.studioName) {
+          const ldEl = document.querySelector('script[type="application/ld+json"]');
+          if (ldEl) {
+            ldEl.textContent = JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'PhotographyBusiness',
+              name: c.studioName,
+              url: canonicalHref,
+              logo: c.logoUrl || undefined,
+              image: c.ogImage || c.heroImage || undefined,
+              description: c.seoDesc || c.bio || `${c.studioName} — Wedding & Portrait Photography`,
+              address: c.geoLocation ? { '@type': 'PostalAddress', addressLocality: c.geoLocation, addressCountry: c.geoRegion || 'MY' } : undefined,
+              sameAs: [c.instagramUrl, c.facebookUrl, c.tiktokUrl].filter(Boolean)
+            });
+          }
+        }
+        const THEME_STYLES = {
+          obsidian:   { bg:'#0a0a0a', alt:'#11100e', card:'#141210', fg:'#e8e4df', muted:'#9e988e', ac:'#c9a96e', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'12px', btnRadius:'6px', border:'rgba(201,169,110,0.22)', shadow:'0 16px 40px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'transparent' },
+          alabaster:  { bg:'#faf8f5', alt:'#f2ede4', card:'#ffffff', fg:'#141210', muted:'#6b6359', ac:'#8c6d46', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'999px', border:'rgba(140,109,70,0.2)', shadow:'0 12px 32px rgba(90,70,40,0.08)', light:true, heroAlign:'center', navStyle:'light' },
+          emerald:    { bg:'#0d1814', alt:'#13241d', card:'#162b22', fg:'#edf5f0', muted:'#9ec2b0', ac:'#52a87b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(82,168,123,0.28)', shadow:'0 18px 42px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'dark' },
+          rose:       { bg:'#1a1014', alt:'#24161c', card:'#2a1a21', fg:'#f9edf1', muted:'#cfaeb9', ac:'#d4849a', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'24px', btnRadius:'999px', border:'rgba(212,132,154,0.28)', shadow:'0 18px 45px rgba(20,5,12,0.5)', light:false, heroAlign:'center', navStyle:'dark' },
+          sapphire:   { bg:'#0b1120', alt:'#111b33', card:'#15213d', fg:'#e2e8f0', muted:'#94a3b8', ac:'#60a5fa', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'6px', btnRadius:'4px', border:'rgba(96,165,250,0.25)', shadow:'0 14px 36px rgba(2,6,23,0.55)', light:false, heroAlign:'left', navStyle:'dark' },
+          ivory:      { bg:'#ffffff', alt:'#f7f7f7', card:'#ffffff', fg:'#111111', muted:'#666666', ac:'#111111', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'0px', btnRadius:'0px', border:'rgba(0,0,0,0.14)', shadow:'none', light:true, heroAlign:'center', navStyle:'light' },
+          terracotta: { bg:'#fdf6f0', alt:'#f5e8dc', card:'#fffaf5', fg:'#2c1d16', muted:'#7c5d4e', ac:'#b45309', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(180,83,9,0.22)', shadow:'0 12px 30px rgba(120,60,20,0.08)', light:true, heroAlign:'center', navStyle:'light' },
+          sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light' },
+          burgundy:   { bg:'#1c0c10', alt:'#281117', card:'#30141c', fg:'#f7ebee', muted:'#c9a8b0', ac:'#d99b66', hFont:"'Playfair Display', Georgia, serif", bFont:"Georgia, serif", radius:'8px', btnRadius:'2px', border:'rgba(217,155,102,0.32)', shadow:'0 20px 50px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark' },
+          slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark' },
+        };
+
+        function applyThemeColors(bg, fg, ac, presetKey) {
+          const t = THEME_STYLES[presetKey] || Object.values(THEME_STYLES).find(x => x.bg.toLowerCase() === String(bg || '').toLowerCase()) || THEME_STYLES.obsidian;
+          const useBg = bg || t.bg;
+          const useFg = fg || t.fg;
+          const useAc = ac || t.ac;
+          document.documentElement.style.setProperty('--gold', useAc);
+          document.documentElement.style.setProperty('--dark', useBg);
+          document.documentElement.style.setProperty('--dark-2', t.alt);
+          document.documentElement.style.setProperty('--dark-3', t.card);
+          document.documentElement.style.setProperty('--bg', useBg);
+          document.documentElement.style.setProperty('--surface', t.card);
+          document.documentElement.style.setProperty('--text', useFg);
+          document.documentElement.style.setProperty('--muted', t.muted);
+          document.documentElement.style.setProperty('--border', t.border);
+          document.body.style.background = useBg;
+          document.body.style.color = useFg;
+          document.body.style.fontFamily = t.bFont;
+          let st = document.getElementById('dynamicThemeStyle');
+          if (!st) {
+            st = document.createElement('style');
+            st.id = 'dynamicThemeStyle';
+            document.head.appendChild(st);
+          }
+          if ((!presetKey || presetKey === 'obsidian') && useBg.toLowerCase() === '#0a0a0a' && useAc.toLowerCase() === '#c9a96e') {
+            st.textContent = '';
+            return;
+          }
+          const btnText = t.light ? '#ffffff' : '#0a0a0a';
+          const inputBg = t.light ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.05)';
+          const heroBgGrad = t.light
+            ? `radial-gradient(circle at 50% 35%, ${t.alt} 0%, ${useBg} 75%)`
+            : `radial-gradient(circle at 50% 35%, ${t.alt} 0%, ${useBg} 80%)`;
+          st.textContent = `
+            html, body { background: ${useBg} !important; color: ${useFg} !important; font-family: ${t.bFont} !important; }
+            body > section, .section, .section-dark, #work, #about, #packages, #instagram, #contact, #reviews, #how-it-works {
+              background: ${useBg} !important;
+              color: ${useFg} !important;
+            }
+            body > section:nth-of-type(even), .section-dark {
+              background: ${t.alt} !important;
+            }
+            #hero, .hero {
+              background: ${useBg} !important;
+              text-align: ${t.heroAlign} !important;
+            }
+            #hero .hero-bg {
+              background: ${heroBgGrad} !important;
+            }
+            #hero .hero-mandala path, #hero .hero-mandala circle {
+              stroke: ${useAc} !important;
+              opacity: ${t.light ? '0.16' : '0.35'} !important;
+            }
+            #hero .hero-content {
+              text-align: ${t.heroAlign} !important;
+              ${t.heroAlign === 'left' ? 'margin-left: 6vw !important; margin-right: auto !important; max-width: 760px !important;' : ''}
+            }
+            #hero .hero-actions {
+              ${t.heroAlign === 'left' ? 'justify-content: flex-start !important;' : ''}
+            }
+            #navbar {
+              background: ${t.light ? 'rgba(255,255,255,0.92)' : 'rgba(10,10,10,0.82)'} !important;
+              backdrop-filter: blur(14px) !important;
+              border-bottom: 1px solid ${t.border} !important;
+            }
+            .nav-logo, .footer-logo, .nav-links a, h1, h2, h3, h4, .section-title, .pkg-name, .pkg-price {
+              color: ${useFg} !important;
+              font-family: ${t.hFont} !important;
+            }
+            .hero-sub, .section-header p, p, li, .contact-item, .review-text {
+              color: ${t.muted} !important;
+              font-family: ${t.bFont} !important;
+            }
+            h1, .hero h1 {
+              letter-spacing: ${presetKey === 'ivory' || presetKey === 'slate' ? '-0.03em' : '0.01em'} !important;
+              font-weight: ${presetKey === 'sapphire' || presetKey === 'slate' ? '700' : '300'} !important;
+              ${presetKey === 'ivory' || presetKey === 'sapphire' || presetKey === 'slate' ? 'font-size: clamp(2.4rem, 5.2vw, 4.3rem) !important; line-height: 1.12 !important;' : ''}
+            }
+            .section-label, .section-tag, .hero-eyebrow, em {
+              color: ${useAc} !important;
+            }
+            .pkg-card, .package-card, .review-card, .studio-banner, .step-card, .ve-custom-col, .gallery-item, .work-card, .testimonial-card {
+              background: ${t.card} !important;
+              border: 1px solid ${t.border} !important;
+              border-radius: ${t.radius} !important;
+              box-shadow: ${t.shadow} !important;
+              color: ${useFg} !important;
+            }
+            img { border-radius: ${presetKey === 'ivory' || presetKey === 'slate' ? '0px' : t.radius}; }
+            .btn-solid, .nav-cta, .pkg-btn {
+              background: ${useAc} !important;
+              color: ${btnText} !important;
+              border-color: ${useAc} !important;
+              border-radius: ${t.btnRadius} !important;
+            }
+            .btn-outline {
+              border-color: ${useAc} !important;
+              color: ${useFg} !important;
+              border-radius: ${t.btnRadius} !important;
+            }
+            #contact input, #contact textarea, .contact-form input, .contact-form textarea, body > section select {
+              background: ${inputBg} !important;
+              color: ${useFg} !important;
+              border: 1px solid ${t.border} !important;
+              border-radius: ${t.btnRadius} !important;
+            }
+            #veToolbar, #veToolbar button, #veToolbar select, #veToolbar a {
+              color: #ffffff !important;
+            }
+            #veToolbar select, #veToolbar button {
+              background: #222222 !important;
+              border-color: rgba(255,255,255,0.22) !important;
+            }
+            #veToolbar .ve-save {
+              background: #c9a96e !important;
+              color: #0a0a0a !important;
+            }
+            footer, footer.site-footer {
+              background: ${t.alt} !important;
+              color: ${useFg} !important;
+              border-top: 1px solid ${t.border} !important;
+            }
+          `;
+        }
+
+        if (slug !== 'nizar-studio' || (c.themePreset && c.themePreset !== 'obsidian')) {
+          const tPreset = THEME_STYLES[c.themePreset] || THEME_STYLES.obsidian;
+          const bg = c.bgColor || tPreset.bg;
+          const fg = c.textColor || tPreset.fg;
+          const ac = c.accentColor || tPreset.ac;
+          applyThemeColors(bg, fg, ac, c.themePreset || 'obsidian');
+          if (slug !== 'nizar-studio') {
+          // Replace Nizar's personal About & Footer text with the photographer's own studio info
+          const aboutTitle = document.querySelector('#about h2, #about .section-title');
+          if (aboutTitle) aboutTitle.textContent = `About ${c.studioName}`;
+          const aboutBio = document.querySelector('#about p');
+          if (aboutBio && c.bio) aboutBio.textContent = c.bio;
+          const footerCopy = document.querySelector('footer .footer-copy');
+          if (footerCopy) footerCopy.textContent = `© ${new Date().getFullYear()} ${c.studioName}. Powered by WeddingClicks.`;
+          if (c.studioName) {
+            document.querySelectorAll('.lightbox-watermark').forEach(el => { el.textContent = c.studioName; });
+            ['tcModal', 'tcInfoModal'].forEach(mid => {
+              const m = document.getElementById(mid);
+              if (!m) return;
+              m.innerHTML = m.innerHTML
+                .replace(/Nizar Naseer Studio/g, c.studioName)
+                .replace(/NIZAR NASEER STUDIO/g, c.studioName.toUpperCase());
+            });
+          }
+          }
+        } else if (c.accentColor) {
+          document.documentElement.style.setProperty('--gold', c.accentColor);
+        }
+        if (c.heroTitle) {
+          const h1 = document.querySelector('.hero h1, #hero h1');
+          if (h1) h1.textContent = c.heroTitle;
+        }
+        if (c.heroSubtitle) {
+          const sub = document.querySelector('.hero p, #hero p');
+          if (sub) sub.textContent = c.heroSubtitle;
+        }
+        if (c.heroImage) {
+          const hero = document.querySelector('.hero, #hero');
+          if (hero) hero.style.backgroundImage = `linear-gradient(rgba(10,10,12,0.55), rgba(10,10,12,0.85)), url('${c.heroImage}')`;
+        }
+        function applyHeroWheel(wheelType) {
+          const svg = document.querySelector('#hero .hero-mandala');
+          if (!svg) return;
+          svg.style.display = wheelType === 'none' ? 'none' : '';
+          if (wheelType === 'rings') {
+            svg.innerHTML = `
+              <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.25"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.25" stroke-dasharray="2 2"/>
+              <circle cx="50" cy="50" r="24" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.25"/>
+              <circle cx="50" cy="50" r="12" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.2"/>
+            `;
+          } else if (wheelType === 'diamond') {
+            svg.innerHTML = `
+              <polygon points="50,4 96,50 50,96 4,50" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.3"/>
+              <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.25"/>
+              <rect x="24" y="24" width="52" height="52" fill="none" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+            `;
+          } else if (wheelType === 'grid') {
+            svg.innerHTML = `
+              <line x1="25" y1="0" x2="25" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+              <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+              <line x1="75" y1="0" x2="75" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+              <line x1="0" y1="25" x2="100" y2="25" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+              <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+              <line x1="0" y1="75" x2="100" y2="75" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
+            `;
+          } else if (wheelType === 'compass') {
+            svg.innerHTML = `
+              <path d="M50 0 L55 45 L100 50 L55 55 L50 100 L45 55 L0 50 L45 45 Z" fill="none" stroke="rgba(201,169,110,0.14)" stroke-width="0.3"/>
+              <path d="M15 15 L46 46 L85 15 L54 54 L85 85 L54 54 L15 85 L46 54 Z" fill="none" stroke="rgba(201,169,110,0.08)" stroke-width="0.3"/>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(201,169,110,0.06)" stroke-width="0.2"/>
+              <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(201,169,110,0.06)" stroke-width="0.2"/>
+            `;
+          }
+        }
+        if (c.heroWheel) applyHeroWheel(c.heroWheel);
+        // Apply saved custom sections layout (Draft in ?edit=1 if present, else Published)
+        const isEditModeNow = new URLSearchParams(window.location.search).get('edit') === '1';
+        const activeLayoutHtml = isEditModeNow ? (c.draftSectionsHtml || c.customSectionsHtml) : c.customSectionsHtml;
+        if (activeLayoutHtml) {
+          const footerEl = document.querySelector('footer.site-footer');
+          if (footerEl) {
+            document.querySelectorAll('body > section').forEach(s => s.remove());
+            footerEl.insertAdjacentHTML('beforebegin', activeLayoutHtml);
+          }
+        }
+        if (!isEditModeNow) {
+          document.querySelectorAll('section[data-ve-hidden="1"]').forEach(s => { s.style.display = 'none'; });
+        }
+
+        function parseIgInput(raw) {
+          let v = String(raw || '').trim();
+          if (!v) return { handle: '', url: '' };
+          v = v.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '');
+          v = v.split(/[?#/]/)[0].replace(/^@+/, '').trim();
+          if (!v) return { handle: '', url: '' };
+          return { handle: v, url: `https://www.instagram.com/${v}/` };
+        }
+
+        function parseBeholdId(raw) {
+          let v = String(raw || '').trim();
+          if (!v) return '';
+          const m = v.match(/feeds\.behold\.so\/([A-Za-z0-9]+)/);
+          return m ? m[1] : v;
+        }
+
+        let activeIgHandle = c.instagramHandle || '';
+        let activeIgUrl = c.instagramUrl || '';
+        let activeBeholdId = c.beholdFeedId || '';
+
+        function applyInstagramConfig(rawInput, rawBeholdId) {
+          const parsed = parseIgInput(rawInput || (slug !== 'nizar-studio' ? slug : ''));
+          const beholdId = parseBeholdId(rawBeholdId);
+          if (parsed.handle) {
+            activeIgHandle = parsed.handle;
+            activeIgUrl = parsed.url;
+          }
+          activeBeholdId = beholdId;
+
+          const igSec = document.getElementById('instagram');
+          if (!igSec) return;
+
+          if (parsed.handle) {
+            // Auto-rename @handle & links in Instagram section & footer
+            const subLink = igSec.querySelector('p a');
+            if (subLink) {
+              subLink.href = parsed.url;
+              subLink.textContent = '@' + parsed.handle;
+            }
+            const pillBtn = igSec.querySelector('.section-header > a');
+            if (pillBtn) {
+              pillBtn.href = parsed.url;
+              const svg = pillBtn.querySelector('svg');
+              pillBtn.innerHTML = '';
+              if (svg) pillBtn.appendChild(svg);
+              pillBtn.appendChild(document.createTextNode(' @' + parsed.handle));
+            }
+            document.querySelectorAll('footer a[aria-label="Instagram"]').forEach(a => {
+              a.href = parsed.url;
+            });
+          }
+
+          const container = document.getElementById('behold-widget-container');
+          if (!container) return;
+
+          if (beholdId) {
+            container.innerHTML = `<behold-widget feed-id="${beholdId}"></behold-widget>`;
+            if (!document.querySelector('script[src*="behold.so/widget.js"]')) {
+              const s = document.createElement('script');
+              s.type = 'module';
+              s.src = 'https://w.behold.so/widget.js';
+              document.head.appendChild(s);
+            }
+          } else if (slug !== 'nizar-studio' || parsed.handle) {
+            // Never show @nizarnaseer_'s personal Behold feed on another studio's site
+            const targetUrl = parsed.url || 'https://www.instagram.com/';
+            const targetLabel = parsed.handle ? '@' + parsed.handle : 'Instagram';
+            const portfolioImgs = Array.from(document.querySelectorAll('#work img, #gallery img, .gallery-grid img, .masonry-grid img'))
+              .map(i => i.src).filter(Boolean).slice(0, 6);
+            const fallbackImgs = [
+              'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80',
+              'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80',
+              'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=600&q=80',
+              'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=600&q=80',
+              'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=600&q=80',
+              'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80'
+            ];
+            const existingGridImgs = Array.from(container.querySelectorAll('.wc-ig-tile img')).map(i => i.src).filter(Boolean);
+            const photos = existingGridImgs.length === 6 ? existingGridImgs : (portfolioImgs.length >= 6 ? portfolioImgs : [...portfolioImgs, ...fallbackImgs].slice(0, 6));
+            container.innerHTML = `
+              <div class="wc-ig-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+                ${photos.map((src, idx) => `
+                  <a class="wc-ig-tile" href="${targetUrl}" target="_blank" rel="noopener" style="position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:10px;border:1px solid rgba(201,169,110,0.2);">
+                    <img src="${src}" alt="${targetLabel} photo ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.35s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" />
+                  </a>
+                `).join('')}
+              </div>
+            `;
+          }
+        }
+        applyInstagramConfig(c.instagramUrl || c.instagramHandle, c.beholdFeedId);
+
+        function syncContactLinks() {
+          const items = document.querySelectorAll('#contact .contact-item');
+          if (items[0]) {
+            let el = items[0].querySelector('a, span');
+            if (el) {
+              if (el.tagName !== 'A') {
+                const a = document.createElement('a');
+                a.className = 'contact-email-link';
+                a.style.cssText = 'color:inherit;text-decoration:none;';
+                a.textContent = el.textContent;
+                el.replaceWith(a);
+                el = a;
+              }
+              const email = el.textContent.trim();
+              if (email) el.href = 'mailto:' + email;
+            }
+          }
+          if (items[1]) {
+            let el = items[1].querySelector('a, span');
+            if (el) {
+              if (el.tagName !== 'A') {
+                const a = document.createElement('a');
+                a.className = 'contact-phone-link';
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.style.cssText = 'color:inherit;text-decoration:none;';
+                a.textContent = el.textContent;
+                el.replaceWith(a);
+                el = a;
+              }
+              let digits = el.textContent.replace(/[^0-9]/g, '');
+              if (digits.startsWith('0')) digits = '60' + digits.slice(1);
+              if (digits) el.href = 'https://wa.me/' + digits;
+            }
+          }
+        }
+        syncContactLinks();
+
+        // Update Footer Social Links (Instagram, Facebook, TikTok)
+        function normalizeSocialUrl(raw, fallback) {
+          const v = String(raw || '').trim();
+          if (!v) return fallback;
+          return /^https?:\/\//i.test(v) ? v : ('https://' + v);
+        }
+        document.querySelectorAll('footer a[aria-label="Instagram"]').forEach(a => {
+          a.href = normalizeSocialUrl(c.instagramUrl || (activeIgHandle ? 'https://www.instagram.com/' + activeIgHandle + '/' : ''), a.href);
+          a.target = '_blank';
+          a.rel = 'noopener';
+        });
+        document.querySelectorAll('footer a[aria-label="Facebook"]').forEach(a => {
+          a.href = normalizeSocialUrl(c.facebookUrl, 'https://www.facebook.com/');
+          a.target = '_blank';
+          a.rel = 'noopener';
+        });
+        document.querySelectorAll('footer a[aria-label="TikTok"]').forEach(a => {
+          a.href = normalizeSocialUrl(c.tiktokUrl, slug === 'nizar-studio' ? a.href : 'https://www.tiktok.com/');
+          a.target = '_blank';
+          a.rel = 'noopener';
+        });
+
+        // Apply custom Terma & Syarat if saved in Settings
+        if (c.termsText && c.termsText.trim()) {
+          ['tcModal', 'tcInfoModal'].forEach(mid => {
+            const modal = document.getElementById(mid);
+            if (!modal) return;
+            const inner = mid === 'tcModal' ? modal.firstElementChild : modal;
+            if (!inner) return;
+            const headerDiv = inner.querySelector('div[style*="text-align:center"]');
+            Array.from(inner.children).forEach(ch => {
+              if (ch === headerDiv) return;
+              if (ch.tagName === 'LABEL' || ch.tagName === 'BUTTON' || ch.querySelector('button')) return;
+              ch.remove();
+            });
+            const customBox = document.createElement('div');
+            customBox.className = 'custom-terms-body';
+            customBox.style.cssText = 'white-space:pre-line;font-size:0.84rem;color:#ccc;line-height:1.9;margin:16px 0 24px;padding:18px;background:rgba(255,255,255,0.03);border:1px solid rgba(201,169,110,0.18);border-radius:12px;';
+            customBox.textContent = c.termsText.trim();
+            if (headerDiv) {
+              headerDiv.insertAdjacentElement('afterend', customBox);
+            } else {
+              inner.prepend(customBox);
+            }
+          });
+        }
+        if (c.fontFamily) {
+          document.body.style.fontFamily = c.fontFamily;
+        }
+        if (c.showStudioBooking === true) {
+          const rBanner = document.getElementById('rayaPromoBanner');
+          if (rBanner) rBanner.style.display = '';
+        } else {
+          const noRayaStyle = document.createElement('style');
+          noRayaStyle.textContent = '#rayaPromoBanner, #rayaMiniPill, [href="studio.html"] { display: none !important; }';
+          document.head.appendChild(noRayaStyle);
+        }
+        // Track live visitor page view & package clicks (skip when editing)
+        if (!isEditModeNow) {
+          fetch('/api/settings?action=analytics_track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, event: 'page_view' })
+          }).catch(() => {});
+          document.addEventListener('click', (ev) => {
+            if (ev.target && ev.target.closest && ev.target.closest('.pkg-btn, [onclick*="openBookingModal"]')) {
+              fetch('/api/settings?action=analytics_track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slug, event: 'package_click' })
+              }).catch(() => {});
+            }
+          });
+        }
+        if (c.addonsEnabled === false) {
+          document.querySelectorAll('.addons-section').forEach(el => { el.style.display = 'none'; });
+        } else if (c.addonPrices) {
+          const mapAddons = [
+            ['addonFrame', c.addonPrices.frame],
+            ['addonAlbum', c.addonPrices.album],
+            ['addonEAlbum', c.addonPrices.ealbum],
+          ];
+          mapAddons.forEach(([id, price]) => {
+            const card = document.getElementById(id);
+            if (!card || price === undefined) return;
+            const inp = card.querySelector('input[type="checkbox"]');
+            const pEl = card.querySelector('.addon-price');
+            if (inp) inp.value = String(price);
+            if (pEl) pEl.textContent = `+ RM ${price}`;
+          });
+        }
+
+        // Universal Cross-Device Responsive Guard (iPhone, Android, iPad, Laptop, PC)
+        (function injectResponsiveGuard() {
+          if (document.getElementById('wcResponsiveGuard')) return;
+          const rg = document.createElement('style');
+          rg.id = 'wcResponsiveGuard';
+          rg.textContent = `
+            *, *::before, *::after { box-sizing: border-box; }
+            html, body { max-width: 100%; overflow-x: hidden; }
+            body > section { max-width: 100%; overflow-x: hidden; }
+            img, video, iframe, behold-widget { max-width: 100%; }
+            [data-ve-id], h1, h2, h3, h4, p, a, span, li { overflow-wrap: break-word; word-wrap: break-word; }
+
+            /* iPhone & Android Phones (<= 640px) + Visual Builder Phone Preview */
+            @media (max-width: 640px) {
+              body > section { padding-left: 16px !important; padding-right: 16px !important; padding-top: 52px !important; padding-bottom: 52px !important; }
+              #hero { padding-top: 90px !important; padding-bottom: 60px !important; }
+              h1, .hero h1 { font-size: clamp(1.85rem, 8vw, 2.75rem) !important; line-height: 1.15 !important; }
+              h2, .section-title { font-size: clamp(1.45rem, 6.2vw, 2.1rem) !important; }
+              .wc-ig-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+              .contact-grid, .packages-grid, .addons-grid, .steps-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
+              .ve-custom-col { min-width: 0 !important; }
+              .hero-actions { flex-direction: column !important; align-items: stretch !important; width: 100% !important; max-width: 300px !important; margin-left: auto !important; margin-right: auto !important; }
+              .hero-actions a, .hero-actions button { width: 100% !important; text-align: center !important; justify-content: center !important; }
+              .nav-links, .nav-cta { display: none !important; }
+              .hamburger { display: flex !important; }
+              #veToolbar { max-width: 96vw !important; padding: 8px 10px !important; gap: 6px !important; }
+            }
+            html.ve-preview-phone body > section { padding-left: 16px !important; padding-right: 16px !important; padding-top: 52px !important; padding-bottom: 52px !important; }
+            html.ve-preview-phone #hero { padding-top: 90px !important; padding-bottom: 60px !important; }
+            html.ve-preview-phone h1, html.ve-preview-phone .hero h1 { font-size: 2rem !important; line-height: 1.15 !important; }
+            html.ve-preview-phone h2, html.ve-preview-phone .section-title { font-size: 1.55rem !important; }
+            html.ve-preview-phone .wc-ig-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+            html.ve-preview-phone .contact-grid, html.ve-preview-phone .packages-grid, html.ve-preview-phone .addons-grid, html.ve-preview-phone .steps-grid, html.ve-preview-phone [style*="grid-template-columns"] { grid-template-columns: 1fr !important; gap: 18px !important; }
+            html.ve-preview-phone .ve-custom-col { min-width: 0 !important; }
+            html.ve-preview-phone .hero-actions { flex-direction: column !important; align-items: stretch !important; width: 100% !important; max-width: 300px !important; margin-left: auto !important; margin-right: auto !important; }
+            html.ve-preview-phone .hero-actions a, html.ve-preview-phone .hero-actions button { width: 100% !important; text-align: center !important; justify-content: center !important; }
+            html.ve-preview-phone .nav-links, html.ve-preview-phone .nav-cta { display: none !important; }
+            html.ve-preview-phone .hamburger { display: flex !important; }
+
+            /* iPad & Android Tablets (641px - 1024px) + Visual Builder iPad Preview */
+            @media (min-width: 641px) and (max-width: 1024px) {
+              body > section { padding-left: 28px !important; padding-right: 28px !important; }
+              h1, .hero h1 { font-size: clamp(2.3rem, 5.5vw, 3.5rem) !important; }
+              .packages-grid { grid-template-columns: repeat(2, 1fr) !important; }
+              .wc-ig-grid { grid-template-columns: repeat(3, 1fr) !important; }
+              .contact-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
+            }
+            html.ve-preview-ipad body > section { padding-left: 28px !important; padding-right: 28px !important; }
+            html.ve-preview-ipad h1, html.ve-preview-ipad .hero h1 { font-size: 2.8rem !important; }
+            html.ve-preview-ipad .packages-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            html.ve-preview-ipad .wc-ig-grid { grid-template-columns: repeat(3, 1fr) !important; }
+            html.ve-preview-ipad .contact-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
+          `;
+          document.head.appendChild(rg);
+        })();
+        if (c.bookingEnabled === false) {
+          const noBookStyle = document.createElement('style');
+          noBookStyle.textContent = `
+            .nav-cta, #studio-banner, .studio-banner-wrap, #how-it-works,
+            [onclick*="openBookingModal"], [onclick*="openAiAdvisor"], [href="#packages"].btn-solid {
+              display: none !important;
+            }
+          `;
+          document.head.appendChild(noBookStyle);
+        }
+
+        // Apply any saved Visual Editor text & image overrides
+        const textEls = document.querySelectorAll('h1, h2, h3, h4, p, .nav-logo, .hero-eyebrow, .hero-sub, .section-tag, .btn-solid, .btn-outline, .nav-cta, .contact-item a, .contact-item span');
+        textEls.forEach((el, idx) => {
+          const vid = 've_t_' + idx;
+          el.setAttribute('data-ve-id', vid);
+          if (!c.customSectionsHtml && c.customTexts && c.customTexts[vid] !== undefined) {
+            el.innerHTML = c.customTexts[vid];
+          }
+        });
+        const imgEls = document.querySelectorAll('img');
+        imgEls.forEach((img, idx) => {
+          const iid = 've_i_' + idx;
+          img.setAttribute('data-ve-img', iid);
+          if (!c.customSectionsHtml && c.customImages && c.customImages[iid]) {
+            img.src = c.customImages[iid];
+          }
+        });
+
+        // Activate Full-Freedom Inline Visual Website Editor when ?edit=1
+        if (new URLSearchParams(window.location.search).get('edit') === '1') {
+          const veStyle = document.createElement('style');
+          veStyle.textContent = `
+            body > section { position: relative; transition: outline 0.15s; }
+            body > section:hover { outline: 1.5px dashed rgba(201,169,110,0.45); }
+            [data-ve-id] { transition: outline 0.15s; }
+            [data-ve-id]:hover { outline: 1.5px dashed #c9a96e !important; outline-offset: 3px; cursor: text; }
+            [data-ve-id]:focus { outline: 2px solid #c9a96e !important; outline-offset: 3px; background: rgba(201,169,110,0.08); border-radius: 4px; }
+            img[data-ve-img]:hover { outline: 2px dashed #4ade80 !important; cursor: pointer; filter: brightness(0.85); }
+            .ve-sec-controls { position: absolute; top: 14px; right: 18px; z-index: 900; display: flex; gap: 5px; background: rgba(20,18,16,0.92); border: 1px solid rgba(201,169,110,0.5); border-radius: 8px; padding: 4px 6px; opacity: 0; transition: opacity 0.15s; }
+            body > section:hover .ve-sec-controls { opacity: 1; }
+            .ve-sec-controls button { background: #262320; color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 5px; padding: 3px 8px; font-size: 0.7rem; cursor: pointer; font-family: 'Inter', sans-serif; }
+            .ve-sec-controls button:hover { border-color: #c9a96e; color: #c9a96e; }
+            .ve-sec-controls .ve-del { background: #7f1d1d; border-color: #ef4444; }
+            .ve-card-ctrl { position: absolute; top: 8px; right: 8px; z-index: 20; display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+            .step-card:hover .ve-card-ctrl, .ve-custom-col:hover .ve-card-ctrl { opacity: 1; }
+            .ve-card-ctrl button { background: rgba(20,18,16,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; padding: 2px 7px; font-size: 0.68rem; cursor: pointer; }
+            .package-card, .pkg-card, #rayaPromoBanner { position: relative; }
+            .package-card .ve-pkg-lock, .pkg-card .ve-pkg-lock, #rayaPromoBanner .ve-pkg-lock { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 910; background: rgba(20,18,16,0.95); color: #c9a96e; border: 1px solid #c9a96e; border-radius: 999px; padding: 9px 18px; font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 25px rgba(0,0,0,0.65); }
+            .package-card:hover .ve-pkg-lock, .pkg-card:hover .ve-pkg-lock, #rayaPromoBanner:hover .ve-pkg-lock { display: inline-flex; align-items: center; gap: 6px; }
+            #veToolbar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 999999; background: #141210; color: #fff; border: 1px solid #c9a96e; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; box-shadow: 0 18px 45px rgba(0,0,0,0.65); font-family: 'Inter', sans-serif; font-size: 0.8rem; max-width: 96vw; }
+            #veToolbar button, #veToolbar a, #veToolbar select { padding: 6px 10px; border-radius: 7px; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); background: #222; color: #fff; }
+            #veToolbar .ve-save { background: #c9a96e; color: #0a0a0a; border-color: #c9a96e; }
+            .ve-add-between { position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); z-index: 930; display: flex; flex-direction: column; align-items: center; }
+            .ve-plus-btn { display: inline-flex; align-items: center; gap: 5px; background: #141210; color: #c9a96e; border: 1.5px solid #c9a96e; border-radius: 999px; padding: 4px 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,0.55); transition: transform 0.15s, background 0.15s; }
+            .ve-plus-btn:hover { background: #c9a96e; color: #0a0a0a; transform: scale(1.06); }
+            .ve-block-menu { display: none; position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); width: 320px; background: #181512; border: 1px solid rgba(201,169,110,0.55); border-radius: 12px; padding: 10px; box-shadow: 0 18px 45px rgba(0,0,0,0.75); z-index: 940; grid-template-columns: repeat(2, 1fr); gap: 6px; font-family: 'Inter', sans-serif; }
+            .ve-block-menu.open { display: grid; }
+            .ve-block-menu button { background: #24201c; color: #e8e4df; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 8px 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 6px; }
+            .ve-block-menu button:hover { border-color: #c9a96e; color: #c9a96e; background: #2c2620; }
+            section[data-ve-hidden="1"] { opacity: 0.35 !important; filter: grayscale(0.85); outline: 1.5px dashed #f59e0b !important; }
+          `;
+          document.head.appendChild(veStyle);
+
+          function makeEditableNode(root) {
+            root.querySelectorAll('h1, h2, h3, h4, p, .nav-logo, .hero-eyebrow, .hero-sub, .section-tag, .btn-solid, .btn-outline, .nav-cta, .nav-links a, li, .contact-item a, .contact-item span').forEach(el => {
+              if (el.closest('.package-card, .packages-grid, .pkg-card, .pkg-grid, #rayaPromoBanner, #rayaMiniPill, #rayaGreetingModal')) return;
+              el.setAttribute('data-ve-id', el.getAttribute('data-ve-id') || ('ve_' + Math.random().toString(36).slice(2, 7)));
+              el.setAttribute('contenteditable', 'true');
+              el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); };
+              if (el.closest('.contact-item')) {
+                el.addEventListener('input', syncContactLinks);
+                el.addEventListener('blur', syncContactLinks);
+              }
+            });
+            root.querySelectorAll('img').forEach(img => {
+              if (img.closest('.package-card, .packages-grid, .pkg-card, .pkg-grid, #rayaPromoBanner, #rayaMiniPill, #rayaGreetingModal, .nav-logo, .footer-logo')) return;
+              img.setAttribute('data-ve-img', img.getAttribute('data-ve-img') || ('vei_' + Math.random().toString(36).slice(2, 7)));
+              img.title = 'Click to upload photo or paste URL';
+              img.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openVeImagePicker(img);
+              };
+            });
+          }
+
+          function openVeImagePicker(targetImg) {
+            let m = document.getElementById('veImgPickerModal');
+            if (m) m.remove();
+            m = document.createElement('div');
+            m.id = 'veImgPickerModal';
+            m.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+            m.innerHTML = `
+              <div style="width:min(420px,92vw);background:#181512;border:1px solid #c9a96e;border-radius:14px;padding:22px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.75);">
+                <h3 style="margin:0 0 12px;font-size:1rem;color:#c9a96e;">Change Image</h3>
+                <label style="display:block;padding:14px;border:1.5px dashed rgba(201,169,110,0.55);border-radius:10px;text-align:center;cursor:pointer;margin-bottom:14px;background:rgba(201,169,110,0.06);">
+                  <div style="font-size:0.85rem;font-weight:700;color:#c9a96e;">Upload Photo From Laptop</div>
+                  <div style="font-size:0.72rem;color:#a8a29e;margin-top:4px;">JPG, PNG, WEBP (up to 10 MB)</div>
+                  <input type="file" id="veImgFileInp" accept="image/*" style="display:none;" />
+                </label>
+                <div style="font-size:0.74rem;color:#a8a29e;margin-bottom:6px;">Or paste Image URL:</div>
+                <input type="url" id="veImgUrlInp" value="${targetImg.src}" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f0d0b;color:#fff;font-size:0.82rem;margin-bottom:14px;" />
+                <div id="veImgUploadStatus" style="font-size:0.75rem;color:#c9a96e;margin-bottom:10px;display:none;"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <button type="button" id="veImgCancelBtn" style="padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#24201c;color:#fff;cursor:pointer;font-size:0.8rem;">Cancel</button>
+                  <button type="button" id="veImgApplyBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#c9a96e;color:#0a0a0a;font-weight:700;cursor:pointer;font-size:0.8rem;">Apply URL</button>
+                </div>
+              </div>
+            `;
+            document.body.appendChild(m);
+            m.querySelector('#veImgCancelBtn').onclick = () => m.remove();
+            m.querySelector('#veImgApplyBtn').onclick = () => {
+              const val = m.querySelector('#veImgUrlInp').value.trim();
+              if (val) targetImg.src = val;
+              m.remove();
+            };
+            m.querySelector('#veImgFileInp').onchange = (ev) => {
+              const file = ev.target.files?.[0];
+              if (!file) return;
+              const statusEl = m.querySelector('#veImgUploadStatus');
+              statusEl.style.display = 'block';
+              statusEl.textContent = '⏳ Uploading photo…';
+              const reader = new FileReader();
+              reader.onload = async () => {
+                try {
+                  const res = await fetch('/api/upload-asset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dataUrl: reader.result, fileName: file.name, slug, folder: 'website' })
+                  });
+                  const data = await res.json();
+                  if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed');
+                  targetImg.src = data.url;
+                  m.remove();
+                } catch (err) {
+                  statusEl.textContent = '❌ ' + err.message;
+                }
+              };
+              reader.readAsDataURL(file);
+            };
+          }
+
+          function attachSectionControls(sec) {
+            if (!sec.querySelector('.ve-sec-controls')) {
+              const isHidden = sec.getAttribute('data-ve-hidden') === '1';
+              const ctrl = document.createElement('div');
+              ctrl.className = 've-sec-controls';
+              ctrl.innerHTML = `
+                <button type="button" title="Move Up" onclick="veMoveSec(this, -1)">↑</button>
+                <button type="button" title="Move Down" onclick="veMoveSec(this, 1)">↓</button>
+                <button type="button" title="Section Background &amp; Overlay" onclick="veOpenSecBgModal(this)">BG / Overlay</button>
+                <button type="button" title="Hide or Show Section" onclick="veToggleHideSec(this)">${isHidden ? 'Show' : 'Hide'}</button>
+                <button type="button" title="Duplicate Section" onclick="veDupSec(this)">+ Duplicate</button>
+                <button type="button" class="ve-del" title="Delete Section" onclick="veDelSec(this)">✕ Delete</button>
+              `;
+              sec.appendChild(ctrl);
+            }
+            if (!sec.querySelector('.ve-add-between')) {
+              const addWrap = document.createElement('div');
+              addWrap.className = 've-add-between';
+              addWrap.innerHTML = `
+                <button type="button" class="ve-plus-btn" title="Add Column, Image, or Block here">+ Add Block</button>
+                <div class="ve-block-menu">
+                  <button type="button" data-btype="story">🖼 Text + Image</button>
+                  <button type="button" data-btype="gallery">📷 3-Photo Grid</button>
+                  <button type="button" data-btype="two_col">🏛 2-Column Split</button>
+                  <button type="button" data-btype="columns">🗂 3-Column Cards</button>
+                  <button type="button" data-btype="banner">🌅 Full Image</button>
+                  <button type="button" data-btype="text">📝 Heading + Text</button>
+                  <button type="button" data-btype="cta">✨ Booking Banner</button>
+                  <button type="button" data-btype="spacer">➖ Spacer / Line</button>
+                </div>
+              `;
+              const plusBtn = addWrap.querySelector('.ve-plus-btn');
+              const menu = addWrap.querySelector('.ve-block-menu');
+              plusBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.ve-block-menu.open').forEach(m => { if (m !== menu) m.classList.remove('open'); });
+                menu.classList.toggle('open');
+              });
+              menu.querySelectorAll('button[data-btype]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  menu.classList.remove('open');
+                  window.veInsertBlockAfter(sec, btn.getAttribute('data-btype'));
+                });
+              });
+              sec.appendChild(addWrap);
+            }
+          }
+
+          window.veInsertBlockAfter = (targetSec, type) => {
+            const newSec = document.createElement('section');
+            newSec.className = 'section';
+            newSec.style.padding = type === 'spacer' ? '26px 24px' : '64px 24px';
+            if (type === 'story') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80" style="width:100%;height:320px;object-fit:cover;border-radius:12px;"/><div><p class="section-tag" style="color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Our Story</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.4rem;margin:8px 0 14px;">Crafted With Soul</h2><p style="opacity:0.82;line-height:1.7;">Click to edit this text or click the image on the left to paste your own photo URL.</p></div></div>`;
+            } else if (type === 'gallery') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;text-align:center;margin-bottom:24px;">Featured Moments</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;"><div class="ve-custom-col"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=700&q=80" style="width:100%;height:260px;object-fit:cover;border-radius:10px;"/></div><div class="ve-custom-col"><img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=700&q=80" style="width:100%;height:260px;object-fit:cover;border-radius:10px;"/></div><div class="ve-custom-col"><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=700&q=80" style="width:100%;height:260px;object-fit:cover;border-radius:10px;"/></div></div></div>`;
+            } else if (type === 'two_col') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;"><div class="ve-custom-col" style="padding:28px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;"><h3>Column One</h3><p style="opacity:0.8;margin-top:8px;line-height:1.7;">Click here to edit your first column text.</p></div><div class="ve-custom-col" style="padding:28px;border:1px solid rgba(255,255,255,0.14);border-radius:12px;"><h3>Column Two</h3><p style="opacity:0.8;margin-top:8px;line-height:1.7;">Click here to edit your second column text.</p></div></div>`;
+            } else if (type === 'columns') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;text-align:center;margin-bottom:28px;">Why Couples Choose Us</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;"><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Editorial Storytelling</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Fast 30-Day Delivery</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Full-Res Galleries</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div></div></div>`;
+            } else if (type === 'banner') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&q=80" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px;"/></div>`;
+            } else if (type === 'text') {
+              newSec.innerHTML = `<div style="max-width:820px;margin:0 auto;text-align:center;"><p class="section-tag" style="color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Note</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin:8px 0 12px;">Custom Section Title</h2><p style="opacity:0.82;line-height:1.8;">Click anywhere on this paragraph to write your own message, FAQ, or studio announcement.</p></div>`;
+            } else if (type === 'spacer') {
+              newSec.innerHTML = `<div style="max-width:900px;margin:0 auto;"><hr style="border:none;border-top:1px solid rgba(201,169,110,0.28);"/></div>`;
+            } else {
+              newSec.innerHTML = `<div style="max-width:800px;margin:0 auto;text-align:center;padding:36px;border:1px solid rgba(201,169,110,0.35);border-radius:16px;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin-bottom:10px;">Ready to Reserve Your Date?</h2><p style="opacity:0.8;margin-bottom:20px;">Limited slots available for this season.</p><a href="#packages" class="btn-solid">Book Your Session</a></div>`;
+            }
+            targetSec.insertAdjacentElement('afterend', newSec);
+            makeEditableNode(newSec);
+            attachSectionControls(newSec);
+            newSec.querySelectorAll('.ve-custom-col').forEach(attachCardControls);
+            newSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+
+          document.addEventListener('click', () => {
+            document.querySelectorAll('.ve-block-menu.open').forEach(m => m.classList.remove('open'));
+          });
+
+          function attachCardControls(card) {
+            if (card.querySelector('.ve-card-ctrl')) return;
+            card.style.position = 'relative';
+            const ctrl = document.createElement('div');
+            ctrl.className = 've-card-ctrl';
+            ctrl.innerHTML = `
+              <button type="button" onclick="veDupCard(this)">+ Row/Card</button>
+              <button type="button" style="background:#7f1d1d;" onclick="this.closest('.pkg-card, .step-card, .ve-custom-col').remove()">✕</button>
+            `;
+            card.appendChild(ctrl);
+          }
+
+          window.veToggleHideSec = (btn) => {
+            const sec = btn.closest('section');
+            if (!sec) return;
+            const willHide = sec.getAttribute('data-ve-hidden') !== '1';
+            if (willHide) {
+              sec.setAttribute('data-ve-hidden', '1');
+              btn.textContent = 'Show';
+            } else {
+              sec.removeAttribute('data-ve-hidden');
+              btn.textContent = 'Hide';
+            }
+            scheduleVeAutoSave();
+          };
+
+          window.veOpenSecBgModal = (btn) => {
+            const sec = btn.closest('section');
+            if (!sec) return;
+            let m = document.getElementById('veSecBgModal');
+            if (m) m.remove();
+            const curImg = sec.getAttribute('data-ve-bg-img') || '';
+            const curDark = sec.getAttribute('data-ve-bg-dark') || '55';
+            m = document.createElement('div');
+            m.id = 'veSecBgModal';
+            m.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+            m.innerHTML = `
+              <div style="width:min(420px,92vw);background:#181512;border:1px solid #c9a96e;border-radius:14px;padding:22px;color:#fff;">
+                <h3 style="margin:0 0 12px;font-size:1rem;color:#c9a96e;">Section Background &amp; Overlay</h3>
+                <label style="display:block;padding:12px;border:1.5px dashed rgba(201,169,110,0.55);border-radius:10px;text-align:center;cursor:pointer;margin-bottom:12px;background:rgba(201,169,110,0.06);">
+                  <div style="font-size:0.82rem;font-weight:700;color:#c9a96e;">Upload Background Image</div>
+                  <input type="file" id="veSecBgFile" accept="image/*" style="display:none;"/>
+                </label>
+                <input type="url" id="veSecBgUrl" value="${curImg}" placeholder="Or paste Background Image URL..." style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0f0d0b;color:#fff;font-size:0.8rem;margin-bottom:12px;"/>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#a8a29e;margin-bottom:4px;">
+                  <span>Overlay Darkness</span><strong id="veSecDarkVal" style="color:#c9a96e;">${curDark}%</strong>
+                </div>
+                <input type="range" id="veSecDarkRange" min="0" max="90" value="${curDark}" style="width:100%;margin-bottom:14px;accent-color:#c9a96e;"/>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <button type="button" id="veSecBgClear" style="padding:7px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;cursor:pointer;font-size:0.78rem;">Clear BG</button>
+                  <button type="button" id="veSecBgClose" style="padding:7px 12px;border-radius:8px;border:1px solid #444;background:#222;color:#fff;cursor:pointer;font-size:0.78rem;">Cancel</button>
+                  <button type="button" id="veSecBgApply" style="padding:7px 14px;border-radius:8px;border:none;background:#c9a96e;color:#000;font-weight:700;cursor:pointer;font-size:0.78rem;">Apply</button>
+                </div>
+              </div>
+            `;
+            document.body.appendChild(m);
+            const applyBg = (url, darkPct) => {
+              if (url) {
+                const alpha = (Number(darkPct) / 100).toFixed(2);
+                sec.setAttribute('data-ve-bg-img', url);
+                sec.setAttribute('data-ve-bg-dark', String(darkPct));
+                sec.style.setProperty('background-image', `linear-gradient(rgba(10,10,10,${alpha}), rgba(10,10,10,${alpha})), url('${url}')`, 'important');
+                sec.style.setProperty('background-size', 'cover', 'important');
+                sec.style.setProperty('background-position', 'center', 'important');
+              } else {
+                sec.removeAttribute('data-ve-bg-img');
+                sec.removeAttribute('data-ve-bg-dark');
+                sec.style.removeProperty('background-image');
+              }
+              scheduleVeAutoSave();
+            };
+            m.querySelector('#veSecDarkRange').oninput = (e) => {
+              m.querySelector('#veSecDarkVal').textContent = e.target.value + '%';
+              const u = m.querySelector('#veSecBgUrl').value.trim();
+              if (u) applyBg(u, e.target.value);
+            };
+            m.querySelector('#veSecBgClear').onclick = () => { applyBg('', 55); m.remove(); };
+            m.querySelector('#veSecBgClose').onclick = () => m.remove();
+            m.querySelector('#veSecBgApply').onclick = () => {
+              applyBg(m.querySelector('#veSecBgUrl').value.trim(), m.querySelector('#veSecDarkRange').value);
+              m.remove();
+            };
+            m.querySelector('#veSecBgFile').onchange = (ev) => {
+              const file = ev.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = async () => {
+                const r = await fetch('/api/upload-asset', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ dataUrl: reader.result, fileName: file.name, slug, folder: 'section-bg' })
+                });
+                const d = await r.json();
+                if (d.url) {
+                  m.querySelector('#veSecBgUrl').value = d.url;
+                  applyBg(d.url, m.querySelector('#veSecDarkRange').value);
+                }
+              };
+              reader.readAsDataURL(file);
+            };
+          };
+
+          window.veMoveSec = (btn, dir) => {
+            const sec = btn.closest('section');
+            if (dir < 0 && sec.previousElementSibling && sec.previousElementSibling.tagName === 'SECTION') {
+              sec.parentNode.insertBefore(sec, sec.previousElementSibling);
+            } else if (dir > 0 && sec.nextElementSibling && sec.nextElementSibling.tagName === 'SECTION') {
+              sec.parentNode.insertBefore(sec.nextElementSibling, sec);
+            }
+          };
+          window.veDupSec = (btn) => {
+            const sec = btn.closest('section');
+            const clone = sec.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('.ve-sec-controls, .ve-card-ctrl, .ve-add-between').forEach(x => x.remove());
+            sec.insertAdjacentElement('afterend', clone);
+            makeEditableNode(clone);
+            attachSectionControls(clone);
+            clone.querySelectorAll('.pkg-card, .step-card, .ve-custom-col').forEach(attachCardControls);
+          };
+          window.veDelSec = (btn) => {
+            if (confirm('Delete this entire section from your website?')) {
+              btn.closest('section').remove();
+            }
+          };
+          window.veDupCard = (btn) => {
+            const card = btn.closest('.pkg-card, .step-card, .ve-custom-col');
+            const clone = card.cloneNode(true);
+            clone.querySelectorAll('.ve-card-ctrl').forEach(x => x.remove());
+            card.insertAdjacentElement('afterend', clone);
+            makeEditableNode(clone);
+            attachCardControls(clone);
+          };
+
+          makeEditableNode(document);
+          document.querySelectorAll('body > section').forEach(attachSectionControls);
+          document.querySelectorAll('.step-card, .ve-custom-col').forEach(attachCardControls);
+          function attachPackageLockPills() {
+            document.querySelectorAll('.package-card, .pkg-card').forEach(card => {
+              card.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+              if (card.querySelector('.ve-pkg-lock')) return;
+              const lockLink = document.createElement('a');
+              lockLink.className = 've-pkg-lock';
+              lockLink.href = `/admin.html?studio=${encodeURIComponent(slug)}`;
+              lockLink.textContent = 'Edit Package in Admin Center →';
+              card.appendChild(lockLink);
+            });
+            const rayaBanner = document.getElementById('rayaPromoBanner');
+            if (rayaBanner) {
+              rayaBanner.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+              if (!rayaBanner.querySelector('.ve-pkg-lock')) {
+                const rayaLock = document.createElement('a');
+                rayaLock.className = 've-pkg-lock';
+                rayaLock.href = `/admin.html?studio=${encodeURIComponent(slug)}`;
+                rayaLock.textContent = 'Edit Studio Raya in Admin Settings →';
+                rayaBanner.appendChild(rayaLock);
+              }
+            }
+          }
+          attachPackageLockPills();
+          setTimeout(attachPackageLockPills, 900);
+
+          // Instagram URL & Feed Connect Bar inside #instagram (Edit Mode only)
+          function attachInstagramEditorBar() {
+            const igSec = document.getElementById('instagram');
+            const container = document.getElementById('behold-widget-container');
+            if (!igSec || !container || igSec.querySelector('.ve-ig-bar')) return;
+            const bar = document.createElement('div');
+            bar.className = 've-ig-bar';
+            bar.style.cssText = 'margin:0 auto 22px;max-width:760px;background:rgba(20,18,16,0.92);border:1px solid rgba(201,169,110,0.45);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+            bar.innerHTML = `
+              <input id="veIgUrlInput" type="text" placeholder="Paste Instagram URL (e.g. https://instagram.com/yourstudio)" value="${activeIgUrl || (activeIgHandle ? 'https://www.instagram.com/' + activeIgHandle + '/' : '')}" style="flex:1 1 260px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1b1917;color:#fff;font-size:0.8rem;" />
+              <input id="veBeholdInput" type="text" placeholder="Optional: Behold.so Feed ID for live IG sync" value="${activeBeholdId || ''}" style="flex:1 1 200px;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1b1917;color:#fff;font-size:0.8rem;" />
+              <button type="button" id="veIgApplyBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#c9a96e;color:#0a0a0a;font-weight:600;font-size:0.8rem;cursor:pointer;">Apply Instagram</button>
+              <div style="width:100%;text-align:center;font-size:0.72rem;color:#a8a29e;">Pasting your Instagram URL auto-renames @handle & links. Leave Behold ID blank to show your portfolio grid (click any photo to swap) or connect a free feed at behold.so.</div>
+            `;
+            container.parentNode.insertBefore(bar, container);
+            bar.querySelector('#veIgApplyBtn').addEventListener('click', () => {
+              const urlVal = bar.querySelector('#veIgUrlInput').value;
+              const beholdVal = bar.querySelector('#veBeholdInput').value;
+              applyInstagramConfig(urlVal, beholdVal);
+              makeEditableNode(container);
+            });
+          }
+          attachInstagramEditorBar();
+
+          const VE_THEMES = {
+            obsidian:   { name: '1. Obsidian Gold',      bg: '#0a0a0a', text: '#e8e4df', accent: '#c9a96e', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=160&q=70' },
+            alabaster:  { name: '2. Alabaster Bronze',   bg: '#faf8f5', text: '#141210', accent: '#8c6d46', img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=160&q=70' },
+            emerald:    { name: '3. Emerald Forest',     bg: '#0d1814', text: '#edf5f0', accent: '#52a87b', img: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=160&q=70' },
+            rose:       { name: '4. Rose Editorial',     bg: '#1a1014', text: '#f9edf1', accent: '#d4849a', img: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=160&q=70' },
+            sapphire:   { name: '5. Midnight Sapphire',  bg: '#0b1120', text: '#e2e8f0', accent: '#60a5fa', img: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=160&q=70' },
+            ivory:      { name: '6. Ivory Minimal',      bg: '#ffffff', text: '#111111', accent: '#111111', img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=160&q=70' },
+            terracotta: { name: '7. Terracotta Warmth',  bg: '#fdf6f0', text: '#2c1d16', accent: '#b45309', img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=160&q=70' },
+            sage:       { name: '8. Sage Garden',        bg: '#f3f6f2', text: '#1e2b22', accent: '#4d7c5b', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=160&q=70' },
+            burgundy:   { name: '9. Burgundy Velvet',    bg: '#1c0c10', text: '#f7ebee', accent: '#d99b66', img: 'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=160&q=70' },
+            slate:      { name: '10. Slate Monochrome',  bg: '#141619', text: '#e5e7eb', accent: '#a1a1aa', img: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=160&q=70' },
+          };
+
+          // Top-of-Website Theme Gallery Bar (10 Themes with Example Image Preview beside each)
+          const topThemeBar = document.createElement('div');
+          topThemeBar.id = 'veTopThemeBar';
+          topThemeBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999998;background:rgba(16,14,12,0.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,169,110,0.45);padding:8px 14px;font-family:Inter,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,0.5);';
+          topThemeBar.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+              <span style="font-size:0.75rem;font-weight:700;color:#c9a96e;letter-spacing:1px;text-transform:uppercase;">Choose Website Theme (10 Styles)</span>
+              <button type="button" id="veToggleTopThemes" style="background:#262320;color:#e8e4df;border:1px solid rgba(201,169,110,0.4);border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;">▲ Hide Themes</button>
+            </div>
+            <div id="veTopThemeStrip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+              ${Object.entries(VE_THEMES).map(([key, t]) => `
+                <button type="button" class="ve-theme-pill" data-theme-key="${key}" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:9px;background:${t.bg};color:${t.text};border:2px solid ${c.themePreset === key ? t.accent : 'rgba(255,255,255,0.18)'};cursor:pointer;text-align:left;transition:transform 0.15s,border-color 0.15s;">
+                  <img src="${t.img}" alt="${t.name}" style="width:42px;height:32px;object-fit:cover;border-radius:6px;border:1.5px solid ${t.accent};flex-shrink:0;" />
+                  <div style="line-height:1.2;">
+                    <div style="font-size:0.72rem;font-weight:700;white-space:nowrap;">${t.name}</div>
+                    <div style="display:flex;align-items:center;gap:4px;margin-top:2px;">
+                      <span style="width:9px;height:9px;border-radius:50%;background:${t.accent};display:inline-block;"></span>
+                      <span style="font-size:0.62rem;opacity:0.75;">Preview</span>
+                    </div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          document.body.appendChild(topThemeBar);
+
+          const toggleTopBtn = document.getElementById('veToggleTopThemes');
+          const topStrip = document.getElementById('veTopThemeStrip');
+          toggleTopBtn.addEventListener('click', () => {
+            const hidden = topStrip.style.display === 'none';
+            topStrip.style.display = hidden ? 'flex' : 'none';
+            toggleTopBtn.textContent = hidden ? '▲ Hide Themes' : '▼ Show 10 Themes';
+          });
+
+          function selectStudioTheme(themeKey) {
+            const t = VE_THEMES[themeKey] || VE_THEMES.obsidian;
+            // Show smooth loading bar while redesigning whole theme
+            let loader = document.getElementById('veThemeLoader');
+            if (!loader) {
+              loader = document.createElement('div');
+              loader.id = 'veThemeLoader';
+              loader.style.cssText = 'position:fixed;inset:0;z-index:9999999;background:rgba(10,10,10,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+              loader.innerHTML = `
+                <div style="width:min(360px,88vw);background:#161412;border:1px solid rgba(201,169,110,0.5);border-radius:14px;padding:20px 22px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+                  <div id="veThemeLoaderTitle" style="font-size:0.85rem;font-weight:700;color:#c9a96e;margin-bottom:10px;">Redesigning Website Theme…</div>
+                  <div style="width:100%;height:7px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">
+                    <div id="veThemeLoaderFill" style="width:10%;height:100%;background:#c9a96e;border-radius:999px;transition:width 0.32s ease;"></div>
+                  </div>
+                </div>
+              `;
+              document.body.appendChild(loader);
+            }
+            const fill = document.getElementById('veThemeLoaderFill');
+            const title = document.getElementById('veThemeLoaderTitle');
+            loader.style.display = 'flex';
+            if (title) title.textContent = `Applying ${t.name} Redesign…`;
+            if (fill) { fill.style.width = '25%'; fill.style.background = t.accent; }
+            setTimeout(() => { if (fill) fill.style.width = '75%'; }, 80);
+
+            c.themePreset = themeKey;
+            c.bgColor = t.bg;
+            c.textColor = t.text;
+            c.accentColor = t.accent;
+            const veSelEl = document.getElementById('veThemeSelect');
+            if (veSelEl) veSelEl.value = themeKey;
+            const pickerEl = document.getElementById('veAccentPicker');
+            if (pickerEl) pickerEl.value = t.accent;
+            applyThemeColors(t.bg, t.text, t.accent, themeKey);
+            document.querySelectorAll('.ve-theme-pill').forEach(p => {
+              const k = p.getAttribute('data-theme-key');
+              p.style.borderColor = (k === themeKey) ? (VE_THEMES[k].accent) : 'rgba(255,255,255,0.18)';
+              p.style.transform = (k === themeKey) ? 'translateY(-1px)' : 'none';
+            });
+            setTimeout(() => { if (fill) fill.style.width = '100%'; }, 220);
+            setTimeout(() => { loader.style.display = 'none'; }, 420);
+          }
+          document.querySelectorAll('.ve-theme-pill').forEach(pill => {
+            pill.addEventListener('click', () => selectStudioTheme(pill.getAttribute('data-theme-key')));
+          });
+
+          const bar = document.createElement('div');
+          bar.id = 'veToolbar';
+          bar.innerHTML = `
+            <span id="veDragHandle" title="Drag to move Visual Builder anywhere" style="cursor:grab;color:#c9a96e;font-weight:700;user-select:none;display:inline-flex;align-items:center;gap:4px;padding-right:8px;border-right:1px solid rgba(255,255,255,0.18);">⋮⋮ Visual Builder</span>
+            <button type="button" id="veBoldBtn" title="Bold selected text" onmousedown="event.preventDefault()" style="font-weight:800;min-width:28px;">B</button>
+            <button type="button" id="veItalicBtn" title="Italic selected text" onmousedown="event.preventDefault()" style="font-style:italic;min-width:28px;">I</button>
+            <button type="button" id="veUnderlineBtn" title="Underline selected text" onmousedown="event.preventDefault()" style="text-decoration:underline;min-width:28px;">U</button>
+            <select id="veSizeSelect" title="Text Size">
+              <option value="">Size…</option>
+              <option value="13px">Small (13px)</option>
+              <option value="16px">Normal (16px)</option>
+              <option value="20px">Medium (20px)</option>
+              <option value="26px">Large (26px)</option>
+              <option value="34px">XL (34px)</option>
+              <option value="44px">2XL (44px)</option>
+              <option value="56px">Hero (56px)</option>
+            </select>
+            <input type="color" id="veTextColorPicker" value="#e8e4df" title="Selected Text Color" style="width:26px;height:26px;padding:0;border:1px solid rgba(255,255,255,0.2);border-radius:6px;background:none;cursor:pointer;"/>
+            <button type="button" id="veEditLinkBtn" title="Edit selected button or nav link URL" onmousedown="event.preventDefault()">Edit Link</button>
+            <select id="veThemeSelect">
+              <option value="obsidian">1. Obsidian Gold</option>
+              <option value="alabaster">2. Alabaster Bronze</option>
+              <option value="emerald">3. Emerald Forest</option>
+              <option value="rose">4. Rose Editorial</option>
+              <option value="sapphire">5. Midnight Sapphire</option>
+              <option value="ivory">6. Ivory Minimal</option>
+              <option value="terracotta">7. Terracotta Warmth</option>
+              <option value="sage">8. Sage Garden</option>
+              <option value="burgundy">9. Burgundy Velvet</option>
+              <option value="slate">10. Slate Monochrome</option>
+            </select>
+            <select id="veFontSelect" title="Font Style">
+              <option value="'Inter', sans-serif">Font: Inter</option>
+              <option value="'Cormorant Garamond', serif">Font: Cormorant Serif</option>
+              <option value="Georgia, serif">Font: Classic Georgia</option>
+              <option value="'Playfair Display', serif">Font: Playfair Display</option>
+              <option value="system-ui, sans-serif">Font: Modern Sans</option>
+            </select>
+            <select id="veAddBlockSelect" onchange="veInsertCustomRow(this)">
+              <option value="">+ Add Section / Row…</option>
+              <option value="story">Text + Image Story Row</option>
+              <option value="columns">3-Column Feature Row</option>
+              <option value="cta">Custom Booking Banner</option>
+            </select>
+            <select id="veWheelSelect" title="Hero BG Wheel / Pattern">
+              <option value="compass">BG Wheel: Compass</option>
+              <option value="rings">BG Wheel: Botanical Rings</option>
+              <option value="diamond">BG Wheel: Diamond Frame</option>
+              <option value="grid">BG Wheel: Minimal Grid</option>
+              <option value="none">BG Wheel: None (Clean)</option>
+              <option value="custom_img">BG: Paste Photo URL…</option>
+            </select>
+            <input type="color" id="veAccentPicker" value="${c.accentColor || '#c9a96e'}" title="Accent Color" style="width:28px;height:26px;padding:0;border:none;background:none;cursor:pointer;"/>
+            <button type="button" id="veUndoBtn" title="Undo last edit">↩ Undo</button>
+            <button type="button" id="veRedoBtn" title="Redo">↪ Redo</button>
+            <button type="button" id="veDraftBtn" title="Save Draft without publishing live">Save Draft</button>
+            <button class="ve-save" id="veSaveBtn">Save &amp; Publish</button>
+            <button type="button" id="veResetBtn" title="Reset to starter layout">Reset</button>
+            <a href="/admin.html?studio=${encodeURIComponent(slug)}">Back to Admin</a>
+          `;
+          document.body.appendChild(bar);
+
+          // Make #veToolbar moveable (draggable by #veDragHandle)
+          (function makeToolbarDraggable() {
+            const handle = document.getElementById('veDragHandle');
+            if (!handle) return;
+            let dragging = false, offsetX = 0, offsetY = 0;
+            function startDrag(clientX, clientY) {
+              const rect = bar.getBoundingClientRect();
+              bar.style.bottom = 'auto';
+              bar.style.transform = 'none';
+              bar.style.left = rect.left + 'px';
+              bar.style.top = rect.top + 'px';
+              dragging = true;
+              offsetX = clientX - rect.left;
+              offsetY = clientY - rect.top;
+              handle.style.cursor = 'grabbing';
+            }
+            function moveDrag(clientX, clientY) {
+              if (!dragging) return;
+              const maxLeft = Math.max(0, window.innerWidth - bar.offsetWidth);
+              const maxTop = Math.max(0, window.innerHeight - bar.offsetHeight);
+              const nextLeft = Math.min(maxLeft, Math.max(0, clientX - offsetX));
+              const nextTop = Math.min(maxTop, Math.max(0, clientY - offsetY));
+              bar.style.left = nextLeft + 'px';
+              bar.style.top = nextTop + 'px';
+            }
+            function stopDrag() {
+              dragging = false;
+              handle.style.cursor = 'grab';
+            }
+            handle.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+            document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            document.addEventListener('mouseup', stopDrag);
+            handle.addEventListener('touchstart', (e) => {
+              if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+              if (dragging && e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', stopDrag);
+          })();
+
+          // Rich text formatting (Bold, Italic, Underline, Font Size, Text Color)
+          let lastFocusedVeEl = null;
+          let lastFocusedLinkEl = null;
+          document.addEventListener('focusin', (e) => {
+            const ve = e.target.closest && e.target.closest('[data-ve-id]');
+            if (ve) {
+              lastFocusedVeEl = ve;
+              if (ve.tagName === 'A') lastFocusedLinkEl = ve;
+            }
+          });
+          document.getElementById('veEditLinkBtn').addEventListener('click', () => {
+            const targetLink = lastFocusedLinkEl || (lastFocusedVeEl && lastFocusedVeEl.closest('a'));
+            if (!targetLink) return alert('Click any button or navigation link on the page first, then click Edit Link.');
+            const nextHref = prompt('Enter destination URL (e.g. #packages, https://wa.me/60123456789, or https://instagram.com/...):', targetLink.getAttribute('href') || '#');
+            if (nextHref !== null && nextHref.trim()) {
+              targetLink.setAttribute('href', nextHref.trim());
+              scheduleVeAutoSave();
+            }
+          });
+          document.getElementById('veBoldBtn').addEventListener('click', () => document.execCommand('bold', false, null));
+          document.getElementById('veItalicBtn').addEventListener('click', () => document.execCommand('italic', false, null));
+          document.getElementById('veUnderlineBtn').addEventListener('click', () => document.execCommand('underline', false, null));
+          document.getElementById('veSizeSelect').addEventListener('change', (e) => {
+            const sz = e.target.value;
+            e.target.value = '';
+            if (!sz) return;
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+              const span = document.createElement('span');
+              span.style.fontSize = sz;
+              try {
+                sel.getRangeAt(0).surroundContents(span);
+              } catch (_) {
+                if (lastFocusedVeEl) lastFocusedVeEl.style.fontSize = sz;
+              }
+            } else if (lastFocusedVeEl) {
+              lastFocusedVeEl.style.fontSize = sz;
+            }
+          });
+          document.getElementById('veTextColorPicker').addEventListener('input', (e) => {
+            const col = e.target.value;
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+              document.execCommand('foreColor', false, col);
+            } else if (lastFocusedVeEl) {
+              lastFocusedVeEl.style.color = col;
+            }
+          });
+
+          window.veInsertCustomRow = (sel) => {
+            const type = sel.value;
+            sel.value = '';
+            if (!type) return;
+            if (type === 'pkg') {
+              const firstPkg = document.querySelector('.pkg-card');
+              if (firstPkg) {
+                const clone = firstPkg.cloneNode(true);
+                clone.querySelectorAll('.ve-card-ctrl').forEach(x => x.remove());
+                firstPkg.parentNode.appendChild(clone);
+                makeEditableNode(clone);
+                attachCardControls(clone);
+                clone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+              return;
+            }
+            const footerEl = document.querySelector('footer.site-footer');
+            const newSec = document.createElement('section');
+            newSec.className = 'section';
+            newSec.style.padding = '70px 24px';
+            if (type === 'story') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:36px;align-items:center;"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=900&q=80" style="width:100%;height:320px;object-fit:cover;border-radius:12px;"/><div><p class="section-tag" style="color:var(--gold);letter-spacing:2px;font-size:0.75rem;text-transform:uppercase;">Our Approach</p><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.4rem;margin:8px 0 14px;">Crafted With Soul</h2><p style="opacity:0.8;line-height:1.7;">Click here to write your custom story, studio philosophy, or special announcement.</p></div></div>`;
+            } else if (type === 'columns') {
+              newSec.innerHTML = `<div style="max-width:1100px;margin:0 auto;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.2rem;text-align:center;margin-bottom:28px;">Why Couples Choose Us</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;"><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Editorial Storytelling</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Fast 30-Day Delivery</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div><div class="ve-custom-col" style="padding:24px;border:1px solid rgba(255,255,255,0.12);border-radius:12px;"><h3>Full-Res Galleries</h3><p style="opacity:0.75;margin-top:8px;">Click to edit description.</p></div></div></div>`;
+            } else {
+              newSec.innerHTML = `<div style="max-width:800px;margin:0 auto;text-align:center;padding:36px;border:1px solid rgba(201,169,110,0.35);border-radius:16px;"><h2 style="font-family:'Cormorant Garamond',serif;font-size:2.3rem;margin-bottom:10px;">Ready to Reserve Your Date?</h2><p style="opacity:0.8;margin-bottom:20px;">Limited slots available for this season.</p><a href="#packages" class="btn-solid">Book Your Session</a></div>`;
+            }
+            footerEl.parentNode.insertBefore(newSec, footerEl);
+            makeEditableNode(newSec);
+            attachSectionControls(newSec);
+            newSec.querySelectorAll('.ve-custom-col').forEach(attachCardControls);
+            newSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+
+          const veSel = document.getElementById('veThemeSelect');
+          if (c.themePreset && VE_THEMES[c.themePreset]) veSel.value = c.themePreset;
+          veSel.addEventListener('change', (e) => {
+            selectStudioTheme(e.target.value);
+          });
+
+          const veFont = document.getElementById('veFontSelect');
+          if (c.fontFamily) veFont.value = c.fontFamily;
+          veFont.addEventListener('change', (e) => {
+            c.fontFamily = e.target.value;
+            document.body.style.fontFamily = e.target.value;
+          });
+
+          const veWheel = document.getElementById('veWheelSelect');
+          if (veWheel) {
+            if (c.heroWheel && ['compass','rings','diamond','grid','none'].includes(c.heroWheel)) veWheel.value = c.heroWheel;
+            veWheel.addEventListener('change', (e) => {
+              const val = e.target.value;
+              if (val === 'custom_img') {
+                const imgUrl = prompt('Paste Hero Background Photo URL:', c.heroImage || '');
+                if (imgUrl && imgUrl.trim()) {
+                  c.heroImage = imgUrl.trim();
+                  const hero = document.querySelector('.hero, #hero');
+                  if (hero) hero.style.backgroundImage = `linear-gradient(rgba(10,10,12,0.52), rgba(10,10,12,0.78)), url('${c.heroImage}')`;
+                }
+                veWheel.value = c.heroWheel || 'compass';
+                return;
+              }
+              c.heroWheel = val;
+              applyHeroWheel(val);
+            });
+          }
+
+          document.getElementById('veAccentPicker').addEventListener('input', (e) => {
+            document.documentElement.style.setProperty('--gold', e.target.value);
+          });
+
+          // Undo / Redo Snapshot History + Save Draft
+          const veHistory = [];
+          let veHistIdx = -1;
+          function getCleanSectionsHtml() {
+            return Array.from(document.querySelectorAll('body > section')).map(sec => {
+              const clone = sec.cloneNode(true);
+              clone.querySelectorAll('.ve-sec-controls, .ve-card-ctrl, .ve-pkg-lock, .ve-ig-bar, .ve-add-between').forEach(x => x.remove());
+              clone.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+              return clone.outerHTML;
+            }).join('\n');
+          }
+          function pushVeSnapshot() {
+            const snap = getCleanSectionsHtml();
+            if (veHistIdx >= 0 && veHistory[veHistIdx] === snap) return;
+            veHistory.splice(veHistIdx + 1);
+            veHistory.push(snap);
+            if (veHistory.length > 20) veHistory.shift();
+            veHistIdx = veHistory.length - 1;
+          }
+          pushVeSnapshot();
+          function restoreVeSnapshot(snap) {
+            const footerEl = document.querySelector('footer.site-footer');
+            if (!footerEl || !snap) return;
+            document.querySelectorAll('body > section').forEach(s => s.remove());
+            footerEl.insertAdjacentHTML('beforebegin', snap);
+            makeEditableNode(document);
+            document.querySelectorAll('body > section').forEach(attachSectionControls);
+            document.querySelectorAll('.step-card, .ve-custom-col').forEach(attachCardControls);
+            attachPackageLockPills();
+            attachInstagramEditorBar();
+          }
+          document.getElementById('veUndoBtn').addEventListener('click', () => {
+            if (veHistIdx > 0) { veHistIdx--; restoreVeSnapshot(veHistory[veHistIdx]); }
+          });
+          document.getElementById('veRedoBtn').addEventListener('click', () => {
+            if (veHistIdx < veHistory.length - 1) { veHistIdx++; restoreVeSnapshot(veHistory[veHistIdx]); }
+          });
+          let veSnapTimer = null;
+          let veAutoSaveTimer = null;
+          async function performVeSave(isAuto) {
+            const btn = document.getElementById('veSaveBtn');
+            if (btn) btn.textContent = isAuto ? 'Auto-saving…' : 'Saving…';
+            syncContactLinks();
+            const cleanHtml = getCleanSectionsHtml();
+            const updatedConfig = {
+              ...c,
+              accentColor: document.getElementById('veAccentPicker').value,
+              studioName: document.querySelector('.nav-logo')?.textContent?.trim() || c.studioName,
+              heroTitle: document.querySelector('#hero h1, .hero h1')?.textContent?.trim() || c.heroTitle,
+              heroSubtitle: document.querySelector('#hero p, .hero p')?.textContent?.trim() || c.heroSubtitle,
+              instagramHandle: activeIgHandle || c.instagramHandle || '',
+              instagramUrl: activeIgUrl || c.instagramUrl || '',
+              beholdFeedId: activeBeholdId || '',
+              seoTitle: `${document.querySelector('.nav-logo')?.textContent?.trim() || c.studioName || 'Studio'} — ${document.querySelector('#hero h1, .hero h1')?.textContent?.trim() || 'Photography'}`,
+              seoDesc: document.querySelector('#about p, #hero p, .hero p')?.textContent?.trim() || c.bio || '',
+              ogImage: c.heroImage || document.querySelector('#work img, #gallery img')?.src || c.ogImage || '',
+              geoLocation: (document.querySelectorAll('#contact .contact-item')[2]?.textContent?.trim()) || c.geoLocation || '',
+              draftSectionsHtml: '',
+              customSectionsHtml: cleanHtml,
+            };
+            const sRes = await fetch('/api/settings?action=site_customizer_save', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, config: updatedConfig })
+            });
+            if (btn) {
+              btn.textContent = sRes.ok ? (isAuto ? 'Auto-saved ✓' : 'Published ✓') : 'Save Failed';
+              setTimeout(() => { btn.textContent = 'Save & Publish'; }, 2200);
+            }
+          }
+          function scheduleVeAutoSave() {
+            clearTimeout(veAutoSaveTimer);
+            veAutoSaveTimer = setTimeout(() => performVeSave(true), 1200);
+          }
+          document.addEventListener('input', (e) => {
+            if (e.target && e.target.closest && e.target.closest('body > section')) {
+              clearTimeout(veSnapTimer);
+              veSnapTimer = setTimeout(pushVeSnapshot, 500);
+              scheduleVeAutoSave();
+            }
+          });
+          document.addEventListener('change', (e) => {
+            if (e.target && e.target.closest && (e.target.closest('#veToolbar') || e.target.closest('#veTopThemeBar'))) {
+              scheduleVeAutoSave();
+            }
+          });
+          document.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && (e.target.closest('.ve-theme-pill') || e.target.closest('.ve-sec-controls') || e.target.closest('.ve-block-menu') || e.target.closest('.ve-card-ctrl') || e.target.id === 'veIgApplyBtn' || e.target.id === 'veImgApplyBtn')) {
+              scheduleVeAutoSave();
+            }
+          });
+          document.getElementById('veDraftBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('veDraftBtn');
+            btn.textContent = 'Saving Draft…';
+            syncContactLinks();
+            const draftConfig = {
+              ...c,
+              accentColor: document.getElementById('veAccentPicker').value,
+              studioName: document.querySelector('.nav-logo')?.textContent?.trim() || c.studioName,
+              draftSectionsHtml: getCleanSectionsHtml(),
+            };
+            const dRes = await fetch('/api/settings?action=site_customizer_save', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, config: draftConfig })
+            });
+            btn.textContent = dRes.ok ? 'Draft Saved ✓' : 'Draft Failed';
+            setTimeout(() => { btn.textContent = 'Save Draft'; }, 2200);
+          });
+
+          document.getElementById('veResetBtn').addEventListener('click', async () => {
+            if (!confirm('Reset custom sections back to default template?')) return;
+            await fetch('/api/settings?action=site_customizer_save', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ slug, config: { ...c, customSectionsHtml: '', customTexts: {}, customImages: {} } })
+            });
+            window.location.reload();
+          });
+
+          document.getElementById('veSaveBtn').addEventListener('click', () => performVeSave(false));
+        }
+      } catch (e) {}
     })();
   </script>
 </body>
