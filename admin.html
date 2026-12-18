@@ -2389,8 +2389,12 @@
   }, 1000);
 
   window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isOwnerMode = urlParams.get('owner') === '1';
+    const explicitStudio = (urlParams.get('studio') || '').trim().toLowerCase();
+
     // Only show Platform Owner SaaS tabs when ?owner=1 (hidden from photographer clients!)
-    if (new URLSearchParams(window.location.search).get('owner') === '1') {
+    if (isOwnerMode) {
       const nSaas = document.getElementById('nav-saas');
       const nLive = document.getElementById('nav-live-saas');
       if (nSaas) nSaas.style.display = 'flex';
@@ -2398,10 +2402,19 @@
     }
 
     // Load active photographer studio identity & website customizer
-    const activeSlug = window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || '';
-    const cachedName = localStorage.getItem('active_studio_name');
+    // When in ?owner=1 without ?studio=, keep it as clean Platform Owner Admin (don't load test signup from localStorage)
+    const activeSlug = (isOwnerMode && !explicitStudio) ? '' : (explicitStudio || window.__ACTIVE_STUDIO__ || localStorage.getItem('active_studio_slug') || '');
+    const cachedName = (isOwnerMode && !explicitStudio) ? '' : localStorage.getItem('active_studio_name');
     const logoEl = document.getElementById('sidebarStudioLogo');
-    if (logoEl && cachedName) logoEl.textContent = cachedName;
+    if (isOwnerMode && !explicitStudio) {
+      if (logoEl) logoEl.textContent = 'WEDDINGCLICKS';
+      const subEl = logoEl?.nextElementSibling;
+      if (subEl) subEl.textContent = 'PLATFORM OWNER';
+      document.title = 'WeddingClicks — Platform Owner Admin';
+      setTimeout(() => { if (typeof switchSection === 'function') switchSection('saas'); }, 50);
+    } else if (logoEl && cachedName) {
+      logoEl.textContent = cachedName;
+    }
 
     if (activeSlug) {
       const lrBtn = document.getElementById('lrPluginDownloadBtn');
