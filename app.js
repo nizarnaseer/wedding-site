@@ -1778,7 +1778,7 @@ function handleContact(e) {
   
   // 1. Central Platform Enquiry Router (auto-routes to photographer's signup email)
   const slug = new URLSearchParams(window.location.search).get('studio') || 'nizar-studio';
-  fetch('/api/send-enquiry', {
+  fetch('/api/settings?action=send_enquiry', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug, name, email, subject, message })

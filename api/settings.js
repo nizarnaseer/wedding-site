@@ -266,6 +266,48 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, config: cfg });
   }
 
+  /* ── CENTRAL PLATFORM ENQUIRY ROUTER (?action=send_enquiry) ── */
+  if (req.method === 'POST' && qAction === 'send_enquiry') {
+    const { slug = 'nizar-studio', name, email, subject, message } = body || {};
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: 'Name, email, and message are required' });
+    }
+    const cleanSlug = String(slug).toLowerCase().trim() || 'nizar-studio';
+    let recipientEmail = process.env.OWNER_EMAIL || 'hello@nizarnaseer.com';
+    let studioName = 'Nizar Naseer Studio';
+    const rawTenant = await redisCmd('GET', `tenant:${cleanSlug}`);
+    if (rawTenant) {
+      const t = JSON.parse(rawTenant);
+      if (t.email) recipientEmail = t.email;
+      if (t.studioName) studioName = t.studioName;
+    }
+    const rawCfg = await redisCmd('GET', `site_customizer:${cleanSlug}`);
+    if (rawCfg) {
+      const c = JSON.parse(rawCfg);
+      if (c.email) recipientEmail = c.email;
+      if (c.studioName) studioName = c.studioName;
+    }
+    const enqId = 'ENQ-' + Date.now().toString(36).toUpperCase();
+    await redisCmd('SET', `enquiry:${enqId}`, JSON.stringify({ id: enqId, slug: cleanSlug, studioName, recipientEmail, name, email, subject: subject || 'Website Enquiry', message, createdAt: new Date().toISOString() }));
+    await redisCmd('SADD', `enquiry-ids:${cleanSlug}`, enqId);
+
+    if (process.env.RESEND_API_KEY) {
+      const rRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || `${studioName} via WeddingClicks <noreply@weddingclicks.us>`,
+          to: [recipientEmail],
+          reply_to: email,
+          subject: `[New Enquiry] ${subject || 'Website Contact'} — ${name}`,
+          text: `Studio: ${studioName}\nFrom: ${name} (${email})\nSubject: ${subject || '-'}\n\n${message}`,
+        }),
+      });
+      if (rRes.ok) return res.status(200).json({ ok: true, id: enqId, recipientEmail, driver: 'resend' });
+    }
+    return res.status(200).json({ ok: true, id: enqId, recipientEmail, driver: 'local_saved' });
+  }
+
   /* ── PER-STUDIO ANALYTICS (Page Views, Package Clicks, Gallery Downloads) ── */
   if (qAction === 'analytics_track' && req.method === 'POST') {
     const slug = (body?.slug || 'nizar-studio').toLowerCase().trim();

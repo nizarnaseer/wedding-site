@@ -871,6 +871,114 @@ module.exports = async (req, res) => {
     }
   }
 
+  // 9. Adobe Lightroom Classic Plugin Exporter (?action=lightroom_plugin&studio=<slug>)
+  if (req.method === 'GET' && action === 'lightroom_plugin') {
+    const slug = String(req.query?.studio || 'nizar-studio').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'nizar-studio';
+    const crc32 = (buf) => {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) {
+        c ^= buf[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    };
+    const buildZip = (files) => {
+      const localParts = [], centralParts = [];
+      let offset = 0;
+      for (const { name, content } of files) {
+        const nameBuf = Buffer.from(name, 'utf8');
+        const dataBuf = Buffer.isBuffer(content) ? content : Buffer.from(content, 'utf8');
+        const crc = crc32(dataBuf);
+        const local = Buffer.alloc(30 + nameBuf.length);
+        local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt32LE(crc, 14);
+        local.writeUInt32LE(dataBuf.length, 18); local.writeUInt32LE(dataBuf.length, 22); local.writeUInt16LE(nameBuf.length, 26);
+        nameBuf.copy(local, 30);
+        const central = Buffer.alloc(46 + nameBuf.length);
+        central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt32LE(crc, 16);
+        central.writeUInt32LE(dataBuf.length, 20); central.writeUInt32LE(dataBuf.length, 24); central.writeUInt16LE(nameBuf.length, 28);
+        central.writeUInt32LE(offset, 42); nameBuf.copy(central, 46);
+        localParts.push(local, dataBuf); centralParts.push(central); offset += local.length + dataBuf.length;
+      }
+      const centralBuf = Buffer.concat(centralParts);
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(files.length, 8); eocd.writeUInt16LE(files.length, 10);
+      eocd.writeUInt32LE(centralBuf.length, 12); eocd.writeUInt32LE(offset, 16);
+      return Buffer.concat([...localParts, centralBuf, eocd]);
+    };
+    const infoLua = `return {\n  LrSdkVersion = 10.0,\n  LrSdkMinimumVersion = 6.0,\n  LrToolkitIdentifier = 'us.weddingclicks.lightroom.${slug}',\n  LrPluginName = 'WeddingClicks (${slug})',\n  LrExportServiceProvider = { title = 'WeddingClicks Gallery Export', file = 'WeddingClicksExportServiceProvider.lua' },\n  VERSION = { major = 1, minor = 0, revision = 0 },\n}\n`;
+    const providerLua = `local LrHttp = import 'LrHttp'\nlocal LrPathUtils = import 'LrPathUtils'\nlocal LrFileUtils = import 'LrFileUtils'\nlocal LrStringUtils = import 'LrStringUtils'\nlocal LrView = import 'LrView'\nlocal exportServiceProvider = {}\nexportServiceProvider.exportPresetFields = { { key = 'gallerySet', default = 'Highlights' } }\nfunction exportServiceProvider.sectionsForTopOfDialog(f, propertyTable)\n  return { { title = 'WeddingClicks Studio Export (${slug})', f:row { f:static_text { title = 'Photo Set / Folder:' }, f:edit_field { value = LrView.bind 'gallerySet', width_in_chars = 24 } } } }\nend\nfunction exportServiceProvider.processRenderedPhotos(functionContext, exportContext)\n  local exportSession = exportContext.exportSession\n  local propertyTable = exportContext.propertyTable\n  local endpoint = '${siteUrl}/api/gallery?action=storage_upload'\n  for _, rendition in exportSession:renditions() do\n    local success, pathOrMessage = rendition:waitForRender()\n    if success then\n      local fileData = LrFileUtils.readFile(pathOrMessage)\n      local b64 = LrStringUtils.encodeBase64(fileData)\n      local filename = LrPathUtils.leafName(pathOrMessage)\n      local payload = string.format('{"studioSlug":"${slug}","folderLabel":"%s","filename":"%s","mimeType":"image/jpeg","base64Data":"data:image/jpeg;base64,%s"}', propertyTable.gallerySet or 'Highlights', filename, b64)\n      LrHttp.post(endpoint, payload, { { field = 'Content-Type', value = 'application/json' } })\n    end\n  end\nend\nreturn exportServiceProvider\n`;
+    const readmeTxt = `WeddingClicks Adobe Lightroom Classic Plugin (${slug})\n1. Unzip to get WeddingClicks.lrplugin.\n2. Open Lightroom Classic -> File -> Plug-in Manager -> Add -> select WeddingClicks.lrplugin.\n`;
+    const zipBuf = buildZip([
+      { name: 'WeddingClicks.lrplugin/Info.lua', content: infoLua },
+      { name: 'WeddingClicks.lrplugin/WeddingClicksExportServiceProvider.lua', content: providerLua },
+      { name: 'WeddingClicks.lrplugin/README.txt', content: readmeTxt },
+    ]);
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="WeddingClicks-${slug}.lrplugin.zip"`);
+    res.statusCode = 200;
+    return res.end(zipBuf);
+  }
+
+  // 10. Visual Builder / Logo / BG Direct Image Upload (?action=upload_asset)
+  if (req.method === 'POST' && action === 'upload_asset') {
+    const { dataUrl, fileName, slug = 'nizar-studio', folder = 'assets' } = req.body || {};
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Invalid image dataUrl' });
+    }
+    const m = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (!m) return res.status(400).json({ error: 'Malformed base64 image' });
+    const ext = m[1].toLowerCase().replace('jpeg', 'jpg').replace('svg+xml', 'svg');
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length > 10 * 1024 * 1024) return res.status(400).json({ error: 'Image must be under 10 MB' });
+    const safeSlug = String(slug).toLowerCase().replace(/[^a-z0-9-]/g, '') || 'studio';
+    const safeFolder = String(folder).toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'assets';
+    const outName = `${String(fileName || 'image').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '')}_${genToken(4)}.${ext}`;
+
+    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_UPLOAD_PRESET) {
+      try {
+        const form = new URLSearchParams();
+        form.append('file', dataUrl);
+        form.append('upload_preset', process.env.CLOUDINARY_UPLOAD_PRESET);
+        form.append('folder', `weddingclicks/${safeSlug}/${safeFolder}`);
+        const clRes = await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload`, { method: 'POST', body: form });
+        if (clRes.ok) {
+          const clData = await clRes.json();
+          if (clData.secure_url) return res.status(200).json({ ok: true, url: clData.secure_url, driver: 'cloudinary', bytes: buf.length });
+        }
+      } catch (_) {}
+    }
+    if (isDriveConfigured()) {
+      try {
+        const accessToken = await getDriveAccessToken();
+        const rootId = process.env.GOOGLE_DRIVE_ROOT_FOLDER_ID || await ensureDriveFolder(accessToken, 'WeddingClicks_5TB', null);
+        const studioFolderId = await ensureDriveFolder(accessToken, safeSlug, rootId);
+        const assetFolderId = await ensureDriveFolder(accessToken, safeFolder, studioFolderId);
+        const boundary = 'wc_' + genToken(12);
+        const metadata = JSON.stringify({ name: outName, parents: [assetFolderId] });
+        const upRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,size', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body: Buffer.concat([
+            Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`),
+            Buffer.from(`--${boundary}\r\nContent-Type: image/${ext === 'jpg' ? 'jpeg' : ext}\r\nContent-Transfer-Encoding: base64\r\n\r\n`),
+            Buffer.from(m[2]),
+            Buffer.from(`\r\n--${boundary}--`),
+          ])
+        });
+        const upJson = await upRes.json();
+        if (upRes.ok && upJson.id) {
+          return res.status(200).json({ ok: true, url: `${siteUrl}/api/gallery?action=drive_file&id=${encodeURIComponent(upJson.id)}`, driver: 'gdrive', bytes: buf.length });
+        }
+      } catch (_) {}
+    }
+    const fs = require('fs');
+    const path = require('path');
+    const rootDir = path.join(__dirname, '..', 'uploads', 'studios', safeSlug, safeFolder);
+    fs.mkdirSync(rootDir, { recursive: true });
+    fs.writeFileSync(path.join(rootDir, outName), buf);
+    return res.status(200).json({ ok: true, url: `/uploads/studios/${safeSlug}/${safeFolder}/${outName}`, driver: 'local', bytes: buf.length });
+  }
+
   /* ════════════════════════════════════════════════════════════════════════
      PRINT STORE & LAB FULFILLMENT ENDPOINTS (?action=print_order_*)
      ════════════════════════════════════════════════════════════════════════ */

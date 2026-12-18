@@ -2329,7 +2329,7 @@
               const reader = new FileReader();
               reader.onload = async () => {
                 try {
-                  const res = await fetch('/api/upload-asset', {
+                  const res = await fetch('/api/gallery?action=upload_asset', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ dataUrl: reader.result, fileName: file.name, slug, folder: 'website' })
@@ -2514,7 +2514,7 @@
               if (!file) return;
               const reader = new FileReader();
               reader.onload = async () => {
-                const r = await fetch('/api/upload-asset', {
+                const r = await fetch('/api/gallery?action=upload_asset', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ dataUrl: reader.result, fileName: file.name, slug, folder: 'section-bg' })
