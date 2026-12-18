@@ -448,6 +448,18 @@
     @media (max-width: 860px) {
       .hero, .showcase-card { grid-template-columns: 1fr; }
       nav { display: none; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
+    @media (max-width: 600px) {
+      .nav-wrap { padding: 12px 16px; }
+      .wordmark { font-size: 1.12rem; letter-spacing: 2px; }
+      .nav-actions { gap: 6px; }
+      .nav-actions .btn { padding: 7px 12px; font-size: 0.76rem; }
+      .hero { padding: 36px 16px 40px; gap: 26px; }
+      .suite-tabs { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 6px; }
+      .suite-tab { flex: 0 0 auto; }
+      .showcase-card { padding: 18px; }
+      .modal-card { width: 94vw; padding: 22px 18px; max-height: 90vh; overflow-y: auto; }
     }
   </style>
 </head>

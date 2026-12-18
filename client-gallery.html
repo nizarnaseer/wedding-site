@@ -152,6 +152,22 @@
     }
     .container { max-width: 1320px; margin: 0 auto; padding: 28px 20px 80px; }
 
+    @media (max-width: 640px) {
+      .editorial-cover { min-height: 50vh !important; padding: 28px 16px !important; }
+      .container { padding: 18px 12px 72px !important; }
+      .photo-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
+      .toolbar { gap: 8px !important; }
+      .toolbar-group { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px !important; }
+      .toolbar-group .btn { padding: 7px 10px !important; font-size: 0.74rem !important; }
+      .filter-pills { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; padding-bottom: 4px; }
+      .card-actions { opacity: 1 !important; padding: 6px !important; }
+      .mini-btn { padding: 4px 6px !important; font-size: 0.68rem !important; }
+      .modal-card { width: 94vw !important; padding: 18px !important; max-height: 90vh; overflow-y: auto; }
+    }
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .photo-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; }
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
