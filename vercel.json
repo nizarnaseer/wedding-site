@@ -5,16 +5,16 @@
     {
       "source": "/",
       "has": [{"type": "query", "key": "studio"}],
-      "destination": "/studio-site.html"
+      "destination": "/studio-site"
     },
     {
       "source": "/",
       "has": [{"type": "host", "value": "^(?!www\\.)[a-z0-9-]+\\.weddingclicks\\.us$"}],
-      "destination": "/studio-site.html"
+      "destination": "/studio-site"
     },
     {
       "source": "/",
-      "destination": "/saas.html"
+      "destination": "/saas"
     }
   ],
   "redirects": [
