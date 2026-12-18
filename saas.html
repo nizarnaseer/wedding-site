@@ -697,8 +697,8 @@
       <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:14px;">
         <div style="font-size:0.76rem;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">Need extra space? Buy Storage Add-On Packs:</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_500gb')">+500 GB (RM 25/mo)</button>
-          <button class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_1tb')">+1 TB (RM 45/mo)</button>
+          <button id="btnAddon500gb" class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_500gb')">+500 GB (RM 25/mo)</button>
+          <button id="btnAddon1tb" class="btn" style="padding:8px;font-size:0.78rem;" onclick="buyStorageAddon('addon_1tb')">+1 TB (RM 45/mo)</button>
         </div>
       </div>
     </div>
@@ -884,6 +884,14 @@
           if (rm) rm.innerHTML = `RM ${p.priceRM}<span>/mo</span>`;
           if (gb) gb.textContent = p.limitGB >= 1000 ? `${(p.limitGB/1000).toFixed(p.limitGB%1000===0?0:1)} TB` : `${p.limitGB} GB`;
         });
+        if (data.addons) {
+          const a500 = data.addons.addon_500gb;
+          const a1tb = data.addons.addon_1tb;
+          const b500 = document.getElementById('btnAddon500gb');
+          const b1tb = document.getElementById('btnAddon1tb');
+          if (b500 && a500) b500.textContent = `+${a500.addGB} GB (RM ${a500.priceRM}/mo)`;
+          if (b1tb && a1tb) b1tb.textContent = `+${a1tb.addGB >= 1000 ? (a1tb.addGB/1000) + ' TB' : a1tb.addGB + ' GB'} (RM ${a1tb.priceRM}/mo)`;
+        }
       } catch (e) {}
     }
 

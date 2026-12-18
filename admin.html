@@ -5708,6 +5708,7 @@
   }
 
   let adminSaasPackagesCache = {};
+  let adminSaasAddonsCache = {};
 
   async function loadAdminSaasData() {
     try {
@@ -5718,8 +5719,9 @@
       const pData = await pRes.json();
       const tData = await tRes.json();
       adminSaasPackagesCache = pData.packages || {};
+      adminSaasAddonsCache = pData.addons || {};
 
-      document.getElementById('adminSaasPkgGrid').innerHTML = Object.values(adminSaasPackagesCache).map(p => `
+      const pkgCardsHtml = Object.values(adminSaasPackagesCache).map(p => `
         <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:14px;">
           <div style="font-size:0.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Tier ID: ${p.id}</div>
           <div class="field-group" style="margin-bottom:8px;"><label>Plan Name</label><input type="text" id="as_name_${p.id}" class="form-input" value="${p.name}"/></div>
@@ -5729,6 +5731,19 @@
           </div>
         </div>
       `).join('');
+
+      const addonCardsHtml = Object.values(adminSaasAddonsCache).map(a => `
+        <div style="background:rgba(201,168,76,0.04);border:1px dashed rgba(201,168,76,0.4);border-radius:12px;padding:14px;">
+          <div style="font-size:0.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Storage Add-On: ${a.id}</div>
+          <div class="field-group" style="margin-bottom:8px;"><label>Add-On Label</label><input type="text" id="ad_label_${a.id}" class="form-input" value="${a.label}"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field-group"><label>Price (RM/mo)</label><input type="number" id="ad_rm_${a.id}" class="form-input" value="${a.priceRM}" min="1"/></div>
+            <div class="field-group"><label>Extra Storage (GB)</label><input type="number" id="ad_gb_${a.id}" class="form-input" value="${a.addGB}" min="50" max="5000"/></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminSaasPkgGrid').innerHTML = pkgCardsHtml + addonCardsHtml;
 
       const tenants = tData.tenants || [];
       const listEl = document.getElementById('adminSaasTenantsList');
@@ -5768,10 +5783,19 @@
         limitGB: Math.max(1, Number(document.getElementById('as_gb_' + p.id).value) || p.limitGB),
       };
     }
+    const updatedAddons = {};
+    for (const a of Object.values(adminSaasAddonsCache)) {
+      updatedAddons[a.id] = {
+        ...a,
+        label: document.getElementById('ad_label_' + a.id)?.value.trim() || a.label,
+        priceRM: Math.max(1, Number(document.getElementById('ad_rm_' + a.id)?.value) || a.priceRM),
+        addGB: Math.max(50, Number(document.getElementById('ad_gb_' + a.id)?.value) || a.addGB),
+      };
+    }
     const res = await fetch('/api/settings?action=saas_packages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ packages: updated })
+      body: JSON.stringify({ packages: updated, addons: updatedAddons })
     });
     if (res.ok) {
       showToast('✅ SaaS Pricing Plans saved! Updated live on saas.html.');

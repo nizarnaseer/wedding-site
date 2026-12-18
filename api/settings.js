@@ -157,13 +157,20 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, tenant: t });
   }
 
-  /* ── STORAGE ADD-ON PACKS (+500 GB RM 25/mo, +1 TB RM 45/mo) ── */
-  if (req.method === 'POST' && qAction === 'sub_addon_purchase') {
-    const { slug, addonId } = body || {};
-    const addons = {
+  /* ── STORAGE ADD-ON PACKS (Configurable in Admin -> SaaS Plans) ── */
+  async function getSaasAddons() {
+    const raw = await redisCmd('GET', 'saas_addons');
+    const defaults = {
       addon_500gb: { id: 'addon_500gb', label: '+500 GB Add-On', addGB: 500, priceRM: 25 },
       addon_1tb:   { id: 'addon_1tb',   label: '+1 TB Add-On',   addGB: 1000, priceRM: 45 },
     };
+    if (!raw) return defaults;
+    try { return { ...defaults, ...JSON.parse(raw) }; } catch { return defaults; }
+  }
+
+  if (req.method === 'POST' && qAction === 'sub_addon_purchase') {
+    const { slug, addonId } = body || {};
+    const addons = await getSaasAddons();
     const addon = addons[addonId];
     if (!slug || !addon) return res.status(400).json({ error: 'Invalid studio or add-on pack' });
     const rawT = await redisCmd('GET', `tenant:${slug.toLowerCase()}`);
@@ -441,11 +448,14 @@ module.exports = async (req, res) => {
 
   if (qAction === 'saas_packages') {
     if (req.method === 'GET') {
-      return res.status(200).json({ ok: true, packages: await getSaasPackages() });
+      return res.status(200).json({ ok: true, packages: await getSaasPackages(), addons: await getSaasAddons() });
     }
     if (req.method === 'POST' && body?.packages) {
       await redisCmd('SET', 'saas_packages', JSON.stringify(body.packages));
-      return res.status(200).json({ ok: true, packages: await getSaasPackages() });
+      if (body.addons) {
+        await redisCmd('SET', 'saas_addons', JSON.stringify(body.addons));
+      }
+      return res.status(200).json({ ok: true, packages: await getSaasPackages(), addons: await getSaasAddons() });
     }
   }
 
