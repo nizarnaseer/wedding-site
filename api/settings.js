@@ -389,7 +389,7 @@ module.exports = async (req, res) => {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sys }] },
             contents,
-            generationConfig: { temperature: 0.65, maxOutputTokens: 260 }
+            generationConfig: { temperature: 0.65, maxOutputTokens: 500, thinkingConfig: { thinkingBudget: 0 } }
           })
         });
         if (gRes.ok) {
@@ -401,7 +401,7 @@ module.exports = async (req, res) => {
         return { ok: false };
       };
 
-      for (const m of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash-lite', 'gemini-1.5-flash']) {
+      for (const m of ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash']) {
         try {
           const r = await tryModel(m);
           if (r.ok) return res.status(200).json({ ok: true, mode: 'gemini', model: r.model, reply: r.text });
