@@ -2086,12 +2086,15 @@
               <div class="field-group"><label>Studio Name</label><input type="text" id="spName" class="form-input" value="Nizar Naseer Studio"/></div>
               <div class="field-group"><label>Studio City (Auto Local SEO)</label><input type="text" id="spCity" class="form-input" placeholder="e.g. Kuala Lumpur" value="Kuala Lumpur"/></div>
               <div class="field-group">
-                <label>Custom Domain (Optional)</label>
+                <label style="display:flex;align-items:center;gap:6px;">
+                  <span>Custom Domain (Optional)</span>
+                  <button type="button" onclick="openCustomDomainGuide()" title="Step-by-step domain setup guide" style="width:18px;height:18px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-size:0.68rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">i</button>
+                </label>
                 <div style="display:flex;gap:6px;">
                   <input type="text" id="spCustomDomain" class="form-input" placeholder="e.g. yourstudio.com" style="flex:1;"/>
                   <button type="button" class="btn-sm" onclick="verifyCustomDomainDns()" style="white-space:nowrap;">Verify DNS</button>
                 </div>
-                <div id="spDomainDnsStatus" style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Point CNAME → <code>cname.vercel-dns.com</code> (or A → <code>76.76.21.21</code>)</div>
+                <div id="spDomainDnsStatus" style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Need help? Click <strong>(i)</strong> for step-by-step DNS instructions.</div>
               </div>
               <div class="field-group"><label>Studio WhatsApp Number</label><input type="text" id="spPhone" class="form-input" value="601118736810"/></div>
               <div class="field-group"><label>Notification Email (Auto-routed)</label><input type="email" id="web3formsApiKeyInput" class="form-input" placeholder="your@studio.com"/></div>
@@ -6006,6 +6009,54 @@
     window.__SAVED_SITE_CONFIG__ = { ...(window.__SAVED_SITE_CONFIG__ || {}), metaDescription: p.seo };
     await saveStudioProfileSettings(true);
     showToast('AI Website Copy generated & saved!');
+  }
+
+  function openCustomDomainGuide() {
+    const dom = (document.getElementById('spCustomDomain')?.value || '').trim() || 'yourstudio.com';
+    let m = document.getElementById('customDomainGuideModal');
+    if (m) m.remove();
+    m = document.createElement('div');
+    m.id = 'customDomainGuideModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    m.innerHTML = `
+      <div style="width:min(560px,94vw);max-height:90vh;overflow-y:auto;background:#141210;border:1px solid #c9a96e;border-radius:14px;padding:24px;color:#fff;font-family:Inter,sans-serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;color:#c9a96e;font-family:'Cormorant Garamond',serif;font-size:1.55rem;">Connect Your Own Domain</h3>
+          <button onclick="document.getElementById('customDomainGuideModal').remove()" style="background:none;border:none;color:#aaa;font-size:1.25rem;cursor:pointer;">✕</button>
+        </div>
+        <p style="font-size:0.82rem;color:#c4bdb4;line-height:1.55;margin-bottom:16px;">Follow these 3 simple steps at your domain provider (Namecheap, GoDaddy, Cloudflare, Exabytes, or Shinjiru) to connect <strong>${dom}</strong> with free automatic SSL.</p>
+
+        <div style="background:rgba(255,255,255,0.04);border:1px solid #2e2a24;border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#c9a96e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Step 1 — Open DNS Settings at Your Registrar</div>
+          <div style="font-size:0.8rem;color:#d6d1ca;line-height:1.5;">Log in to your domain account → go to <strong>Manage Domain → DNS / Zone Editor</strong>.</div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04);border:1px solid #2e2a24;border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#c9a96e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Step 2 — Add 1 DNS Record</div>
+          <div style="font-size:0.78rem;color:#d6d1ca;margin-bottom:8px;"><strong>For www or subdomain (e.g. www.${dom}):</strong></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d0c0a;padding:8px 10px;border-radius:8px;border:1px solid #2e2a24;font-size:0.78rem;margin-bottom:10px;">
+            <span>Type: <strong>CNAME</strong> &nbsp;|&nbsp; Name: <strong>www</strong> &nbsp;|&nbsp; Value: <code>cname.vercel-dns.com</code></span>
+            <button class="btn-sm" onclick="navigator.clipboard.writeText('cname.vercel-dns.com');showToast('Copied cname.vercel-dns.com!')">Copy</button>
+          </div>
+          <div style="font-size:0.78rem;color:#d6d1ca;margin-bottom:8px;"><strong>For root domain (e.g. ${dom} without www):</strong></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0d0c0a;padding:8px 10px;border-radius:8px;border:1px solid #2e2a24;font-size:0.78rem;">
+            <span>Type: <strong>A</strong> &nbsp;|&nbsp; Name: <strong>@</strong> &nbsp;|&nbsp; Value: <code>76.76.21.21</code></span>
+            <button class="btn-sm" onclick="navigator.clipboard.writeText('76.76.21.21');showToast('Copied 76.76.21.21!')">Copy</button>
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04);border:1px solid #2e2a24;border-radius:10px;padding:14px;margin-bottom:16px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#c9a96e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">Step 3 — Save &amp; Verify</div>
+          <div style="font-size:0.8rem;color:#d6d1ca;line-height:1.5;">Wait 1–5 minutes for DNS to update, then click <strong>Verify DNS Now</strong> below and save your System Settings.</div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="document.getElementById('customDomainGuideModal').remove()">Close</button>
+          <button class="btn-sm btn-sm-gold" onclick="document.getElementById('customDomainGuideModal').remove();verifyCustomDomainDns();">Verify DNS Now</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
   }
 
   async function verifyCustomDomainDns() {
