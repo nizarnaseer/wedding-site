@@ -656,6 +656,20 @@
         <input type="password" id="suPass" placeholder="Create password"/>
         <label>Selected Plan</label>
         <select id="suPlan"></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div>
+            <label>City (AI Copy)</label>
+            <input type="text" id="suCity" placeholder="e.g. Kuala Lumpur" value="Kuala Lumpur"/>
+          </div>
+          <div>
+            <label>Studio Style</label>
+            <select id="suStyle">
+              <option value="editorial">Luxury Editorial</option>
+              <option value="candid">Warm &amp; Candid</option>
+              <option value="traditional">Traditional Malay &amp; Nikah</option>
+            </select>
+          </div>
+        </div>
         <button class="btn btn-dark" style="width:100%;margin-top:18px;padding:12px;" onclick="signupTenant()">Create Studio Account</button>
         <p style="text-align:center;font-size:0.8rem;color:var(--ink-muted);margin-top:14px;">
           Already have a studio? <a href="#" onclick="switchAuthTab('login');return false;" style="color:var(--ink);font-weight:600;">Log In</a>
@@ -965,6 +979,33 @@
       });
       const data = await res.json();
       if (!res.ok) { alert(data.error || 'Signup failed'); return; }
+      try {
+        const city = (document.getElementById('suCity')?.value || '').trim() || 'Kuala Lumpur';
+        const style = document.getElementById('suStyle')?.value || 'editorial';
+        const presets = {
+          editorial: {
+            heroTitle: `${studioName} — Fine Art Wedding Photography in ${city}`,
+            heroSubtitle: `Timeless editorial storytelling for discerning couples across ${city} & beyond.`,
+            metaDescription: `${studioName} offers luxury editorial wedding photography & videography in ${city}.`
+          },
+          candid: {
+            heroTitle: `Real Moments, Honest Stories — ${studioName}`,
+            heroSubtitle: `Warm, documentary-style wedding & portrait photography in ${city}.`,
+            metaDescription: `${studioName} — candid wedding & couple photographer in ${city}.`
+          },
+          traditional: {
+            heroTitle: `${studioName} | Jurufoto Nikah, Sanding & Tunang ${city}`,
+            heroSubtitle: `Merakam detik indah majlis akad nikah, bersanding & pertunangan dengan sentuhan eksklusif di ${city}.`,
+            metaDescription: `${studioName} menyediakan pakej fotografi perkahwinan nikah, tunang & sanding di ${city}.`
+          }
+        };
+        const aiCopy = presets[style] || presets.editorial;
+        await fetch('/api/settings?action=site_customizer_save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: data.tenant.slug, config: { studioName, ...aiCopy } })
+        });
+      } catch (e) {}
       sessionStorage.setItem('admin_auth', 'true');
       localStorage.setItem('active_studio_slug', data.tenant.slug);
       localStorage.setItem('active_studio_name', data.tenant.studioName);

@@ -187,6 +187,7 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
       <a class="nav-cta" href="#packages">Book Now</a>
+      <button type="button" id="langToggleBtn" onclick="toggleStudioLanguage()" title="Switch English / Bahasa Melayu" style="background:transparent;border:1px solid rgba(255,255,255,0.22);color:inherit;font-size:0.72rem;font-weight:600;padding:5px 9px;border-radius:999px;cursor:pointer;margin-left:8px;letter-spacing:0.5px;">EN | BM</button>
       <button class="nav-burger" id="navBurger" aria-label="Toggle menu">
         <span></span><span></span><span></span>
       </button>
@@ -3258,6 +3259,50 @@
           document.getElementById('veSaveBtn').addEventListener('click', () => performVeSave(false));
         }
       } catch (e) {}
+    })();
+
+    (function () {
+      let currentLang = localStorage.getItem('wc_site_lang') || 'en';
+      const dict = {
+        en: {
+          work: 'Work', about: 'About', packages: 'Packages', contact: 'Contact',
+          book: 'Book Now', viewWork: 'View Work', aiBtn: 'Ask AI Package Advisor',
+          pkgTag: 'Investment', pkgTitle: 'Wedding & Event Packages',
+          aboutTag: 'The Studio', contactTag: 'Get In Touch'
+        },
+        ms: {
+          work: 'Hasil Kerja', about: 'Tentang Kami', packages: 'Pakej', contact: 'Hubungi',
+          book: 'Tempah Sekarang', viewWork: 'Lihat Galeri', aiBtn: 'Tanya Penasihat Pakej AI',
+          pkgTag: 'Pelaburan', pkgTitle: 'Pakej Perkahwinan & Acara',
+          aboutTag: 'Studio Kami', contactTag: 'Hubungi Kami'
+        }
+      };
+      window.applyStudioLanguage = function (lang) {
+        currentLang = lang === 'ms' ? 'ms' : 'en';
+        localStorage.setItem('wc_site_lang', currentLang);
+        const t = dict[currentLang];
+        const btn = document.getElementById('langToggleBtn');
+        if (btn) btn.textContent = currentLang === 'ms' ? 'BM | EN' : 'EN | BM';
+        const mapHref = { '#work': t.work, '#about': t.about, '#packages': t.packages, '#contact': t.contact };
+        document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(a => {
+          const href = a.getAttribute('href');
+          if (mapHref[href]) a.textContent = mapHref[href];
+        });
+        const navCta = document.querySelector('.nav-cta');
+        if (navCta) navCta.textContent = t.book;
+        const pkgSec = document.querySelector('#packages .section-tag');
+        if (pkgSec) pkgSec.textContent = t.pkgTag;
+        const pkgH2 = document.querySelector('#packages .section-title, #packages h2');
+        if (pkgH2) pkgH2.textContent = t.pkgTitle;
+        const aboutTag = document.querySelector('#about .section-tag');
+        if (aboutTag) aboutTag.textContent = t.aboutTag;
+        const contactTag = document.querySelector('#contact .section-tag');
+        if (contactTag) contactTag.textContent = t.contactTag;
+      };
+      window.toggleStudioLanguage = function () {
+        window.applyStudioLanguage(currentLang === 'en' ? 'ms' : 'en');
+      };
+      if (currentLang === 'ms') window.applyStudioLanguage('ms');
     })();
   </script>
 </body>
