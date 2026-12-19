@@ -351,10 +351,15 @@
       color: var(--ink-muted);
       width: 28%;
     }
-    table.pricing thead th { padding: 26px 16px; vertical-align: top; }
+    table.pricing thead th { padding: 38px 16px 24px; vertical-align: bottom; position: relative; }
+    table.pricing thead th:first-child { vertical-align: top; padding-top: 26px; }
     .col-rec { background: #fbf9f5; }
     .rec-tag {
-      display: inline-block;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
       font-size: 0.65rem;
       font-weight: 700;
       letter-spacing: 1.5px;
@@ -363,7 +368,6 @@
       background: var(--bronze-soft);
       padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 8px;
     }
     .plan-name { font-size: 1.05rem; font-weight: 600; color: var(--ink); }
     .plan-price {
@@ -608,18 +612,18 @@
               <th>
                 <div class="plan-name" id="tbl_name_pro">Pro Studio</div>
                 <div class="plan-price" id="tbl_rm_pro">RM 39<span>/mo</span></div>
-                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','pro')">Start Free</button>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','pro')">Choose Pro</button>
               </th>
               <th class="col-rec">
                 <div class="rec-tag">Recommended</div>
                 <div class="plan-name" id="tbl_name_studio">Master Studio</div>
                 <div class="plan-price" id="tbl_rm_studio">RM 79<span>/mo</span></div>
-                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','studio')">Start Free</button>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','studio')">Choose Master</button>
               </th>
               <th>
                 <div class="plan-name" id="tbl_name_agency">Agency Elite</div>
                 <div class="plan-price" id="tbl_rm_agency">RM 149<span>/mo</span></div>
-                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','agency')">Start Free</button>
+                <button class="btn btn-dark" style="width:100%;" onclick="openAuthModal('signup','agency')">Choose Agency</button>
               </th>
             </tr>
           </thead>
