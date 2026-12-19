@@ -160,49 +160,72 @@
     .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-muted); }
     .btn-ghost:hover { color: var(--ink); border-color: transparent; }
 
-    /* ── HERO ── */
+    /* ── HERO (Centered Editorial + Obsidian Stage) ── */
     .hero {
-      max-width: 1240px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 88px 28px 72px;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 56px;
+      padding: 72px 28px 64px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      text-align: center;
+      gap: 38px;
     }
     .eyebrow {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 2.8px;
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2.4px;
       text-transform: uppercase;
       color: var(--bronze);
-      margin-bottom: 16px;
+      background: var(--bronze-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
     }
     .hero h1 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+      font-size: clamp(2.9rem, 5.6vw, 4.7rem);
       font-weight: 500;
-      line-height: 1.04;
+      line-height: 1.03;
       letter-spacing: -0.5px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       color: var(--ink);
     }
     .hero h1 em { font-style: italic; color: var(--bronze); }
     .hero p {
-      font-size: 1.04rem;
+      font-size: 1.06rem;
       color: var(--ink-muted);
-      max-width: 500px;
-      margin-bottom: 32px;
+      max-width: 640px;
+      margin: 0 auto 28px;
     }
-    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-
-    /* Visual Editorial Browser Frame */
-    .hero-visual {
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: center; }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .hero-pills span {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 30px 70px rgba(20, 18, 16, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Visual Editorial Obsidian Stage */
+    .hero-visual {
+      width: 100%;
+      max-width: 960px;
+      background: #141210;
+      border: 1px solid rgba(201, 169, 110, 0.38);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 32px 80px rgba(20, 18, 16, 0.16);
+      text-align: left;
     }
     .browser-dots {
       display: flex;
@@ -210,49 +233,49 @@
       padding: 4px 6px 12px;
       align-items: center;
     }
-    .browser-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ddd6cb; display: block; }
+    .browser-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.22); display: block; }
     .browser-url {
       margin-left: 10px;
       font-size: 0.72rem;
-      color: var(--ink-muted);
-      background: var(--bg);
+      color: #c9a96e;
+      background: rgba(255,255,255,0.06);
       padding: 3px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(201, 169, 110, 0.25);
     }
     .mock-cover {
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       position: relative;
-      height: 290px;
+      height: 310px;
       background: url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80') center/cover no-repeat;
       display: flex;
       align-items: flex-end;
-      padding: 24px;
+      padding: 26px;
     }
     .mock-cover::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(20,18,16,0.78), rgba(20,18,16,0.1));
+      background: linear-gradient(to top, rgba(20,18,16,0.82), rgba(20,18,16,0.1));
     }
     .mock-cover-text { position: relative; z-index: 2; color: #fff; }
-    .mock-cover-text span { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
-    .mock-cover-text h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 500; }
+    .mock-cover-text span { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: #c9a96e; }
+    .mock-cover-text h3 { font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; font-weight: 500; }
     .mock-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     .mock-stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
     }
-    .mock-stat small { display: block; font-size: 0.68rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.8px; }
-    .mock-stat strong { font-size: 0.86rem; color: var(--ink); font-weight: 600; }
+    .mock-stat small { display: block; font-size: 0.68rem; color: #c9a96e; text-transform: uppercase; letter-spacing: 0.8px; }
+    .mock-stat strong { font-size: 0.88rem; color: #ffffff; font-weight: 600; }
 
     /* ── SECTIONS ── */
     .section { padding: 88px 28px; border-top: 1px solid var(--border); }
@@ -271,29 +294,35 @@
     .suite-tabs {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 36px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 6px;
+      border-radius: 999px;
+      margin: 0 auto 36px;
     }
     .suite-tab {
       padding: 10px 20px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c8c1b8;
       font-size: 0.86rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s;
     }
     .suite-tab.active {
-      background: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
+      background: #c9a96e;
+      color: #141210;
+      font-weight: 700;
+      border-color: #c9a96e;
     }
     .showcase-card {
       background: var(--bg);
-      border: 1px solid var(--border);
+      color: var(--ink);
+      border: 1px solid rgba(201, 169, 110, 0.38);
       border-radius: 16px;
       padding: 36px;
       display: grid;
@@ -525,6 +554,11 @@
         <button class="btn btn-dark" style="padding:13px 26px;" onclick="openAuthModal('signup')">Start Free Studio</button>
         <a href="#features" class="btn" style="padding:13px 22px;">Explore AI &amp; Features</a>
       </div>
+      <div class="hero-pills">
+        <span>AI Face Grouping &amp; Selfie Finder</span>
+        <span>10 Luxury Website Themes</span>
+        <span>0% Booking Fee · ToyyibPay FPX</span>
+      </div>
     </div>
 
     <div class="hero-visual">
@@ -546,16 +580,16 @@
     </div>
   </section>
 
-  <!-- ── SUITE SHOWCASE ── -->
-  <section class="section white" id="suite">
+  <!-- ── SUITE SHOWCASE (Dark Obsidian Stage) ── -->
+  <section class="section" id="suite" style="background:#141210;color:#f5f2ed;border-top:1px solid rgba(201,169,110,0.25);">
     <div class="inner">
       <div class="section-head">
-        <div class="eyebrow">The Complete Suite</div>
-        <h2>Everything your studio needs, under one roof.</h2>
-        <p>Every photographer receives an isolated website, booking engine, client gallery suite, and business manager.</p>
+        <div class="eyebrow" style="background:rgba(201,169,110,0.16);color:#c9a96e;">The Complete Suite</div>
+        <h2 style="color:#ffffff;">Everything your studio needs, under one roof.</h2>
+        <p style="color:#b8b0a4;">Every photographer receives an isolated website, AI-powered client galleries, booking engine, and business manager.</p>
       </div>
 
-      <div class="suite-tabs">
+      <div class="suite-tabs" style="background:rgba(255,255,255,0.06);border:1px solid rgba(201,169,110,0.25);">
         <button class="suite-tab active" id="tab-gallery" onclick="showSuite('gallery')">Client Gallery</button>
         <button class="suite-tab" id="tab-website" onclick="showSuite('website')">Studio Website</button>
         <button class="suite-tab" id="tab-manager" onclick="showSuite('manager')">Studio Manager</button>
