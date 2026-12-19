@@ -1492,6 +1492,31 @@
           </div>
         </div>
 
+        <!-- AI Studio Assistant -->
+        <div class="card-box" style="margin-bottom:20px;border-color:rgba(201,168,76,0.3);padding:16px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;">AI Studio Assistant</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Generate client WhatsApp delivery messages, IG captions, or launch AI Face Recognition in Client Galleries.</div>
+            </div>
+            <button class="btn-sm btn-sm-gold" onclick="switchSection('client-galleries')">AI Face Sort Galleries</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <input type="text" id="aiCoupleInput" class="form-input" placeholder="Couple / Client Name (e.g. Afiq &amp; Dania)" style="flex:1 1 200px;"/>
+            <select id="aiTemplateType" class="form-input" style="flex:0 1 210px;">
+              <option value="delivery_en">Gallery Delivery (English)</option>
+              <option value="delivery_ms">Gallery Delivery (Bahasa Melayu)</option>
+              <option value="ig_caption">Instagram / Reels Caption</option>
+              <option value="review_ask">5-Star Google Review Follow-Up</option>
+            </select>
+            <button class="btn-sm" onclick="generateAiStudioCopy()">Generate Copy</button>
+          </div>
+          <div id="aiCopyWrap" style="display:none;">
+            <textarea id="aiCopyOutput" class="form-input" rows="3" style="width:100%;font-size:0.8rem;line-height:1.5;margin-bottom:8px;"></textarea>
+            <button class="btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('aiCopyOutput').value);showToast('Copied AI copy!')">Copy Text</button>
+          </div>
+        </div>
+
         <div class="grid-2">
           <!-- Recent submissions -->
           <div class="card-box" style="margin-bottom:0">
@@ -1609,6 +1634,31 @@
 
         <div class="toolbar" style="margin-bottom:20px;">
           <button class="btn-sm btn-sm-gold" id="btn-sync-discounts" onclick="publishDiscounts()">Save &amp; Sync Discounts</button>
+        </div>
+
+        <!-- AI Studio Assistant -->
+        <div class="card-box" style="margin-bottom:20px;border-color:rgba(201,168,76,0.3);padding:16px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;">AI Studio Assistant</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Generate client WhatsApp delivery messages, IG captions, or launch AI Face Recognition in Client Galleries.</div>
+            </div>
+            <button class="btn-sm btn-sm-gold" onclick="switchSection('client-galleries')">AI Face Sort Galleries</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <input type="text" id="aiCoupleInput" class="form-input" placeholder="Couple / Client Name (e.g. Afiq &amp; Dania)" style="flex:1 1 200px;"/>
+            <select id="aiTemplateType" class="form-input" style="flex:0 1 210px;">
+              <option value="delivery_en">Gallery Delivery (English)</option>
+              <option value="delivery_ms">Gallery Delivery (Bahasa Melayu)</option>
+              <option value="ig_caption">Instagram / Reels Caption</option>
+              <option value="review_ask">5-Star Google Review Follow-Up</option>
+            </select>
+            <button class="btn-sm" onclick="generateAiStudioCopy()">Generate Copy</button>
+          </div>
+          <div id="aiCopyWrap" style="display:none;">
+            <textarea id="aiCopyOutput" class="form-input" rows="3" style="width:100%;font-size:0.8rem;line-height:1.5;margin-bottom:8px;"></textarea>
+            <button class="btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('aiCopyOutput').value);showToast('Copied AI copy!')">Copy Text</button>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -1989,6 +2039,31 @@
       <section id="section-whatsapp" class="section-pane">
         <div class="notice-bar">
           Manage your studio profile, custom domain, social links, direct payment details, and Terma &amp; Syarat. Hero text, themes, and layout are edited directly in <strong>Edit Website Visually</strong>.
+        </div>
+
+        <!-- AI Studio Assistant -->
+        <div class="card-box" style="margin-bottom:20px;border-color:rgba(201,168,76,0.3);padding:16px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:700;">AI Studio Assistant</div>
+              <div style="font-size:0.78rem;color:var(--muted);">Generate client WhatsApp delivery messages, IG captions, or launch AI Face Recognition in Client Galleries.</div>
+            </div>
+            <button class="btn-sm btn-sm-gold" onclick="switchSection('client-galleries')">AI Face Sort Galleries</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <input type="text" id="aiCoupleInput" class="form-input" placeholder="Couple / Client Name (e.g. Afiq &amp; Dania)" style="flex:1 1 200px;"/>
+            <select id="aiTemplateType" class="form-input" style="flex:0 1 210px;">
+              <option value="delivery_en">Gallery Delivery (English)</option>
+              <option value="delivery_ms">Gallery Delivery (Bahasa Melayu)</option>
+              <option value="ig_caption">Instagram / Reels Caption</option>
+              <option value="review_ask">5-Star Google Review Follow-Up</option>
+            </select>
+            <button class="btn-sm" onclick="generateAiStudioCopy()">Generate Copy</button>
+          </div>
+          <div id="aiCopyWrap" style="display:none;">
+            <textarea id="aiCopyOutput" class="form-input" rows="3" style="width:100%;font-size:0.8rem;line-height:1.5;margin-bottom:8px;"></textarea>
+            <button class="btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('aiCopyOutput').value);showToast('Copied AI copy!')">Copy Text</button>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -5460,6 +5535,7 @@
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
               <button class="btn-sm" onclick="window.open('${g.masterUrl}', '_blank')">👁️ Open Master</button>
+              <button class="btn-sm btn-sm-gold" onclick="window.open('${g.masterUrl}&ai=faces', '_blank')" title="Scan &amp; group all matching faces automatically">AI Face Sort</button>
               <button class="btn-sm" onclick="navigator.clipboard.writeText('${g.masterUrl}');showToast('📋 Master Link copied!')">📋 Copy Master Link</button>
               ${g.clientPhone ? `<button class="btn-sm" style="background:rgba(37,211,102,0.18);border-color:rgba(37,211,102,0.4);color:#86efac;" onclick="sendClientGalleryWA('${g.coupleName.replace(/'/g,'')}', '${g.clientPhone}', '${g.masterUrl}', ${Math.max(1, daysLeft)})">💬 Send WA</button>` : ''}
               <button class="btn-sm" onclick="testGalleryReminder('${g.id}')">🔔 Test Reminder Email</button>
@@ -5824,6 +5900,25 @@
     if (!res.ok) { alert(data.error || 'Failed'); loadAdminSaasData(); return; }
     showToast(`Switched ${slug} to ${data.tenant.planLabel}`);
     loadAdminSaasData();
+  }
+
+  function generateAiStudioCopy() {
+    const couple = (document.getElementById('aiCoupleInput')?.value || '').trim() || 'Afiq & Dania';
+    const type = document.getElementById('aiTemplateType')?.value || 'delivery_en';
+    const studio = (document.querySelector('.sidebar-brand h2')?.textContent || 'Our Studio').trim();
+    const liveUrl = (document.getElementById('qlLiveUrl')?.textContent || window.location.origin).trim();
+    const templates = {
+      delivery_en: `Hi ${couple}! Your wedding gallery from ${studio} is officially ready.\n\nYou can view, favourite your top photos for album design, filter by AI Face Recognition ("Group by Faces" / "Find My Photos"), and download the full-resolution ZIP inside your private link.\n\nPlease share your Family Link with guests so they can find their own portraits automatically!`,
+      delivery_ms: `Hai ${couple}! Galeri gambar perkahwinan anda daripada ${studio} kini sudah siap.\n\nAnda boleh pilih gambar kegemaran untuk album, gunakan ciri AI Face Recognition ("Group by Faces" / "Find My Photos") untuk susun gambar ikut wajah, dan muat turun fail ZIP penuh.\n\nKongsikan juga pautan Family Link kepada keluarga & tetamu supaya mereka boleh cari gambar mereka sendiri!`,
+      ig_caption: `Timeless frames for ${couple} — captured by ${studio}.\nEvery glance, every quiet detail, preserved forever.\n\nNow accepting 2026/2027 wedding bookings. View full portfolio & packages: ${liveUrl}`,
+      review_ask: `Hi ${couple}, thank you again for trusting ${studio} with your big day! If you loved your gallery, would you mind leaving us a quick 5-star review? It helps future couples find us: ${document.getElementById('reviewPageLink')?.textContent || liveUrl}`
+    };
+    const out = document.getElementById('aiCopyOutput');
+    const wrap = document.getElementById('aiCopyWrap');
+    if (out && wrap) {
+      out.value = templates[type] || templates.delivery_en;
+      wrap.style.display = 'block';
+    }
   }
 </script>
 

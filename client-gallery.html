@@ -510,6 +510,55 @@
       background: var(--gold);
       transition: width 0.2s;
     }
+
+    /* AI Face Grouping Strip */
+    .faces-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px 14px;
+      margin: 0 0 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .face-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .face-chip:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .face-chip.active {
+      background: #141210;
+      color: #fff;
+      border-color: #141210;
+    }
+    .face-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      background: #e5e5e5;
+      flex-shrink: 0;
+    }
+    .face-count {
+      font-size: 0.7rem;
+      opacity: 0.72;
+    }
   </style>
 </head>
 <body>
@@ -648,6 +697,9 @@
     let selectedIds = new Set();
     let currentFilter = 'all'; // all | favorites | public | private
     let selfieMatchIds = null; // null or Set of matched photo ids
+    let faceClusters = []; // [{ id, label, avatar, photoIds: [], descriptor: [] }]
+    let activeFaceClusterId = null;
+    let faceScanRunning = false;
     let currentSet = 'ALL';
     let currentLbIndex = 0;
     let visibleList = [];
@@ -687,7 +739,15 @@
           return;
         }
 
+        try {
+          const cachedFaces = localStorage.getItem('wc_faces_' + galleryId);
+          if (cachedFaces) faceClusters = JSON.parse(cachedFaces) || [];
+        } catch (e) {}
+
         renderGallery();
+        if (params.get('ai') === 'faces' && !faceClusters.length) {
+          setTimeout(() => scanGalleryFaces(), 350);
+        }
       } catch (err) {
         renderError('Connection Error', 'Could not load the gallery. Please try again in a moment.');
       }
@@ -771,6 +831,13 @@
       if (selfieMatchIds) {
         photos = photos.filter(p => selfieMatchIds.has(p.id));
       }
+      if (activeFaceClusterId) {
+        const cl = faceClusters.find(c => c.id === activeFaceClusterId);
+        if (cl) {
+          const idSet = new Set(cl.photoIds);
+          photos = photos.filter(p => idSet.has(p.id));
+        }
+      }
       if (currentFilter === 'favorites') return photos.filter(p => p.isFavorite);
       if (galleryState.role !== 'client') return photos;
       if (currentFilter === 'private') return photos.filter(p => p.isPrivate);
@@ -832,6 +899,8 @@
               <button class="btn" onclick="exportTikTokReel()">9:16 Reel / Story</button>
               <button class="btn" onclick="openSelfieFinder()">${selfieMatchIds ? `Selfie Matches (${selfieMatchIds.size})` : 'Find My Photos'}</button>
               ${selfieMatchIds ? `<button class="btn" onclick="selfieMatchIds=null;renderGallery();">✕ Clear Selfie</button>` : ''}
+              <button class="btn" onclick="scanGalleryFaces()" id="btnScanFaces">${faceClusters.length ? `People (${faceClusters.length})` : 'Group by Faces'}</button>
+              ${activeFaceClusterId ? `<button class="btn" onclick="selectFaceCluster(null)">✕ Clear Face</button>` : ''}
               <button class="btn" onclick="toggleSelectAll()">Select All</button>
               ${isClient && favCount > 0 ? `<button class="btn btn-amber" onclick="submitFavoritesToStudio()">📩 ${galleryState.favoritesSubmittedAt ? 'Update Album Favorites' : 'Submit Favorites (' + favCount + ') for Album'}</button>` : ''}
               ${isClient && galleryState.fullResUrl ? `<a class="btn btn-amber" href="${galleryState.fullResUrl}" target="_blank" rel="noopener">📦 Full-Res Originals</a>` : ''}
@@ -853,6 +922,8 @@
           </div>
 
           ${galleryState.videoUrl ? renderVideoTheater(galleryState.videoUrl) : ''}
+
+          ${renderFacesStrip()}
 
           <div class="photo-grid" id="photoGrid">
             ${visibleList.map((p, idx) => `
@@ -1157,7 +1228,184 @@
       a.click();
     }
 
-    /* ── 3. AI Guest Selfie Finder ("Find My Photos") ── */
+    /* ── 3. Real AI Face Recognition, Grouping ("Sort Same Face") & Selfie Finder ── */
+    let faceApiPromise = null;
+    async function ensureFaceApiLoaded(statusEl) {
+      if (window.faceapi && window.faceapi.nets.faceRecognitionNet.isLoaded) return window.faceapi;
+      if (!faceApiPromise) {
+        faceApiPromise = (async () => {
+          if (statusEl) statusEl.textContent = 'Loading AI face recognition models…';
+          if (!window.faceapi) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js';
+              s.onload = resolve;
+              s.onerror = () => reject(new Error('Could not load AI face library'));
+              document.head.appendChild(s);
+            });
+          }
+          const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+          await Promise.all([
+            window.faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            window.faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+            window.faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+          ]);
+          return window.faceapi;
+        })();
+      }
+      return faceApiPromise;
+    }
+
+    function cropFaceAvatar(img, box) {
+      try {
+        const pad = Math.max(box.width, box.height) * 0.25;
+        const sx = Math.max(0, box.x - pad);
+        const sy = Math.max(0, box.y - pad);
+        const sw = Math.min(img.naturalWidth - sx, box.width + pad * 2);
+        const sh = Math.min(img.naturalHeight - sy, box.height + pad * 2);
+        const c = document.createElement('canvas');
+        c.width = 72; c.height = 72;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 72, 72);
+        return c.toDataURL('image/jpeg', 0.72);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function euclideanDist(a, b) {
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        sum += d * d;
+      }
+      return Math.sqrt(sum);
+    }
+
+    function renderFacesStrip() {
+      if (!faceClusters.length) return '';
+      return `
+        <div class="faces-strip" id="facesStrip">
+          <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);white-space:nowrap;">People (${faceClusters.length})</span>
+          <button class="face-chip ${!activeFaceClusterId ? 'active' : ''}" onclick="selectFaceCluster(null)">
+            <span>All Faces</span>
+          </button>
+          ${faceClusters.map(c => `
+            <button class="face-chip ${activeFaceClusterId === c.id ? 'active' : ''}" onclick="selectFaceCluster('${c.id}')" ondblclick="event.stopPropagation();renameFaceCluster('${c.id}')" title="Click to filter • Double-click to rename">
+              ${c.avatar ? `<img class="face-avatar" src="${c.avatar}" alt="${c.label}"/>` : ''}
+              <span>${c.label}</span>
+              <span class="face-count">(${c.photoIds.length})</span>
+            </button>
+          `).join('')}
+          <button class="face-chip" onclick="scanGalleryFaces(true)" title="Re-scan all photos for faces" style="margin-left:auto;">↻ Rescan</button>
+        </div>
+      `;
+    }
+
+    function selectFaceCluster(clusterId) {
+      activeFaceClusterId = (activeFaceClusterId === clusterId) ? null : clusterId;
+      renderGallery();
+    }
+
+    function renameFaceCluster(clusterId) {
+      const cl = faceClusters.find(c => c.id === clusterId);
+      if (!cl) return;
+      const next = prompt('Name this person (e.g. Bride, Groom, Mom):', cl.label);
+      if (next && next.trim()) {
+        cl.label = next.trim();
+        try { localStorage.setItem('wc_faces_' + galleryId, JSON.stringify(faceClusters)); } catch (e) {}
+        renderGallery();
+      }
+    }
+
+    async function scanGalleryFaces(forceRescan = false, silent = false) {
+      if (faceScanRunning) return faceClusters;
+      if (faceClusters.length && !forceRescan) {
+        renderGallery();
+        return faceClusters;
+      }
+      faceScanRunning = true;
+      const progBox = document.getElementById('zipProgress');
+      const progText = document.getElementById('zipProgressText');
+      const progFill = document.getElementById('zipProgressFill');
+      if (!silent && progBox) {
+        progBox.classList.add('show');
+        progText.textContent = 'Loading AI Face Recognition models…';
+        progFill.style.width = '8%';
+      }
+
+      try {
+        const api = await ensureFaceApiLoaded(silent ? null : progText);
+        const photos = galleryState.photos || [];
+        const clusters = [];
+        const detOpts = new api.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 });
+
+        for (let i = 0; i < photos.length; i++) {
+          const p = photos[i];
+          if (!silent && progText && progFill) {
+            progText.textContent = `Scanning faces: ${i + 1} / ${photos.length} photos…`;
+            progFill.style.width = Math.round(((i + 1) / Math.max(1, photos.length)) * 100) + '%';
+          }
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.crossOrigin = 'anonymous';
+              im.onload = () => resolve(im);
+              im.onerror = reject;
+              im.src = thumbUrl(p.url);
+            });
+            const dets = await api.detectAllFaces(img, detOpts).withFaceLandmarks().withFaceDescriptors();
+            for (const d of dets) {
+              const desc = Array.from(d.descriptor);
+              let bestCluster = null;
+              let bestDist = 0.52;
+              for (const cl of clusters) {
+                const dist = euclideanDist(desc, cl.descriptor);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestCluster = cl;
+                }
+              }
+              if (bestCluster) {
+                if (!bestCluster.photoIds.includes(p.id)) bestCluster.photoIds.push(p.id);
+              } else {
+                const avatar = cropFaceAvatar(img, d.detection.box);
+                clusters.push({
+                  id: 'person_' + (clusters.length + 1),
+                  label: 'Person ' + (clusters.length + 1),
+                  avatar,
+                  photoIds: [p.id],
+                  descriptor: desc
+                });
+              }
+            }
+          } catch (e) {
+            // Skip image if CORS or decode fails
+          }
+        }
+
+        clusters.sort((a, b) => b.photoIds.length - a.photoIds.length);
+        clusters.forEach((c, idx) => { c.label = 'Person ' + (idx + 1); });
+        faceClusters = clusters;
+        try { localStorage.setItem('wc_faces_' + galleryId, JSON.stringify(faceClusters)); } catch (e) {}
+
+        if (!silent) {
+          if (progBox) progBox.classList.remove('show');
+          renderGallery();
+          if (!clusters.length) {
+            alert('No clear faces were detected in this gallery (or external images blocked canvas access).');
+          }
+        }
+        return faceClusters;
+      } catch (err) {
+        if (progBox) progBox.classList.remove('show');
+        if (!silent) alert('AI Face Scan error: ' + err.message);
+        return [];
+      } finally {
+        faceScanRunning = false;
+      }
+    }
+
     function openSelfieFinder() {
       let m = document.getElementById('selfieFinderModal');
       if (m) m.remove();
@@ -1166,8 +1414,8 @@
       m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
       m.innerHTML = `
         <div style="width:min(420px,92vw);background:#141210;border:1px solid #c9a96e;border-radius:16px;padding:24px;color:#fff;text-align:center;">
-          <h3 style="margin:0 0 8px;color:#c9a96e;font-family:'Cormorant Garamond',serif;font-size:1.5rem;">AI Guest Selfie Finder</h3>
-          <p style="font-size:0.8rem;color:#a8a29e;margin-bottom:16px;">Upload or snap a quick selfie to find wedding photos matching your face &amp; outfit tones.</p>
+          <h3 style="margin:0 0 8px;color:#c9a96e;font-family:'Cormorant Garamond',serif;font-size:1.5rem;">AI Face &amp; Selfie Finder</h3>
+          <p style="font-size:0.8rem;color:#a8a29e;margin-bottom:16px;">Upload or snap a selfie — our AI matches your facial features across the entire wedding gallery.</p>
           <label style="display:block;padding:16px;border:1.5px dashed rgba(201,169,110,0.55);border-radius:12px;cursor:pointer;background:rgba(201,169,110,0.06);margin-bottom:14px;">
             <div style="font-weight:700;color:#c9a96e;">Snap or Upload Your Selfie</div>
             <input type="file" id="selfieFileInp" accept="image/*" capture="user" style="display:none;"/>
@@ -1182,44 +1430,48 @@
         if (!file) return;
         const st = m.querySelector('#selfieStatus');
         st.style.display = 'block';
-        st.textContent = '🔍 Scanning gallery photos for matches…';
+        st.textContent = 'Loading AI face recognition…';
 
-        const getAvgTone = (img) => {
-          const c = document.createElement('canvas');
-          c.width = 24; c.height = 24;
-          const x = c.getContext('2d');
-          x.drawImage(img, 0, 0, 24, 24);
-          const d = x.getImageData(0, 0, 24, 24).data;
-          let r = 0, g = 0, b = 0, n = d.length / 4;
-          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i+1]; b += d[i+2]; }
-          return [r / n, g / n, b / n];
-        };
+        try {
+          const api = await ensureFaceApiLoaded(st);
+          const selfieImg = await new Promise((res, rej) => {
+            const img = new Image();
+            img.onload = () => res(img);
+            img.onerror = rej;
+            img.src = URL.createObjectURL(file);
+          });
+          st.textContent = 'Analyzing your facial features…';
+          const detOpts = new api.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.4 });
+          const selfieDet = await api.detectSingleFace(selfieImg, detOpts).withFaceLandmarks().withFaceDescriptor();
+          if (!selfieDet) {
+            st.textContent = 'No clear face detected in your selfie. Please try a well-lit front-facing photo.';
+            return;
+          }
 
-        const selfieImg = await new Promise((res) => {
-          const img = new Image();
-          img.onload = () => res(img);
-          img.src = URL.createObjectURL(file);
-        });
-        const sTone = getAvgTone(selfieImg);
-        const all = galleryState.photos || [];
-        const scored = await Promise.all(all.map(p => new Promise((res) => {
-          const im = new Image();
-          im.crossOrigin = 'anonymous';
-          im.onload = () => {
-            try {
-              const pTone = getAvgTone(im);
-              const dist = Math.hypot(sTone[0]-pTone[0], sTone[1]-pTone[1], sTone[2]-pTone[2]);
-              res({ id: p.id, dist });
-            } catch { res({ id: p.id, dist: 999 }); }
-          };
-          im.onerror = () => res({ id: p.id, dist: 999 });
-          im.src = p.url;
-        })));
-        scored.sort((a, b) => a.dist - b.dist);
-        const top = scored.slice(0, Math.max(2, Math.ceil(all.length * 0.45))).map(x => x.id);
-        selfieMatchIds = new Set(top);
-        m.remove();
-        renderGallery();
+          if (!faceClusters.length) {
+            st.textContent = 'Scanning gallery photos for matching faces…';
+            await scanGalleryFaces(false, true);
+          }
+
+          const sDesc = Array.from(selfieDet.descriptor);
+          const matchedIds = new Set();
+          for (const cl of faceClusters) {
+            if (euclideanDist(sDesc, cl.descriptor) <= 0.54) {
+              cl.photoIds.forEach(id => matchedIds.add(id));
+            }
+          }
+
+          if (!matchedIds.size) {
+            st.textContent = 'No exact face matches found in this gallery. Try another selfie angle.';
+            return;
+          }
+
+          selfieMatchIds = matchedIds;
+          m.remove();
+          renderGallery();
+        } catch (err) {
+          st.textContent = 'Could not run AI face scan: ' + err.message;
+        }
       };
     }
 
