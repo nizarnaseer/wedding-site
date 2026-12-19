@@ -1258,29 +1258,75 @@
   </div>
 
   <script>
+    const wcAiHistory = [];
     function toggleAiConcierge() {
       const box = document.getElementById('wcAiConciergeBox');
       if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
-    function askAiConcierge(preset) {
+    function smartLocalAiReply(q) {
+      const s = q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      // Greetings & casual chat (including common typos like "hwow r you")
+      if (/^(hi|hey|hello|helo|yo|salam|assalamualaikum|apa khabar|morning|afternoon|evening)\b/.test(s) || /(how|hwow|hwo|hw)\s*(are|r)\s*(you|u)/.test(s)) {
+        return { text: "I'm doing great, thank you for asking! How can I help your photography studio today — want to hear about our AI Face Sorting, pricing plans, or connecting your own domain?", cta: false };
+      }
+      if (/^(tq|thank|thanks|terima kasih|ok|okay|nice|cool|great)\b/.test(s)) {
+        return { text: "You're very welcome! Feel free to ask anytime, or click Start Free Studio whenever you're ready to test it live.", cta: true };
+      }
+      if (s.includes('who are you') || s.includes('what can you do') || s.includes('siapa')) {
+        return { text: "I'm the WeddingClicks AI Concierge. I can explain our AI Face Recognition, Pre-Upload Blur Culler, 10-Theme Website Builder, ToyyibPay FPX setup, or compare plans vs Pixieset!", cta: false };
+      }
+      if (s.includes('face') || s.includes('selfie') || s.includes('wajah') || s.includes('muka') || s.includes('blur') || s.includes('cull') || s.includes('reel') || s.includes('tiktok')) {
+        return { text: "WeddingClicks includes built-in AI at RM 0 extra cost: 1) AI Face Grouping ('Sort Same Face') & Guest Selfie Finder, 2) Pre-Upload Blur & Duplicate Burst Culler, 3) Best Shots / Smile scoring, and 4) 1-Click 9:16 TikTok/Reels Highlight Maker.", cta: true };
+      }
+      if (s.includes('domain') || s.includes('url') || s.includes('ssl') || s.includes('dns')) {
+        return { text: "Every studio gets a free subdomain (yourstudio.weddingclicks.us) immediately. On Pro/Master/Agency plans, just enter your custom domain (e.g. yourstudio.com) in System Settings and follow our 3-step DNS guide (CNAME → cname.vercel-dns.com) with free automatic SSL.", cta: true };
+      }
+      if (s.includes('toyyib') || s.includes('fpx') || s.includes('bayar') || s.includes('payment') || s.includes('commission') || s.includes('duitnow')) {
+        return { text: "We take 0% commission on your photography bookings! Connect your own ToyyibPay Secret Key, Bank Account, or DuitNow QR in System Settings so client deposits and balances go straight to you.", cta: true };
+      }
+      if (s.includes('starter') || s.includes('pro') || s.includes('master') || s.includes('agency') || s.includes('price') || s.includes('harga') || s.includes('percuma') || s.includes('compress') || s.includes('pixie') || s.includes('storage')) {
+        return { text: "Starter (RM 0/mo) includes 10 GB (50% smart optimize), 30-day galleries, and up to 3 contracts. Pro Studio (100 GB, 20% light optimize) & Master/Agency (500 GB–1 TB, 0% untouched originals) unlock permanent galleries, custom domains, unlimited contracts, and 0% Print Store commission.", cta: true };
+      }
+      if (s.includes('website') || s.includes('theme') || s.includes('edit') || s.includes('bahasa') || s.includes('malay')) {
+        return { text: "You can switch between 10 luxury website themes in 1 click, add WordPress-style blocks, auto-write Hero & SEO copy with AI, and toggle your studio site between English and Bahasa Melayu.", cta: true };
+      }
+      return { text: `Great question about "${q.replace(/</g, '&lt;')}"! WeddingClicks gives your studio an AI-powered website, face-sorting client galleries, digital contracts, and ToyyibPay FPX in one place. Would you like to compare Starter vs Pro or try creating a free studio?`, cta: true };
+    }
+    async function askAiConcierge(preset) {
       const inp = document.getElementById('wcAiInput');
       const q = (preset || inp?.value || '').trim();
       if (!q) return;
       if (!preset && inp) inp.value = '';
       const msgs = document.getElementById('wcAiMsgs');
       msgs.innerHTML += `<div style="align-self:flex-end;background:#c9a96e;color:#141210;padding:8px 12px;border-radius:10px;font-weight:500;max-width:85%;">${q.replace(/</g,'&lt;')}</div>`;
-      const ql = q.toLowerCase();
-      let ans = 'Every WeddingClicks plan includes an AI-powered studio website, 30-day or permanent client galleries, online booking, and ToyyibPay FPX with 0% booking commission.';
-      if (ql.includes('face') || ql.includes('ai') || ql.includes('selfie') || ql.includes('cull')) {
-        ans = 'Our built-in AI scans wedding galleries right in the browser: it groups identical faces into clickable avatars ("Sort Same Face"), lets guests snap a selfie to find their photos, scores sharpness/smiles for Best Shots, and builds 9:16 TikTok/Reels highlights automatically — at $0 extra cost.';
-      } else if (ql.includes('domain') || ql.includes('url') || ql.includes('ssl')) {
-        ans = 'Every signup gets a free subdomain (yourstudio.weddingclicks.us) instantly. Paid plans let you connect any custom domain like yourstudio.com with a 3-step DNS guide and live Verify DNS check inside System Settings.';
-      } else if (ql.includes('toyyib') || ql.includes('fpx') || ql.includes('pay') || ql.includes('commission')) {
-        ans = 'WeddingClicks charges 0% booking commission. Connect your own ToyyibPay Secret Key, Bank Account, or DuitNow QR in System Settings so client deposits go straight to you.';
-      } else if (ql.includes('starter') || ql.includes('pro') || ql.includes('price') || ql.includes('compress') || ql.includes('pixie')) {
-        ans = 'Starter (RM 0/mo) gives 10 GB with 50% smart optimization, 30-day galleries, and up to 3 contracts. Pro Studio (100 GB, 20% light optimize) & Master/Agency (500 GB–1 TB, 0% untouched originals) unlock permanent galleries, custom domains, unlimited contracts, and 0% print store commission.';
+      const typingId = 'aiTyp_' + Date.now();
+      msgs.innerHTML += `<div id="${typingId}" style="background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:#b8b0a4;font-style:italic;">Thinking…</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+
+      let replyText = null;
+      let showCta = true;
+      try {
+        const res = await fetch('/api/settings?action=ai_concierge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: q, history: wcAiHistory })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.reply) replyText = data.reply;
+        }
+      } catch (_) {}
+
+      if (!replyText) {
+        const local = smartLocalAiReply(q);
+        replyText = local.text;
+        showCta = local.cta;
       }
-      msgs.innerHTML += `<div style="background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:#e8e4df;">${ans}<div style="margin-top:8px;"><button onclick="toggleAiConcierge();openAuthModal('signup');" style="background:#c9a96e;color:#141210;border:none;border-radius:6px;padding:5px 10px;font-size:0.72rem;font-weight:700;cursor:pointer;">Start Free Studio →</button></div></div>`;
+
+      wcAiHistory.push({ role: 'user', text: q }, { role: 'model', text: replyText });
+      const typEl = document.getElementById(typingId);
+      if (typEl) typEl.remove();
+      msgs.innerHTML += `<div style="background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:#e8e4df;">${replyText.replace(/</g,'&lt;').replace(/\n/g,'<br/>')}${showCta ? `<div style="margin-top:8px;"><button onclick="toggleAiConcierge();openAuthModal('signup');" style="background:#c9a96e;color:#141210;border:none;border-radius:6px;padding:5px 10px;font-size:0.72rem;font-weight:700;cursor:pointer;">Start Free Studio →</button></div>` : ''}</div>`;
       msgs.scrollTop = msgs.scrollHeight;
     }
   </script>

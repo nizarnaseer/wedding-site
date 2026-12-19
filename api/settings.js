@@ -369,6 +369,37 @@ module.exports = async (req, res) => {
     }
   }
 
+  if (req.method === 'POST' && qAction === 'ai_concierge') {
+    const message = String(body?.message || '').trim();
+    const history = Array.isArray(body?.history) ? body.history.slice(-6) : [];
+    if (!message) return res.status(400).json({ error: 'Message required' });
+    const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY;
+    if (geminiKey) {
+      try {
+        const sys = 'You are the WeddingClicks AI Concierge on weddingclicks.us. Be warm, natural, concise (2-4 sentences), and helpful in English or Bahasa Melayu depending on the user. WeddingClicks is an AI-powered platform for photography studios: Starter RM 0/mo (10 GB, 50% smart optimize, 30-day galleries, 3 contracts, 15% print store fee), Pro Studio (100 GB, 20% optimize, permanent galleries, custom domain, unlimited contracts, 0% print fee), Master Studio & Agency (500 GB-1 TB, 0% untouched originals). Features: AI Face Recognition & Grouping ("Sort Same Face"), AI Guest Selfie Finder, Pre-Upload Blur & Duplicate Culler, 9:16 TikTok/Reels Maker, 10 Luxury Themes + WordPress-style Visual Builder, EN/BM toggle, AI Booking Reply Drafter, ToyyibPay FPX & DuitNow QR (0% booking commission). Handle casual greetings and typos warmly.';
+        const contents = [
+          ...history.map(h => ({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: String(h.text || '') }] })),
+          { role: 'user', parts: [{ text: message }] }
+        ];
+        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents,
+            generationConfig: { temperature: 0.65, maxOutputTokens: 260 }
+          })
+        });
+        if (gRes.ok) {
+          const gJson = await gRes.json();
+          const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return res.status(200).json({ ok: true, mode: 'gemini', reply: text.trim() });
+        }
+      } catch (_) {}
+    }
+    return res.status(200).json({ ok: true, mode: 'local', reply: null });
+  }
+
   if (req.method === 'POST' && qAction === 'site_customizer_save') {
     const slug = (body?.slug || 'nizar-studio').trim().toLowerCase();
     const cfg = body?.config || {};
