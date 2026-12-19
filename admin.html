@@ -2084,7 +2084,15 @@
             <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">Your studio identity, custom domain, notification email, logo (auto-used as browser favicon), and social profiles.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
               <div class="field-group"><label>Studio Name</label><input type="text" id="spName" class="form-input" value="Nizar Naseer Studio"/></div>
-              <div class="field-group"><label>Custom Domain (Optional)</label><input type="text" id="spCustomDomain" class="form-input" placeholder="e.g. yourstudio.com"/></div>
+              <div class="field-group"><label>Studio City (Auto Local SEO)</label><input type="text" id="spCity" class="form-input" placeholder="e.g. Kuala Lumpur" value="Kuala Lumpur"/></div>
+              <div class="field-group">
+                <label>Custom Domain (Optional)</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="spCustomDomain" class="form-input" placeholder="e.g. yourstudio.com" style="flex:1;"/>
+                  <button type="button" class="btn-sm" onclick="verifyCustomDomainDns()" style="white-space:nowrap;">Verify DNS</button>
+                </div>
+                <div id="spDomainDnsStatus" style="font-size:0.7rem;color:var(--muted);margin-top:4px;">Point CNAME → <code>cname.vercel-dns.com</code> (or A → <code>76.76.21.21</code>)</div>
+              </div>
               <div class="field-group"><label>Studio WhatsApp Number</label><input type="text" id="spPhone" class="form-input" value="601118736810"/></div>
               <div class="field-group"><label>Notification Email (Auto-routed)</label><input type="email" id="web3formsApiKeyInput" class="form-input" placeholder="your@studio.com"/></div>
               <div class="field-group">
@@ -5758,6 +5766,7 @@
       bgColor: document.getElementById('spBgColor')?.value || '#0a0a0a',
       textColor: document.getElementById('spTextColor')?.value || '#e8e4df',
       accentColor: document.getElementById('spColor').value,
+      city: (document.getElementById('spCity')?.value || '').trim() || 'Kuala Lumpur',
       customDomain: (document.getElementById('spCustomDomain')?.value || '').trim(),
       instagramUrl: igRaw,
       instagramHandle: igHandle || (window.__SAVED_SITE_CONFIG__?.instagramHandle || ''),
@@ -5997,6 +6006,24 @@
     window.__SAVED_SITE_CONFIG__ = { ...(window.__SAVED_SITE_CONFIG__ || {}), metaDescription: p.seo };
     await saveStudioProfileSettings(true);
     showToast('AI Website Copy generated & saved!');
+  }
+
+  async function verifyCustomDomainDns() {
+    const dom = (document.getElementById('spCustomDomain')?.value || '').trim();
+    const st = document.getElementById('spDomainDnsStatus');
+    if (!dom) { if (st) st.textContent = 'Enter a domain name first (e.g. yourstudio.com).'; return; }
+    if (st) st.textContent = 'Checking DNS records…';
+    try {
+      const res = await fetch('/api/settings?action=verify_domain&domain=' + encodeURIComponent(dom));
+      const data = await res.json();
+      if (data.pointsToVercel) {
+        st.innerHTML = `<span style="color:#16a34a;font-weight:600;">✓ ${data.domain} is pointing to WeddingClicks! Click Save Settings to activate.</span>`;
+      } else {
+        st.innerHTML = `<span style="color:#d97706;">Not pointing yet. Set CNAME → <code>cname.vercel-dns.com</code> or A → <code>76.76.21.21</code> at your registrar.</span>`;
+      }
+    } catch (e) {
+      if (st) st.textContent = 'Could not verify DNS right now.';
+    }
   }
 
   function openAiBookingReply(refId) {

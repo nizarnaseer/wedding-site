@@ -19,6 +19,25 @@
   <meta name="twitter:title" content="WeddingClicks — The Modern Platform for Photography Studios"/>
   <meta name="twitter:description" content="Client galleries, custom studio websites, online booking, ToyyibPay FPX &amp; WhatsApp automation."/>
   <meta name="twitter:image" content="https://www.weddingclicks.us/og-image.jpg"/>
+  <link rel="canonical" href="https://www.weddingclicks.us/"/>
+  <meta name="keywords" content="WeddingClicks, photography studio platform Malaysia, client photo gallery Malaysia, AI face recognition wedding gallery, ToyyibPay photography booking, Pixieset alternative Malaysia"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "WeddingClicks",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "url": "https://www.weddingclicks.us/",
+    "description": "AI-powered client galleries, face recognition, custom studio websites, online booking, digital contracts, and ToyyibPay FPX invoicing for photography studios.",
+    "offers": {
+      "@type": "AggregateOffer",
+      "priceCurrency": "MYR",
+      "lowPrice": "0",
+      "highPrice": "149"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
@@ -1054,7 +1073,7 @@
         await fetch('/api/settings?action=site_customizer_save', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug: data.tenant.slug, config: { studioName, ...aiCopy } })
+          body: JSON.stringify({ slug: data.tenant.slug, config: { studioName, city, ...aiCopy } })
         });
       } catch (e) {}
       sessionStorage.setItem('admin_auth', 'true');

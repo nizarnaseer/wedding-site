@@ -271,6 +271,38 @@ module.exports = async (req, res) => {
           html = html.replace(/href="\/favicon-16x16\.png"/i, `href="${esc(fav)}"`);
           html = html.replace(/href="\/apple-touch-icon\.png"/i, `href="${esc(fav)}"`);
         }
+
+        // Automatic LocalBusiness / PhotographyBusiness JSON-LD & City-Targeted Keywords
+        const city = (cfg.city || 'Kuala Lumpur').trim();
+        const sName = cfg.studioName || 'WeddingClicks Studio';
+        const kwList = [
+          `Wedding Photographer ${city}`,
+          `Jurufoto Perkahwinan ${city}`,
+          `Jurufoto Nikah ${city}`,
+          `Pakej Nikah Sanding Tunang ${city}`,
+          `Pre-Wedding Photographer ${city}`,
+          sName
+        ].join(', ');
+        const sameAs = [cfg.instagramUrl, cfg.facebookUrl, cfg.tiktokUrl, cfg.googleReviewUrl].filter(Boolean);
+        const ldJson = {
+          '@context': 'https://schema.org',
+          '@type': 'PhotographyBusiness',
+          name: sName,
+          url: canonical,
+          description: seoDesc || `${sName} — Wedding, Nikah, Sanding & Portrait Photography in ${city}.`,
+          image: ogImg ? (ogImg.startsWith('http') ? ogImg : `https://www.weddingclicks.us${ogImg.startsWith('/') ? '' : '/'}${ogImg}`) : 'https://www.weddingclicks.us/og-image.jpg',
+          telephone: cfg.whatsapp ? `+${String(cfg.whatsapp).replace(/[^0-9]/g, '')}` : undefined,
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: city,
+            addressCountry: 'MY'
+          },
+          areaServed: { '@type': 'City', name: city },
+          priceRange: 'RM 350 - RM 4,500',
+          ...(sameAs.length ? { sameAs } : {})
+        };
+        const seoInject = `<meta name="keywords" content="${esc(kwList)}"/>\n<script type="application/ld+json">${JSON.stringify(ldJson).replace(/</g, '\\u003c')}</script>`;
+        html = html.replace(/<\/head>/i, `${seoInject}\n</head>`);
       } catch (_) {}
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -322,17 +354,46 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, config: { ...defaults, ...saved } });
   }
 
+  if (qAction === 'verify_domain') {
+    const rawDom = String(req.query?.domain || '').toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0].trim();
+    if (!rawDom || !rawDom.includes('.')) return res.status(400).json({ ok: false, error: 'Enter a valid domain like yourstudio.com' });
+    try {
+      const dns = require('dns').promises;
+      let cname = [], aRecs = [];
+      try { cname = await dns.resolveCname(rawDom); } catch (_) {}
+      try { aRecs = await dns.resolve4(rawDom); } catch (_) {}
+      const pointsToVercel = cname.some(c => c.toLowerCase().includes('vercel-dns.com')) || aRecs.includes('76.76.21.21');
+      return res.status(200).json({ ok: true, domain: rawDom, pointsToVercel, cname, aRecs });
+    } catch (e) {
+      return res.status(200).json({ ok: true, domain: rawDom, pointsToVercel: false, cname: [], aRecs: [] });
+    }
+  }
+
   if (req.method === 'POST' && qAction === 'site_customizer_save') {
     const slug = (body?.slug || 'nizar-studio').trim().toLowerCase();
     const cfg = body?.config || {};
     await redisCmd('SET', `site_customizer:${slug}`, JSON.stringify(cfg));
+    let vercelDomainAdded = false;
     if (cfg.customDomain) {
       const cleanDomain = String(cfg.customDomain).toLowerCase().replace(/^https?:\/\//, '').split('/')[0].split(':')[0].trim();
       if (cleanDomain) {
         await redisCmd('SET', `domain:${cleanDomain}`, slug);
+        const vToken = process.env.VERCEL_TOKEN;
+        const vProj = process.env.VERCEL_PROJECT_ID;
+        if (vToken && vProj) {
+          try {
+            const vTeam = process.env.VERCEL_TEAM_ID ? `?teamId=${encodeURIComponent(process.env.VERCEL_TEAM_ID)}` : '';
+            const vRes = await fetch(`https://api.vercel.com/v10/projects/${encodeURIComponent(vProj)}/domains${vTeam}`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${vToken}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: cleanDomain })
+            });
+            vercelDomainAdded = vRes.ok;
+          } catch (_) {}
+        }
       }
     }
-    return res.status(200).json({ ok: true, config: cfg });
+    return res.status(200).json({ ok: true, config: cfg, vercelDomainAdded });
   }
 
   /* ── CENTRAL PLATFORM ENQUIRY ROUTER (?action=send_enquiry) ── */

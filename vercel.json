@@ -14,6 +14,11 @@
     },
     {
       "source": "/",
+      "has": [{"type": "host", "value": "^(?!www\\.weddingclicks\\.us$)(?!weddingclicks\\.us$)(?!.*\\.weddingclicks\\.us$).+"}],
+      "destination": "/api/settings?action=render_site"
+    },
+    {
+      "source": "/",
       "destination": "/saas"
     }
   ],
