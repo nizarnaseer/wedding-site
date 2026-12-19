@@ -1216,5 +1216,63 @@
     showSuite('gallery');
     loadPackageRules();
   </script>
+
+  <!-- ── AI SALES & ONBOARDING CONCIERGE ── -->
+  <button id="wcAiConciergeBtn" onclick="toggleAiConcierge()" style="position:fixed;bottom:20px;right:20px;z-index:9990;background:#141210;color:#c9a96e;border:1px solid #c9a96e;border-radius:999px;padding:11px 18px;font-family:'Inter',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;box-shadow:0 12px 30px rgba(20,18,16,0.28);display:flex;align-items:center;gap:8px;">
+    <span>WeddingClicks AI</span>
+  </button>
+
+  <div id="wcAiConciergeBox" style="display:none;position:fixed;bottom:74px;right:20px;z-index:9991;width:min(360px,92vw);background:#141210;color:#fff;border:1px solid #c9a96e;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.45);font-family:'Inter',sans-serif;">
+    <div style="padding:14px 16px;background:rgba(201,169,110,0.12);border-bottom:1px solid rgba(201,169,110,0.25);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong style="color:#c9a96e;font-size:0.9rem;">WeddingClicks AI Concierge</strong>
+        <div style="font-size:0.72rem;color:#b8b0a4;">Instant answers on plans, AI &amp; setup</div>
+      </div>
+      <button onclick="toggleAiConcierge()" style="background:none;border:none;color:#aaa;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="wcAiMsgs" style="padding:14px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:0.8rem;line-height:1.5;">
+      <div style="background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:#e8e4df;">
+        Hi! Ask me anything about <strong>WeddingClicks</strong> — AI Face Recognition, Custom Domains, ToyyibPay FPX, or comparing plans vs Pixieset.
+      </div>
+    </div>
+    <div style="padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:6px;">
+      <button onclick="askAiConcierge('How does AI Face Recognition work?')" style="font-size:0.7rem;padding:4px 9px;border-radius:999px;border:1px solid rgba(201,169,110,0.4);background:transparent;color:#c9a96e;cursor:pointer;">AI Face Sort?</button>
+      <button onclick="askAiConcierge('Can I use my own domain?')" style="font-size:0.7rem;padding:4px 9px;border-radius:999px;border:1px solid rgba(201,169,110,0.4);background:transparent;color:#c9a96e;cursor:pointer;">Custom Domain?</button>
+      <button onclick="askAiConcierge('How does ToyyibPay FPX work?')" style="font-size:0.7rem;padding:4px 9px;border-radius:999px;border:1px solid rgba(201,169,110,0.4);background:transparent;color:#c9a96e;cursor:pointer;">ToyyibPay FPX?</button>
+      <button onclick="askAiConcierge('Starter vs Pro Studio difference?')" style="font-size:0.7rem;padding:4px 9px;border-radius:999px;border:1px solid rgba(201,169,110,0.4);background:transparent;color:#c9a96e;cursor:pointer;">Starter vs Pro?</button>
+    </div>
+    <div style="padding:10px 14px 14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;">
+      <input type="text" id="wcAiInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')askAiConcierge()" style="flex:1;padding:8px 11px;border-radius:8px;border:1px solid #333;background:#1d1a16;color:#fff;font-size:0.8rem;outline:none;"/>
+      <button onclick="askAiConcierge()" style="padding:8px 14px;border-radius:8px;border:none;background:#c9a96e;color:#141210;font-weight:700;font-size:0.78rem;cursor:pointer;">Ask</button>
+    </div>
+  </div>
+
+  <script>
+    function toggleAiConcierge() {
+      const box = document.getElementById('wcAiConciergeBox');
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function askAiConcierge(preset) {
+      const inp = document.getElementById('wcAiInput');
+      const q = (preset || inp?.value || '').trim();
+      if (!q) return;
+      if (!preset && inp) inp.value = '';
+      const msgs = document.getElementById('wcAiMsgs');
+      msgs.innerHTML += `<div style="align-self:flex-end;background:#c9a96e;color:#141210;padding:8px 12px;border-radius:10px;font-weight:500;max-width:85%;">${q.replace(/</g,'&lt;')}</div>`;
+      const ql = q.toLowerCase();
+      let ans = 'Every WeddingClicks plan includes an AI-powered studio website, 30-day or permanent client galleries, online booking, and ToyyibPay FPX with 0% booking commission.';
+      if (ql.includes('face') || ql.includes('ai') || ql.includes('selfie') || ql.includes('cull')) {
+        ans = 'Our built-in AI scans wedding galleries right in the browser: it groups identical faces into clickable avatars ("Sort Same Face"), lets guests snap a selfie to find their photos, scores sharpness/smiles for Best Shots, and builds 9:16 TikTok/Reels highlights automatically — at $0 extra cost.';
+      } else if (ql.includes('domain') || ql.includes('url') || ql.includes('ssl')) {
+        ans = 'Every signup gets a free subdomain (yourstudio.weddingclicks.us) instantly. Paid plans let you connect any custom domain like yourstudio.com with a 3-step DNS guide and live Verify DNS check inside System Settings.';
+      } else if (ql.includes('toyyib') || ql.includes('fpx') || ql.includes('pay') || ql.includes('commission')) {
+        ans = 'WeddingClicks charges 0% booking commission. Connect your own ToyyibPay Secret Key, Bank Account, or DuitNow QR in System Settings so client deposits go straight to you.';
+      } else if (ql.includes('starter') || ql.includes('pro') || ql.includes('price') || ql.includes('compress') || ql.includes('pixie')) {
+        ans = 'Starter (RM 0/mo) gives 10 GB with 50% smart optimization, 30-day galleries, and up to 3 contracts. Pro Studio (100 GB, 20% light optimize) & Master/Agency (500 GB–1 TB, 0% untouched originals) unlock permanent galleries, custom domains, unlimited contracts, and 0% print store commission.';
+      }
+      msgs.innerHTML += `<div style="background:rgba(255,255,255,0.06);padding:10px 12px;border-radius:10px;color:#e8e4df;">${ans}<div style="margin-top:8px;"><button onclick="toggleAiConcierge();openAuthModal('signup');" style="background:#c9a96e;color:#141210;border:none;border-radius:6px;padding:5px 10px;font-size:0.72rem;font-weight:700;cursor:pointer;">Start Free Studio →</button></div></div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  </script>
 </body>
 </html>
