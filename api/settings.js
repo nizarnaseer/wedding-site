@@ -376,33 +376,56 @@ module.exports = async (req, res) => {
     const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY;
     if (geminiKey) {
       let lastErr = null;
-      for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
-        try {
-          const sys = 'You are the WeddingClicks AI Concierge on weddingclicks.us. Be warm, natural, concise (2-4 sentences), and helpful in English or Bahasa Melayu depending on the user. WeddingClicks is an AI-powered platform for photography studios: Starter RM 0/mo (10 GB, 50% smart optimize, 30-day galleries, 3 contracts, 15% print store fee), Pro Studio (100 GB, 20% optimize, permanent galleries, custom domain, unlimited contracts, 0% print fee), Master Studio & Agency (500 GB-1 TB, 0% untouched originals). Features: AI Face Recognition & Grouping ("Sort Same Face"), AI Guest Selfie Finder, Pre-Upload Blur & Duplicate Culler, 9:16 TikTok/Reels Maker, 10 Luxury Themes + WordPress-style Visual Builder, EN/BM toggle, AI Booking Reply Drafter, ToyyibPay FPX & DuitNow QR (0% booking commission). Handle casual greetings and typos warmly.';
-          const contents = [
-            ...history.map(h => ({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: String(h.text || '') }] })),
-            { role: 'user', parts: [{ text: message }] }
-          ];
-          const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: sys }] },
-              contents,
-              generationConfig: { temperature: 0.65, maxOutputTokens: 260 }
-            })
-          });
-          if (gRes.ok) {
-            const gJson = await gRes.json();
-            const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) return res.status(200).json({ ok: true, mode: 'gemini', model, reply: text.trim() });
-          } else {
-            lastErr = `${model}:${gRes.status}`;
-          }
-        } catch (e) {
-          lastErr = e.message;
+      const tryModel = async (model) => {
+        const sys = 'You are the WeddingClicks AI Concierge on weddingclicks.us. Be warm, natural, concise (2-4 sentences), and helpful in English or Bahasa Melayu depending on the user. WeddingClicks is an AI-powered platform for photography studios: Starter RM 0/mo (10 GB, 50% smart optimize, 30-day galleries, 3 contracts, 15% print store fee), Pro Studio (100 GB, 20% optimize, permanent galleries, custom domain, unlimited contracts, 0% print fee), Master Studio & Agency (500 GB-1 TB, 0% untouched originals). Features: AI Face Recognition & Grouping ("Sort Same Face"), AI Guest Selfie Finder, Pre-Upload Blur & Duplicate Culler, 9:16 TikTok/Reels Maker, 10 Luxury Themes + WordPress-style Visual Builder, EN/BM toggle, AI Booking Reply Drafter, ToyyibPay FPX & DuitNow QR (0% booking commission). Handle casual greetings and typos warmly.';
+        const contents = [
+          ...history.map(h => ({ role: h.role === 'user' ? 'user' : 'model', parts: [{ text: String(h.text || '') }] })),
+          { role: 'user', parts: [{ text: message }] }
+        ];
+        const mName = model.startsWith('models/') ? model.slice(7) : model;
+        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sys }] },
+            contents,
+            generationConfig: { temperature: 0.65, maxOutputTokens: 260 }
+          })
+        });
+        if (gRes.ok) {
+          const gJson = await gRes.json();
+          const text = gJson?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return { ok: true, model: mName, text: text.trim() };
         }
+        lastErr = `${mName}:${gRes.status}`;
+        return { ok: false };
+      };
+
+      for (const m of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash-lite', 'gemini-1.5-flash']) {
+        try {
+          const r = await tryModel(m);
+          if (r.ok) return res.status(200).json({ ok: true, mode: 'gemini', model: r.model, reply: r.text });
+        } catch (e) { lastErr = e.message; }
       }
+      // Auto-discover available generateContent model on this API key
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+        if (listRes.ok) {
+          const listJson = await listRes.json();
+          const cand = (listJson.models || []).find(m =>
+            (m.supportedGenerationMethods || []).includes('generateContent') &&
+            /gemini/i.test(m.name) &&
+            !/embedding|vision|tts|image|audio/i.test(m.name)
+          );
+          if (cand) {
+            const r = await tryModel(cand.name);
+            if (r.ok) return res.status(200).json({ ok: true, mode: 'gemini', model: r.model, reply: r.text });
+          }
+        } else {
+          lastErr = `list:${listRes.status}`;
+        }
+      } catch (e) { lastErr = e.message; }
+
       return res.status(200).json({ ok: true, mode: 'local', geminiStatus: lastErr, reply: null });
     }
     return res.status(200).json({ ok: true, mode: 'local', hasKey: false, reply: null });
