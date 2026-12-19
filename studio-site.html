@@ -3303,6 +3303,18 @@
         window.applyStudioLanguage(currentLang === 'en' ? 'ms' : 'en');
       };
       if (currentLang === 'ms') window.applyStudioLanguage('ms');
+      if (!localStorage.getItem('wc_site_lang')) {
+        const s = (new URLSearchParams(window.location.search).get('studio') || '').trim().toLowerCase();
+        if (s) {
+          fetch(`/api/settings?action=site_customizer_get&slug=${encodeURIComponent(s)}`)
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+              if (d?.config?.defaultLang === 'ms' && !localStorage.getItem('wc_site_lang')) {
+                window.applyStudioLanguage('ms');
+              }
+            }).catch(() => {});
+        }
+      }
     })();
   </script>
 </body>

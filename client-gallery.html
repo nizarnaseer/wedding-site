@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Client Wedding Gallery — Nizar Naseer Studio</title>
+  <title>Client Wedding Gallery — WeddingClicks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
@@ -566,7 +566,7 @@
   <!-- Live 30-Day Countdown Header -->
   <header class="countdown-bar" id="countdownBar">
     <div class="brand-mini">
-      <span>Nizar Naseer Studio</span>
+      <span id="studioBrandName">WeddingClicks Gallery</span>
       <span class="role-pill" id="rolePill">Loading…</span>
       <a href="/portal" style="font-family:'Inter',sans-serif;font-size:0.74rem;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:3px 9px;border-radius:999px;">Client Portal</a>
     </div>
@@ -734,6 +734,10 @@
         }
 
         galleryState = data;
+        const studioTitle = galleryState.studioName || 'WeddingClicks Studio';
+        const brandEl = document.getElementById('studioBrandName');
+        if (brandEl) brandEl.textContent = studioTitle;
+        document.title = `${galleryState.coupleName || 'Client Gallery'} — ${studioTitle}`;
         setupRoleHeader();
         startCountdown(data.expiresAt);
 
@@ -808,11 +812,13 @@
         <div class="state-box">
           <h2>${title}</h2>
           <p>${message}</p>
-          <a href="https://weddingclicks.us" class="btn btn-gold">← Return to Nizar Naseer Studio</a>
+          <a href="/" class="btn btn-gold">← Return to Studio</a>
         </div>`;
     }
 
     function renderExpired(data) {
+      const studioLabel = data?.studioName || galleryState?.studioName || 'the studio';
+      const studioWa = (data?.studioWhatsapp || galleryState?.studioWhatsapp || '601118736810').replace(/[^0-9]/g, '');
       const expStr = data?.expiresAt
         ? new Date(data.expiresAt).toLocaleDateString('en-MY', { day: 'numeric', month: 'long', year: 'numeric' })
         : '';
@@ -822,9 +828,9 @@
           <p>
             The gallery for <strong>${data?.coupleName || 'this wedding'}</strong> expired on <strong>${expStr}</strong>
             and has been automatically locked.<br/><br/>
-            Need a quick extension or re-upload? Reach out to Nizar Naseer Studio on WhatsApp.
+            Need a quick extension or re-upload? Reach out to ${studioLabel} on WhatsApp.
           </p>
-          <a href="https://wa.me/601118736810?text=${encodeURIComponent('Hi Nizar Naseer Studio, I would like to request an extension for gallery ' + galleryId)}" target="_blank" class="btn btn-gold">💬 Contact Studio on WhatsApp</a>
+          <a href="https://wa.me/${studioWa}?text=${encodeURIComponent('Hi ' + studioLabel + ', I would like to request an extension for gallery ' + galleryId)}" target="_blank" class="btn btn-gold">💬 Contact Studio on WhatsApp</a>
         </div>`;
     }
 
@@ -899,7 +905,7 @@
       main.innerHTML = `
         <section class="editorial-cover" style="background-image:url('${coverSrc}')">
           <div class="editorial-cover-inner">
-            <div class="eyebrow">Nizar Naseer Studio • ${galleryState.id}</div>
+            <div class="eyebrow">${galleryState.studioName || 'WeddingClicks Studio'} • ${galleryState.id}</div>
             <h1>${galleryState.coupleName}</h1>
             <div class="meta">
               <span>📸 ${photos.length} Photos</span>
@@ -967,7 +973,7 @@
                   </div>
                 </div>
                 <img src="${thumbUrl(p.url)}" alt="${p.name}" loading="lazy"/>
-                ${galleryState.watermarkEnabled ? '<div class="watermark-overlay">NIZAR NASEER STUDIO • PREVIEW</div>' : ''}
+                ${galleryState.watermarkEnabled ? `<div class="watermark-overlay">${(galleryState.studioName || 'STUDIO').toUpperCase()} • PREVIEW</div>` : ''}
                 <div class="card-actions" onclick="event.stopPropagation()">
                   ${isClient ? `
                     <button class="mini-btn ${p.isPrivate?'private-active':''}" onclick="toggleSinglePrivacy('${p.id}', ${!p.isPrivate})">
@@ -1788,7 +1794,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed');
         galleryState.favoritesSubmittedAt = data.favoritesSubmittedAt;
-        alert(`✅ Sent ${data.count} favorite photo(s) to Nizar Naseer Studio for your album!`);
+        alert(`✅ Sent ${data.count} favorite photo(s) to ${galleryState.studioName || 'the studio'} for your album!`);
         renderGallery();
       } catch (e) {
         alert(e.message);
@@ -1927,7 +1933,7 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(zipBlob);
       const slug = (galleryState.coupleName || 'Wedding').replace(/[^a-zA-Z0-9]+/g, '_');
-      a.download = `NizarNaseerStudio_${slug}.zip`;
+      a.download = `${(galleryState.studioName || 'WeddingClicks').replace(/[^a-zA-Z0-9]/g, '')}_${slug}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();

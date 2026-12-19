@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Client Portal — Nizar Naseer Studio</title>
+  <title>Client Portal — WeddingClicks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
@@ -149,9 +149,9 @@
 </head>
 <body>
   <header>
-    <a href="/index.html" class="logo">Nizar Naseer Studio</a>
+    <a href="/" class="logo" id="portalLogo">WeddingClicks Studio</a>
     <nav>
-      <a href="/index.html">Portfolio</a>
+      <a href="/" id="portalHomeNav">Portfolio</a>
       <a href="/portal" class="active">Client Portal</a>
       <a href="/studio">Raya Studio</a>
       <a href="/invoice">Invoices</a>
@@ -177,6 +177,32 @@
   </main>
 
   <script>
+    let portalStudioName = localStorage.getItem('active_studio_name') || 'WeddingClicks Studio';
+    let portalStudioWa = '601118736810';
+    let portalHomeUrl = '/';
+    (async function initPortalBrand() {
+      const slug = (new URLSearchParams(window.location.search).get('studio') || localStorage.getItem('active_studio_slug') || '').trim().toLowerCase();
+      if (slug) {
+        portalHomeUrl = `/?studio=${encodeURIComponent(slug)}`;
+        const hn = document.getElementById('portalHomeNav');
+        const lg = document.getElementById('portalLogo');
+        if (hn) hn.href = portalHomeUrl;
+        if (lg) lg.href = portalHomeUrl;
+        try {
+          const r = await fetch(`/api/settings?action=site_customizer_get&slug=${encodeURIComponent(slug)}`);
+          if (r.ok) {
+            const d = await r.json();
+            const cfg = d.config || {};
+            if (cfg.studioName) portalStudioName = cfg.studioName;
+            if (cfg.whatsapp) portalStudioWa = cfg.whatsapp.replace(/[^0-9]/g, '') || portalStudioWa;
+          }
+        } catch (e) {}
+      }
+      const lg = document.getElementById('portalLogo');
+      if (lg) lg.textContent = portalStudioName;
+      document.title = `Client Portal — ${portalStudioName}`;
+    })();
+
     async function loadDemoPortal() {
       document.getElementById('portalLookup').value = 'demo@weddingclicks.us';
       await lookupPortal();
@@ -256,14 +282,14 @@
                 <div class="stat-row"><span>Photos Ready</span><strong>${matchedGallery.photoCount} photos</strong></div>
                 <div class="stat-row"><span>Private Hidden</span><strong>${matchedGallery.privateCount} photos</strong></div>
                 <p style="margin-top:10px;">View in editorial layout, heart favorites, hide private photos, and generate your Family Share Link.</p>
-              ` : `<p>Your wedding photos will appear here once edited &amp; uploaded by Nizar Naseer Studio.</p>`}
+              ` : `<p>Your wedding photos will appear here once edited &amp; uploaded by ${portalStudioName}.</p>`}
             </div>
             ${matchedGallery ? `
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a class="btn btn-gold" href="${matchedGallery.masterUrl}">Open Master Gallery</a>
                 <a class="btn" href="${matchedGallery.familyUrl}">Family View</a>
               </div>
-            ` : `<a class="btn" href="/index.html#packages">Book a Session</a>`}
+            ` : `<a class="btn" href="${portalHomeUrl}#packages">Book a Session</a>`}
           </div>
 
           <!-- 2. Invoice & Balance Settlement Card -->
@@ -311,12 +337,12 @@
           <div class="suite-card">
             <div>
               <h3>⭐ Studio &amp; Feedback</h3>
-              <p style="margin-top:8px;">Loved your photos? Leave a testimonial for Nizar Naseer Studio, or book an upcoming Raya Studio / Couple session.</p>
+              <p style="margin-top:8px;">Loved your photos? Leave a testimonial for ${portalStudioName}, or book an upcoming session.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <a class="btn btn-gold" href="/review">⭐ Leave a Review</a>
               <a class="btn" href="/studio">🌙 Raya Studio</a>
-              <a class="btn" href="https://wa.me/601118736810" target="_blank">💬 WhatsApp Studio</a>
+              <a class="btn" href="https://wa.me/${portalStudioWa}" target="_blank">💬 WhatsApp Studio</a>
             </div>
           </div>
         </div>
