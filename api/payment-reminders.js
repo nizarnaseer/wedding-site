@@ -33,10 +33,42 @@ async function sendEmail(to, subject, message) {
 }
 
 async function sendWhatsApp(phone, msg) {
+  let fonnteToken = process.env.FONNTE_TOKEN || '';
   let openwaUrl = process.env.OPENWA_API_URL;
   let openwaKey = process.env.OPENWA_API_KEY;
   let openwaSession = process.env.OPENWA_SESSION_ID || 'default';
   let callmebotKey = process.env.CALLMEBOT_API_KEY;
+
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token && !fonnteToken) {
+    try {
+      const rf = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(['GET', 'platform:fonnte']),
+      });
+      const jf = await rf.json();
+      if (jf.result) {
+        const fn = JSON.parse(jf.result);
+        if (fn.token) fonnteToken = fn.token;
+      }
+    } catch {}
+  }
+
+  if (fonnteToken && phone) {
+    try {
+      let cleanTarget = String(phone).replace(/[^0-9]/g, '');
+      if (cleanTarget.startsWith('0')) cleanTarget = '60' + cleanTarget.slice(1);
+      const fr = await fetch('https://api.fonnte.com/send', {
+        method: 'POST',
+        headers: { Authorization: fonnteToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: cleanTarget, message: msg, countryCode: '60' })
+      });
+      const fj = await fr.json().catch(() => ({}));
+      if (fr.ok && fj.status !== false) return true;
+    } catch {}
+  }
 
   if (openwaUrl && openwaKey) {
     try {

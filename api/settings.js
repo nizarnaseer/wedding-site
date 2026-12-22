@@ -569,6 +569,28 @@ module.exports = async (req, res) => {
     }
   }
 
+  if (qAction === 'platform_fonnte') {
+    if (req.method === 'GET') {
+      const raw = await redisCmd('GET', 'platform:fonnte');
+      const fn = raw ? JSON.parse(raw) : {};
+      const hasEnv = !!process.env.FONNTE_TOKEN;
+      return res.status(200).json({ ok: true, configured: !!(fn.token || hasEnv), testPhone: fn.testPhone || '' });
+    }
+    if (req.method === 'POST') {
+      const { token, testPhone, sendTest } = body || {};
+      const existingRaw = await redisCmd('GET', 'platform:fonnte');
+      const existing = existingRaw ? JSON.parse(existingRaw) : {};
+      const nextToken = (token !== undefined && String(token).trim()) ? String(token).trim() : (existing.token || process.env.FONNTE_TOKEN || '');
+      const nextPhone = testPhone !== undefined ? String(testPhone).trim() : (existing.testPhone || '');
+      await redisCmd('SET', 'platform:fonnte', JSON.stringify({ token: nextToken, testPhone: nextPhone }));
+      let testOk = false;
+      if (sendTest && nextToken && nextPhone) {
+        testOk = await sendWhatsApp(`✅ WeddingClicks Fonnte WhatsApp is connected and working!`, nextPhone, nextToken);
+      }
+      return res.status(200).json({ ok: true, configured: !!nextToken, testOk });
+    }
+  }
+
   if (qAction === 'saas_packages') {
     if (req.method === 'GET') {
       return res.status(200).json({ ok: true, packages: await getSaasPackages(), addons: await getSaasAddons() });
@@ -625,7 +647,8 @@ module.exports = async (req, res) => {
   }
 
   if (req.method === 'POST' && qAction === 'tenant_signup') {
-    const { studioName, slug, email, password, plan } = body || {};
+    const { studioName, slug, email, password, plan, phone } = body || {};
+    const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
     const cleanSlug = (slug || studioName || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
     if (!studioName || !cleanSlug || !email || !password) {
       return res.status(400).json({ error: 'Studio name, slug, email, and password are required.' });
@@ -665,7 +688,7 @@ module.exports = async (req, res) => {
       storageLimitBytes: neededBytes,
       storageUsedBytes: 0,
       drivePartitionFolder: `WeddingClicks_5TB/${cleanSlug}`,
-      phone: '',
+      phone: cleanPhone || '',
       bankName: 'Maybank',
       bankAccount: '',
       qrUrl: '',
@@ -686,7 +709,7 @@ module.exports = async (req, res) => {
       bgColor: '#0a0a0a',
       textColor: '#e8e4df',
       accentColor: '#c9a96e',
-      whatsapp: '',
+      whatsapp: cleanPhone || '',
       email: tenant.email,
       bio: `${tenant.studioName} specializes in authentic, story-driven wedding and portrait photography. Customize this bio anytime in your Studio Admin.`,
       showStudioBooking: false,
@@ -817,6 +840,11 @@ module.exports = async (req, res) => {
       driver: welcomeEmailDriver,
       sentAt: new Date().toISOString(),
     }));
+
+    if (cleanPhone) {
+      const waWelcome = `Welcome to *WeddingClicks*, ${tenant.studioName}! 🎉\n\nYour studio is now live:\n🌐 Website: ${studioLiveUrl}\n⚙️ Studio Admin: ${adminUrl}\n📦 Plan: ${chosen.name} (${chosen.limitGB} GB)\n\nNeed help? Reply anytime or visit weddingclicks.us.`;
+      try { await sendWhatsApp(waWelcome, cleanPhone); } catch (_) {}
+    }
 
     const safeTenant = { ...tenant };
     delete safeTenant.passwordHash;
@@ -976,18 +1004,31 @@ module.exports = async (req, res) => {
   return res.status(405).json({ error: 'Method not allowed' });
 };
 
-async function sendWhatsApp(msg) {
-  let phone = process.env.PHOTOGRAPHER_PHONE;
+async function sendWhatsApp(msg, targetPhone, overrideToken) {
+  let phone = targetPhone || process.env.PHOTOGRAPHER_PHONE;
+  let fonnteToken = overrideToken || process.env.FONNTE_TOKEN || '';
   let openwaUrl = process.env.OPENWA_API_URL;
   let openwaKey = process.env.OPENWA_API_KEY;
   let openwaSession = process.env.OPENWA_SESSION_ID || 'default';
   let callmebotKey = process.env.CALLMEBOT_API_KEY;
 
-  // Try to load settings from Upstash Redis first
+  // Try to load Fonnte & WhatsApp settings from Upstash Redis
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) {
     try {
+      if (!fonnteToken) {
+        const rf = await fetch(url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(['GET', 'platform:fonnte']),
+        });
+        const jf = await rf.json();
+        if (jf.result) {
+          const fn = JSON.parse(jf.result);
+          if (fn.token) fonnteToken = fn.token;
+        }
+      }
       const r = await fetch(url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -996,7 +1037,8 @@ async function sendWhatsApp(msg) {
       const j = await r.json();
       if (j.result) {
         const dbSettings = JSON.parse(j.result);
-        if (dbSettings.phone) phone = dbSettings.phone;
+        if (!targetPhone && dbSettings.phone) phone = dbSettings.phone;
+        if (dbSettings.fonnteToken && !overrideToken) fonnteToken = dbSettings.fonnteToken;
         if (dbSettings.openwaUrl) openwaUrl = dbSettings.openwaUrl;
         if (dbSettings.openwaKey) openwaKey = dbSettings.openwaKey;
         if (dbSettings.openwaSession) openwaSession = dbSettings.openwaSession;
@@ -1008,8 +1050,32 @@ async function sendWhatsApp(msg) {
   }
 
   if (!phone) {
-    console.warn("Photographer phone not set");
+    console.warn("Target WhatsApp phone not set");
     return false;
+  }
+
+  // --- Primary: Fonnte Cloud WhatsApp API ---
+  if (fonnteToken) {
+    try {
+      let cleanTarget = String(phone).replace(/[^0-9]/g, '');
+      if (cleanTarget.startsWith('0')) cleanTarget = '60' + cleanTarget.slice(1);
+      const fr = await fetch('https://api.fonnte.com/send', {
+        method: 'POST',
+        headers: {
+          Authorization: fonnteToken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ target: cleanTarget, message: msg, countryCode: '60' })
+      });
+      const fj = await fr.json().catch(() => ({}));
+      if (fr.ok && fj.status !== false) {
+        console.log("WhatsApp message sent successfully via Fonnte");
+        return true;
+      }
+      console.error("Fonnte send error:", fj);
+    } catch (e) {
+      console.error("Fonnte request error:", e.message);
+    }
   }
 
   // --- Option A: OpenWA Integration ---

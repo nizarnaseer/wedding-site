@@ -850,18 +850,29 @@ module.exports = async (req, res) => {
         await sendEmail(g.clientEmail, `Thank You from ${studioName} — Share Your 5-Star Review`, msg);
       }
 
-      // Send WhatsApp review booster if OpenWA / CallMeBot configured
+      // Send WhatsApp review booster via Fonnte (or OpenWA fallback)
       try {
+        const fnRaw = await redis(url, token, 'GET', 'platform:fonnte');
+        const fn = fnRaw ? JSON.parse(fnRaw) : {};
         const waRaw = await redis(url, token, 'GET', 'whatsapp_settings');
         const wa = waRaw ? JSON.parse(waRaw) : {};
-        if (g.clientPhone && wa.openwaUrl && wa.openwaKey) {
+        const fToken = wa.fonnteToken || process.env.FONNTE_TOKEN || fn.token || '';
+        if (g.clientPhone) {
           let digits = String(g.clientPhone).replace(/[^0-9]/g, '');
           if (digits.startsWith('0')) digits = '60' + digits.slice(1);
-          await fetch(`${wa.openwaUrl.replace(/\/$/, '')}/api/sessions/${wa.openwaSession || 'default'}/messages/send-text`, {
-            method: 'POST',
-            headers: { 'X-API-Key': wa.openwaKey, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chatId: `${digits}@c.us`, text: msg })
-          }).catch(() => {});
+          if (fToken) {
+            await fetch('https://api.fonnte.com/send', {
+              method: 'POST',
+              headers: { Authorization: fToken, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ target: digits, message: msg, countryCode: '60' })
+            }).catch(() => {});
+          } else if (wa.openwaUrl && wa.openwaKey) {
+            await fetch(`${wa.openwaUrl.replace(/\/$/, '')}/api/sessions/${wa.openwaSession || 'default'}/messages/send-text`, {
+              method: 'POST',
+              headers: { 'X-API-Key': wa.openwaKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chatId: `${digits}@c.us`, text: msg })
+            }).catch(() => {});
+          }
         }
       } catch (_) {}
 
