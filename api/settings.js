@@ -153,6 +153,12 @@ module.exports = async (req, res) => {
     t.lastPaymentMethod = method || 'FPX';
     t.lastPaidAt = new Date().toISOString();
     await redisCmd('SET', `tenant:${t.slug}`, JSON.stringify(t));
+    try {
+      await notifyPlatformOwner(
+        `WeddingClicks Plan Upgrade: ${t.studioName} (${pkg.name})`,
+        `💰 *SaaS Plan Upgrade!*\nStudio: ${t.studioName} (?studio=${t.slug})\nPlan: ${pkg.name} (RM ${pkg.priceRM}/mo)\nMethod: ${t.lastPaymentMethod}\nRef: ${t.lastPaymentRef}`
+      );
+    } catch (_) {}
     delete t.passwordHash;
     return res.status(200).json({ ok: true, tenant: t });
   }
@@ -846,6 +852,13 @@ module.exports = async (req, res) => {
       try { await sendWhatsApp(waWelcome, cleanPhone); } catch (_) {}
     }
 
+    try {
+      await notifyPlatformOwner(
+        `New WeddingClicks Studio Signup: ${tenant.studioName}`,
+        `🚀 *New Studio Signup on WeddingClicks!*\nStudio: ${tenant.studioName}\nSubdomain: ${cleanSlug}.weddingclicks.us\nEmail: ${tenant.email}\nWhatsApp: ${cleanPhone || 'Not provided'}\nPlan: ${chosen.name} (${chosen.limitGB} GB)`
+      );
+    } catch (_) {}
+
     const safeTenant = { ...tenant };
     delete safeTenant.passwordHash;
     return res.status(200).json({ ok: true, tenant: safeTenant, welcomeEmailDriver });
@@ -906,6 +919,12 @@ module.exports = async (req, res) => {
     t.storageLimitBytes = newBytes;
     t.planLabel = planLabel;
     await redisCmd('SET', `tenant:${t.slug}`, JSON.stringify(t));
+    try {
+      await notifyPlatformOwner(
+        `WeddingClicks Plan Upgrade: ${t.studioName} (${pkg.name})`,
+        `💰 *SaaS Plan Upgrade!*\nStudio: ${t.studioName} (?studio=${t.slug})\nPlan: ${pkg.name} (RM ${pkg.priceRM}/mo)\nMethod: ${t.lastPaymentMethod}\nRef: ${t.lastPaymentRef}`
+      );
+    } catch (_) {}
     delete t.passwordHash;
     return res.status(200).json({ ok: true, tenant: t });
   }
@@ -1003,6 +1022,35 @@ module.exports = async (req, res) => {
 
   return res.status(405).json({ error: 'Method not allowed' });
 };
+
+async function notifyPlatformOwner(subject, msg) {
+  let ownerPhone = process.env.OWNER_WHATSAPP || process.env.PHOTOGRAPHER_PHONE || '';
+  let fToken = process.env.FONNTE_TOKEN || '';
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) {
+    try {
+      const rf = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(['GET', 'platform:fonnte']),
+      });
+      const jf = await rf.json();
+      if (jf.result) {
+        const fn = JSON.parse(jf.result);
+        if (fn.testPhone) ownerPhone = fn.testPhone;
+        if (fn.token) fToken = fn.token;
+      }
+    } catch (_) {}
+  }
+  if (ownerPhone) {
+    await sendWhatsApp(msg, ownerPhone, fToken || undefined);
+  }
+  const ownerEmail = process.env.OWNER_EMAIL;
+  if (ownerEmail) {
+    try { await sendPlatformEmail({ to: ownerEmail, subject, text: msg.replace(/\*/g, '') }); } catch (_) {}
+  }
+}
 
 async function sendWhatsApp(msg, targetPhone, overrideToken) {
   let phone = targetPhone || process.env.PHOTOGRAPHER_PHONE;
