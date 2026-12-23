@@ -124,52 +124,67 @@
   </div>
 
   <script>
+    const REAL_SHOTS = {
+      home: '/demo-shots/shot_home.png',
+      studio: '/demo-shots/shot_studio.png',
+      portal: '/demo-shots/shot_portal.png'
+    };
+    const loadedShotImgs = {};
+    Object.entries(REAL_SHOTS).forEach(([k, src]) => {
+      const im = new Image();
+      im.onload = () => {
+        loadedShotImgs[k] = im;
+        if (k === 'home') drawScene(document.getElementById('adCanvas').getContext('2d'), 720, 1280, SCENES[0], 0, SCENES.length, 1);
+      };
+      im.src = src;
+    });
+
     const SCENES = [
       {
-        tag: '1. INSTANT STUDIO SETUP',
-        title: 'Your Own Studio URL\nin Seconds',
-        sub: 'Launch at weddingclicks.us with your own subdomain or custom domain.',
-        mockup: 'signup',
+        tag: '1. ALL-IN-ONE PLATFORM',
+        title: 'Launch Your Studio\nin Seconds',
+        sub: 'Free Subdomain or Custom Domain • 10 GB Free Starter • 0% Booking Fee',
+        mockup: 'shot_home',
         dur: 4500
       },
       {
-        tag: '2. STUDIO WEBSITE BUILDER',
-        title: '10 Luxury Themes +\nVisual Block Editor',
-        sub: 'WordPress-style + Add Block, AI Hero & SEO copy, and EN | BM language toggle.',
-        mockup: 'website',
+        tag: '2. 10 LUXURY THEMES + AI',
+        title: 'Your Own Studio\nWebsite & Packages',
+        sub: 'WordPress-style + Add Block • AI Hero & SEO Copy • EN | BM Switcher',
+        mockup: 'shot_studio',
         dur: 4800
       },
       {
-        tag: '3. PACKAGES & BOOKING',
-        title: 'Example Packages &\nToyyibPay FPX',
-        sub: 'Couples pick packages, use AI Advisor, sign e-contracts & pay with 0% booking fee.',
+        tag: '3. PACKAGES & TOYYIBPAY FPX',
+        title: 'Online Booking &\ne-Signature Contracts',
+        sub: 'AI Package Advisor • ToyyibPay FPX & DuitNow QR • Google Calendar Sync',
         mockup: 'packages',
         dur: 4800
       },
       {
         tag: '4. AI CLIENT GALLERIES',
         title: 'AI Face Recognition &\nGuest Selfie Finder',
-        sub: 'Auto-group identical faces into avatars, lock private photos & print A5 QR Standees.',
+        sub: 'Sort Same Face Avatars • Best Smiles Culling • Private + Family QR Standee',
         mockup: 'gallery',
         dur: 5000
       },
       {
         tag: '5. AI CULLING & STORAGE',
         title: 'Blur Filter & Smart\nStorage (10 GB – 1 TB)',
-        sub: 'Filter blurry & burst duplicates before upload. Choose 50%, 20% or 0% untouched originals.',
+        sub: 'Pre-Upload Blur & Duplicate Filter • Untouched Originals • 1-Click 9:16 Reels',
         mockup: 'storage',
         dur: 5000
       },
       {
-        tag: '6. STUDIO ADMIN & PRINT LAB',
-        title: 'AI WhatsApp Replies &\nPrint Store Add-Ons',
-        sub: 'Fonnte WhatsApp alerts, 1-click AI quotes (EN/BM), 9:16 Reels & Photobook orders.',
-        mockup: 'admin',
+        tag: '6. CLIENT PORTAL & ADMIN AI',
+        title: 'Client Portal, Fonnte\nWhatsApp & Print Lab',
+        sub: 'Auto WhatsApp Alerts • AI Reply Drafter (EN/BM) • Photobook & Canvas Store',
+        mockup: 'shot_portal',
         dur: 4800
       },
       {
         tag: 'START FREE TODAY',
-        title: 'All-in-One Studio\nPlatform',
+        title: 'Save Time. Look Luxury.\nKeep 100%.',
         sub: 'Start Free with 10 GB at weddingclicks.us — upgrade anytime as you grow.',
         mockup: 'cta',
         dur: 4200
@@ -306,46 +321,23 @@
         };
         ctx.fillText(urlMap[scene.mockup] || 'weddingclicks.us', cardX + 66, cardY + 22);
 
-        const bodyY = cardY + 52;
-        const padX = cardX + 20;
-        const innerW = cardW - 40;
+        const bodyY = cardY + 38;
+        const padX = cardX + 14;
+        const innerW = cardW - 28;
+        const shotKey = scene.mockup.startsWith('shot_') ? scene.mockup.slice(5) : null;
+        const shotImg = shotKey ? loadedShotImgs[shotKey] : null;
 
-        if (scene.mockup === 'signup') {
-          ctx.fillStyle = '#141210';
-          ctx.font = `600 ${Math.round(W * 0.032)}px Georgia, serif`;
-          ctx.fillText('Launch Your Studio', padX, bodyY + 10);
-          ctx.fillStyle = '#faf8f5';
-          ctx.strokeStyle = '#e7e2da';
-          drawRoundedRect(ctx, padX, bodyY + 26, innerW, 38, 8); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#141210';
-          ctx.font = `500 ${Math.round(W * 0.025)}px Inter, sans-serif`;
-          ctx.fillText('Ali Visuals Studio', padX + 12, bodyY + 50);
-          ctx.fillStyle = '#16a34a';
-          ctx.font = `600 ${Math.round(W * 0.022)}px Inter, sans-serif`;
-          ctx.fillText('✓ ali-visuals.weddingclicks.us is available!', padX, bodyY + 86);
-          ctx.fillStyle = '#141210';
-          drawRoundedRect(ctx, padX, bodyY + 106, innerW, 40, 8); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.fillText('Create Free Studio (10 GB) →', cardX + cardW / 2, bodyY + 131);
-        } else if (scene.mockup === 'website') {
-          ctx.fillStyle = '#141210';
-          drawRoundedRect(ctx, padX, bodyY, innerW, cardH - 72, 12); ctx.fill();
-          ctx.fillStyle = '#c9a96e';
-          ctx.font = `700 ${Math.round(W * 0.022)}px Inter, sans-serif`;
-          ctx.fillText('ALI VISUALS STUDIO   •   EN | BM   •   + Add Block', padX + 16, bodyY + 26);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `500 ${Math.round(W * 0.04)}px Georgia, serif`;
-          ctx.fillText('Capturing Timeless Moments', padX + 16, bodyY + 70);
-          ctx.fillStyle = '#b8b0a4';
-          ctx.font = `400 ${Math.round(W * 0.022)}px Inter, sans-serif`;
-          ctx.fillText('Weddings · Nikah · Portraits · Kuala Lumpur', padX + 16, bodyY + 96);
-          ['#c9a96e', '#faf8f5', '#52a87b', '#d4849a'].forEach((sw, si) => {
-            ctx.fillStyle = sw;
-            ctx.beginPath();
-            ctx.arc(padX + 26 + si * 28, bodyY + 128, 9, 0, Math.PI * 2);
-            ctx.fill();
-          });
+        if (shotImg) {
+          const boxH = cardH - 48;
+          ctx.save();
+          drawRoundedRect(ctx, padX, bodyY, innerW, boxH, 10);
+          ctx.clip();
+          const zoom = 1 + progress * 0.05;
+          const ratio = Math.max(innerW / shotImg.width, boxH / shotImg.height) * zoom;
+          const dw = shotImg.width * ratio;
+          const dh = shotImg.height * ratio;
+          ctx.drawImage(shotImg, padX + (innerW - dw) / 2, bodyY + (boxH - dh) / 2, dw, dh);
+          ctx.restore();
         } else if (scene.mockup === 'packages') {
           const half = (innerW - 14) / 2;
           [
