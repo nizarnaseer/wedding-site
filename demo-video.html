@@ -7,10 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --ink: #141210;
+      --ink-muted: #645e56;
+      --bronze: #8c6d46;
+      --bronze-soft: rgba(140, 109, 70, 0.1);
+      --border: #e7e2da;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0e0c0a;
-      color: #f5f2ed;
+      background: var(--bg);
+      color: var(--ink);
       font-family: 'Inter', -apple-system, sans-serif;
       min-height: 100vh;
       padding: 28px 18px 60px;
@@ -29,8 +39,8 @@
       font-size: 0.7rem;
       letter-spacing: 2.2px;
       text-transform: uppercase;
-      color: #c9a96e;
-      background: rgba(201,169,110,0.14);
+      color: var(--bronze);
+      background: var(--bronze-soft);
       padding: 5px 14px;
       border-radius: 999px;
       font-weight: 700;
@@ -38,11 +48,12 @@
     }
     h1 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-size: clamp(2rem, 4.2vw, 3rem);
       font-weight: 500;
+      color: var(--ink);
       margin-bottom: 8px;
     }
-    p { color: #b8b0a4; font-size: 0.9rem; line-height: 1.5; }
+    p { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.55; }
     .controls {
       display: flex;
       gap: 10px;
@@ -52,39 +63,45 @@
     }
     .btn {
       padding: 11px 20px;
-      border-radius: 10px;
-      border: 1px solid rgba(201,169,110,0.4);
-      background: #1b1814;
-      color: #fff;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 500;
+      text-decoration: none;
       cursor: pointer;
     }
+    .btn:hover { border-color: var(--ink); }
     .btn-gold {
-      background: #c9a96e;
-      color: #141210;
-      border-color: #c9a96e;
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      font-weight: 600;
     }
+    .btn-gold:hover { background: #2c2824; border-color: #2c2824; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .stage {
-      background: #141210;
-      border: 1px solid rgba(201,169,110,0.35);
-      border-radius: 18px;
-      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
       max-width: 100%;
+      box-shadow: 0 24px 60px rgba(20,18,16,0.06);
     }
     canvas {
       max-width: min(360px, 86vw);
       max-height: 64vh;
       border-radius: 12px;
-      background: #090807;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(20,18,16,0.08);
     }
-    .status { font-size: 0.82rem; color: #c9a96e; min-height: 20px; }
+    .status { font-size: 0.82rem; color: var(--bronze); font-weight: 500; min-height: 20px; }
   </style>
 </head>
 <body>
@@ -199,20 +216,20 @@
     }
 
     function drawScene(ctx, W, H, scene, idx, total, progress) {
-      // Background gradient + subtle radial gold glow
-      ctx.fillStyle = '#0c0a08';
+      // Homepage Alabaster Ivory (#faf8f5) + subtle warm sand glow
+      ctx.fillStyle = '#faf8f5';
       ctx.fillRect(0, 0, W, H);
-      const grad = ctx.createRadialGradient(W * 0.5, H * 0.32, 20, W * 0.5, H * 0.32, W * 0.75);
-      grad.addColorStop(0, 'rgba(201,169,110,0.18)');
-      grad.addColorStop(1, 'rgba(12,10,8,0)');
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.25, 20, W * 0.5, H * 0.25, W * 0.8);
+      grad.addColorStop(0, 'rgba(140,109,70,0.12)');
+      grad.addColorStop(1, 'rgba(250,248,245,0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
       // Top brand bar
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.font = `600 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+      ctx.fillStyle = '#141210';
+      ctx.font = `600 ${Math.round(W * 0.028)}px Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('WEDDINGCLICKS.US', W / 2, H * 0.08);
+      ctx.fillText('WeddingClicks', W / 2, H * 0.08);
 
       // Smooth fade & slide-up entrance
       const alpha = Math.min(1, progress * 4);
@@ -221,24 +238,24 @@
       ctx.globalAlpha = alpha;
       ctx.translate(0, slideY);
 
-      // Tag pill
-      const tagW = W * 0.44;
+      // Tag pill (homepage bronze-soft pill)
+      const tagW = W * 0.46;
       const tagH = Math.round(W * 0.056);
-      const tagY = H * 0.22;
-      ctx.fillStyle = 'rgba(201,169,110,0.14)';
-      ctx.strokeStyle = scene.accent;
+      const tagY = H * 0.20;
+      ctx.fillStyle = 'rgba(140,109,70,0.12)';
+      ctx.strokeStyle = 'rgba(140,109,70,0.35)';
       ctx.lineWidth = 1.5;
       drawRoundedRect(ctx, (W - tagW) / 2, tagY, tagW, tagH, tagH / 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = scene.accent;
+      ctx.fillStyle = '#8c6d46';
       ctx.font = `700 ${Math.round(W * 0.024)}px Inter, sans-serif`;
       ctx.fillText(scene.tag, W / 2, tagY + tagH * 0.64);
 
       // Main Title
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#141210';
       const titleSize = Math.round(W * 0.072);
-      ctx.font = `600 ${titleSize}px Georgia, serif`;
+      ctx.font = `500 ${titleSize}px Georgia, serif`;
       const titleLines = wrapLines(ctx, scene.title, W * 0.84);
       let curY = tagY + tagH + H * 0.09;
       for (const ln of titleLines) {
@@ -247,7 +264,7 @@
       }
 
       // Subtitle
-      ctx.fillStyle = '#c8c0b5';
+      ctx.fillStyle = '#645e56';
       const subSize = Math.round(W * 0.032);
       ctx.font = `400 ${subSize}px Inter, sans-serif`;
       const subLines = wrapLines(ctx, scene.sub, W * 0.8);
@@ -257,20 +274,21 @@
         curY += subSize * 1.45;
       }
 
-      // Feature Pills
+      // Feature Cards (White surface + warm sand border, final CTA in #141210)
       curY += H * 0.04;
       const pillH = Math.round(W * 0.068);
-      const pillW = W * 0.72;
+      const pillW = W * 0.74;
       scene.pills.forEach((p, pIdx) => {
         const py = curY + pIdx * (pillH + 12);
         if (py + pillH > H * 0.88) return;
-        ctx.fillStyle = pIdx === scene.pills.length - 1 && idx === total - 1 ? '#c9a96e' : 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(201,169,110,0.45)';
-        ctx.lineWidth = 1.2;
-        drawRoundedRect(ctx, (W - pillW) / 2, py, pillW, pillH, 12);
+        const isFinalCta = pIdx === scene.pills.length - 1 && idx === total - 1;
+        ctx.fillStyle = isFinalCta ? '#141210' : '#ffffff';
+        ctx.strokeStyle = isFinalCta ? '#141210' : '#e7e2da';
+        ctx.lineWidth = 1.5;
+        drawRoundedRect(ctx, (W - pillW) / 2, py, pillW, pillH, 10);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = pIdx === scene.pills.length - 1 && idx === total - 1 ? '#141210' : '#f5f2ed';
+        ctx.fillStyle = isFinalCta ? '#ffffff' : '#141210';
         ctx.font = `600 ${Math.round(W * 0.03)}px Inter, sans-serif`;
         ctx.fillText(p, W / 2, py + pillH * 0.63);
       });
@@ -278,9 +296,9 @@
 
       // Bottom progress bar
       const overall = (idx + progress) / total;
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillStyle = '#e7e2da';
       ctx.fillRect(W * 0.1, H * 0.93, W * 0.8, 5);
-      ctx.fillStyle = '#c9a96e';
+      ctx.fillStyle = '#8c6d46';
       ctx.fillRect(W * 0.1, H * 0.93, W * 0.8 * overall, 5);
     }
 
