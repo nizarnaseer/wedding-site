@@ -126,59 +126,52 @@
   <script>
     const SCENES = [
       {
-        tag: 'THE PROBLEM',
-        title: 'Still sending messy\nGoogle Drive links?',
-        sub: 'Or paying expensive USD fees every month for Pixieset?',
-        pills: ['Slow Downloads', 'No AI Sorting', 'High Monthly USD'],
-        accent: '#c9a96e',
-        dur: 4200
+        tag: '1. INSTANT STUDIO SETUP',
+        title: 'Your Own Studio URL\nin Seconds',
+        sub: 'Launch at weddingclicks.us with your own subdomain or custom domain.',
+        mockup: 'signup',
+        dur: 4500
       },
       {
-        tag: 'MEET WEDDINGCLICKS',
-        title: 'All-in-One AI Platform\nfor Photo Studios',
-        sub: 'Built for Wedding, Nikah, Portrait & Event Photographers in Malaysia.',
-        pills: ['Start Free (10 GB)', 'RM 0 Booking Fee', 'Own Domain'],
-        accent: '#c9a96e',
-        dur: 4200
-      },
-      {
-        tag: 'AI FACE RECOGNITION',
-        title: 'Sort Same Face &\nGuest Selfie Finder',
-        sub: 'AI groups every person into circular avatars. Guests snap 1 selfie to find all their photos.',
-        pills: ['Bride (42)', 'Groom (38)', 'Family (24)', '0 Extra API Cost'],
-        accent: '#4ade80',
+        tag: '2. STUDIO WEBSITE BUILDER',
+        title: '10 Luxury Themes +\nVisual Block Editor',
+        sub: 'WordPress-style + Add Block, AI Hero & SEO copy, and EN | BM language toggle.',
+        mockup: 'website',
         dur: 4800
       },
       {
-        tag: 'AI CULLING & REELS',
-        title: 'Filter Blur Before Upload\n& Auto 9:16 Reels',
-        sub: 'Detect blurry & duplicate bursts before uploading, score best smiles, and export 9:16 Reels.',
-        pills: ['Blur Detector', 'Best Smiles Sort', '1-Click 9:16 Reel'],
-        accent: '#c9a96e',
+        tag: '3. PACKAGES & BOOKING',
+        title: 'Example Packages &\nToyyibPay FPX',
+        sub: 'Couples pick packages, use AI Advisor, sign e-contracts & pay with 0% booking fee.',
+        mockup: 'packages',
         dur: 4800
       },
       {
-        tag: '10 LUXURY THEMES + AI',
-        title: 'Your Studio Website\nin 60 Seconds',
-        sub: 'WordPress-style visual blocks, AI-written Hero & SEO copy, EN/BM toggle & custom domain.',
-        pills: ['10 Themes', 'Local SEO Schema', 'EN / BM Switcher'],
-        accent: '#c9a96e',
-        dur: 4600
+        tag: '4. AI CLIENT GALLERIES',
+        title: 'AI Face Recognition &\nGuest Selfie Finder',
+        sub: 'Auto-group identical faces into avatars, lock private photos & print A5 QR Standees.',
+        mockup: 'gallery',
+        dur: 5000
       },
       {
-        tag: 'PAYMENTS & PRINT STORE',
-        title: 'ToyyibPay FPX, Contracts\n& QR Standees',
-        sub: 'Collect deposits with 0% commission, e-sign contracts, print A5 QR standees & sell Photobooks.',
-        pills: ['ToyyibPay FPX', 'DuitNow QR', 'Print & Album Store'],
-        accent: '#4ade80',
-        dur: 4600
+        tag: '5. AI CULLING & STORAGE',
+        title: 'Blur Filter & Smart\nStorage (10 GB – 1 TB)',
+        sub: 'Filter blurry & burst duplicates before upload. Choose 50%, 20% or 0% untouched originals.',
+        mockup: 'storage',
+        dur: 5000
       },
       {
-        tag: 'START TODAY',
-        title: 'Launch Your Free\nStudio Now',
-        sub: '10 GB Free Starter Plan • Upgrade anytime to Pro, Master or Agency.',
-        pills: ['weddingclicks.us', 'Start Free Studio →'],
-        accent: '#c9a96e',
+        tag: '6. STUDIO ADMIN & PRINT LAB',
+        title: 'AI WhatsApp Replies &\nPrint Store Add-Ons',
+        sub: 'Fonnte WhatsApp alerts, 1-click AI quotes (EN/BM), 9:16 Reels & Photobook orders.',
+        mockup: 'admin',
+        dur: 4800
+      },
+      {
+        tag: 'START FREE TODAY',
+        title: 'All-in-One Studio\nPlatform',
+        sub: 'Start Free with 10 GB at weddingclicks.us — upgrade anytime as you grow.',
+        mockup: 'cta',
         dur: 4200
       }
     ];
@@ -265,33 +258,195 @@
 
       // Subtitle
       ctx.fillStyle = '#645e56';
-      const subSize = Math.round(W * 0.032);
+      const subSize = Math.round(W * 0.03);
       ctx.font = `400 ${subSize}px Inter, sans-serif`;
-      const subLines = wrapLines(ctx, scene.sub, W * 0.8);
-      curY += H * 0.025;
+      const subLines = wrapLines(ctx, scene.sub, W * 0.82);
+      curY += H * 0.015;
       for (const ln of subLines) {
         ctx.fillText(ln, W / 2, curY);
-        curY += subSize * 1.45;
+        curY += subSize * 1.42;
       }
 
-      // Feature Cards (White surface + warm sand border, final CTA in #141210)
-      curY += H * 0.04;
-      const pillH = Math.round(W * 0.068);
-      const pillW = W * 0.74;
-      scene.pills.forEach((p, pIdx) => {
-        const py = curY + pIdx * (pillH + 12);
-        if (py + pillH > H * 0.88) return;
-        const isFinalCta = pIdx === scene.pills.length - 1 && idx === total - 1;
-        ctx.fillStyle = isFinalCta ? '#141210' : '#ffffff';
-        ctx.strokeStyle = isFinalCta ? '#141210' : '#e7e2da';
-        ctx.lineWidth = 1.5;
-        drawRoundedRect(ctx, (W - pillW) / 2, py, pillW, pillH, 10);
+      // Realistic UI Mockup Card matching actual WeddingClicks pages
+      const cardX = W * 0.09;
+      const cardW = W * 0.82;
+      const cardY = curY + H * 0.025;
+      const cardH = Math.min(H * 0.38, H * 0.89 - cardY);
+
+      if (cardH > 120) {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e7e2da';
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 16);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = isFinalCta ? '#ffffff' : '#141210';
-        ctx.font = `600 ${Math.round(W * 0.03)}px Inter, sans-serif`;
-        ctx.fillText(p, W / 2, py + pillH * 0.63);
-      });
+
+        // Browser top bar inside mockup
+        ctx.fillStyle = '#f3efe8';
+        drawRoundedRect(ctx, cardX, cardY, cardW, 34, 16);
+        ctx.fill();
+        ctx.fillRect(cardX, cardY + 18, cardW, 16);
+        ['#e57373', '#ffb74d', '#81c784'].forEach((c, di) => {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(cardX + 18 + di * 14, cardY + 17, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = '#645e56';
+        ctx.font = `500 ${Math.round(W * 0.021)}px Inter, sans-serif`;
+        ctx.textAlign = 'left';
+        const urlMap = {
+          signup: 'weddingclicks.us/signup',
+          website: 'alivisuals.weddingclicks.us/?edit=1',
+          packages: 'alivisuals.weddingclicks.us/#packages',
+          gallery: 'weddingclicks.us/client-gallery?ai=faces',
+          storage: 'weddingclicks.us/admin?studio=alivisuals',
+          admin: 'weddingclicks.us/admin',
+          cta: 'weddingclicks.us'
+        };
+        ctx.fillText(urlMap[scene.mockup] || 'weddingclicks.us', cardX + 66, cardY + 22);
+
+        const bodyY = cardY + 52;
+        const padX = cardX + 20;
+        const innerW = cardW - 40;
+
+        if (scene.mockup === 'signup') {
+          ctx.fillStyle = '#141210';
+          ctx.font = `600 ${Math.round(W * 0.032)}px Georgia, serif`;
+          ctx.fillText('Launch Your Studio', padX, bodyY + 10);
+          ctx.fillStyle = '#faf8f5';
+          ctx.strokeStyle = '#e7e2da';
+          drawRoundedRect(ctx, padX, bodyY + 26, innerW, 38, 8); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#141210';
+          ctx.font = `500 ${Math.round(W * 0.025)}px Inter, sans-serif`;
+          ctx.fillText('Ali Visuals Studio', padX + 12, bodyY + 50);
+          ctx.fillStyle = '#16a34a';
+          ctx.font = `600 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+          ctx.fillText('✓ ali-visuals.weddingclicks.us is available!', padX, bodyY + 86);
+          ctx.fillStyle = '#141210';
+          drawRoundedRect(ctx, padX, bodyY + 106, innerW, 40, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText('Create Free Studio (10 GB) →', cardX + cardW / 2, bodyY + 131);
+        } else if (scene.mockup === 'website') {
+          ctx.fillStyle = '#141210';
+          drawRoundedRect(ctx, padX, bodyY, innerW, cardH - 72, 12); ctx.fill();
+          ctx.fillStyle = '#c9a96e';
+          ctx.font = `700 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+          ctx.fillText('ALI VISUALS STUDIO   •   EN | BM   •   + Add Block', padX + 16, bodyY + 26);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `500 ${Math.round(W * 0.04)}px Georgia, serif`;
+          ctx.fillText('Capturing Timeless Moments', padX + 16, bodyY + 70);
+          ctx.fillStyle = '#b8b0a4';
+          ctx.font = `400 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+          ctx.fillText('Weddings · Nikah · Portraits · Kuala Lumpur', padX + 16, bodyY + 96);
+          ['#c9a96e', '#faf8f5', '#52a87b', '#d4849a'].forEach((sw, si) => {
+            ctx.fillStyle = sw;
+            ctx.beginPath();
+            ctx.arc(padX + 26 + si * 28, bodyY + 128, 9, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (scene.mockup === 'packages') {
+          const half = (innerW - 14) / 2;
+          [
+            { name: 'Solemnization / Nikah', price: 'RM 900', desc: '4 hrs · Online Gallery' },
+            { name: 'Full-Day Wedding', price: 'RM 1,800', desc: '8 hrs · Family Share + QR' }
+          ].forEach((pk, pi) => {
+            const px = padX + pi * (half + 14);
+            ctx.fillStyle = '#faf8f5';
+            ctx.strokeStyle = '#e7e2da';
+            drawRoundedRect(ctx, px, bodyY, half, 118, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#8c6d46';
+            ctx.font = `700 ${Math.round(W * 0.021)}px Inter, sans-serif`;
+            ctx.fillText(pk.name, px + 12, bodyY + 24);
+            ctx.fillStyle = '#141210';
+            ctx.font = `600 ${Math.round(W * 0.042)}px Georgia, serif`;
+            ctx.fillText(pk.price, px + 12, bodyY + 64);
+            ctx.fillStyle = '#645e56';
+            ctx.font = `400 ${Math.round(W * 0.02)}px Inter, sans-serif`;
+            ctx.fillText(pk.desc, px + 12, bodyY + 94);
+          });
+          ctx.fillStyle = '#141210';
+          drawRoundedRect(ctx, padX, bodyY + 132, innerW, 34, 8); ctx.fill();
+          ctx.fillStyle = '#c9a96e';
+          ctx.textAlign = 'center';
+          ctx.font = `600 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+          ctx.fillText('ToyyibPay FPX  •  DuitNow QR  •  0% Booking Commission', cardX + cardW / 2, bodyY + 154);
+        } else if (scene.mockup === 'gallery') {
+          ctx.fillStyle = '#141210';
+          ctx.font = `600 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+          ctx.fillText('People (AI Face Grouping)', padX, bodyY + 12);
+          ['Bride (42)', 'Groom (38)', 'Family (24)'].forEach((lbl, fi) => {
+            const fx = padX + fi * (innerW / 3);
+            ctx.fillStyle = fi === 0 ? '#141210' : '#faf8f5';
+            ctx.strokeStyle = '#8c6d46';
+            drawRoundedRect(ctx, fx, bodyY + 24, innerW / 3 - 8, 36, 18); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = fi === 0 ? '#ffffff' : '#141210';
+            ctx.font = `600 ${Math.round(W * 0.02)}px Inter, sans-serif`;
+            ctx.fillText(lbl, fx + 14, bodyY + 47);
+          });
+          // 3 sample photo tiles
+          const tileW = (innerW - 20) / 3;
+          for (let ti = 0; ti < 3; ti++) {
+            const tx = padX + ti * (tileW + 10);
+            ctx.fillStyle = '#f3efe8';
+            ctx.strokeStyle = '#e7e2da';
+            drawRoundedRect(ctx, tx, bodyY + 74, tileW, 78, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#8c6d46';
+            ctx.font = `600 ${Math.round(W * 0.019)}px Inter, sans-serif`;
+            ctx.fillText(['Best Smile 98%', 'Couple Shot', 'QR Standee'][ti], tx + 10, bodyY + 118);
+          }
+        } else if (scene.mockup === 'storage') {
+          ctx.fillStyle = '#141210';
+          ctx.font = `600 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+          ctx.fillText('Storage Partition: 12.4 GB / 100 GB (Pro Studio)', padX, bodyY + 12);
+          ctx.fillStyle = '#e7e2da';
+          drawRoundedRect(ctx, padX, bodyY + 24, innerW, 12, 6); ctx.fill();
+          ctx.fillStyle = '#8c6d46';
+          drawRoundedRect(ctx, padX, bodyY + 24, innerW * 0.35, 12, 6); ctx.fill();
+          ctx.fillStyle = '#16a34a';
+          ctx.font = `600 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+          ctx.fillText('✓ AI Pre-Upload Scan: Kept 18 crisp · Filtered 3 blurry', padX, bodyY + 60);
+          ['Starter RM 0 (10 GB)', 'Pro RM 39 (100 GB)', 'Master RM 79 (500 GB)'].forEach((pl, pi) => {
+            const py = bodyY + 76 + pi * 30;
+            ctx.fillStyle = '#faf8f5';
+            ctx.strokeStyle = '#e7e2da';
+            drawRoundedRect(ctx, padX, py, innerW, 24, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#141210';
+            ctx.font = `500 ${Math.round(W * 0.02)}px Inter, sans-serif`;
+            ctx.fillText(pl, padX + 10, py + 16);
+          });
+        } else if (scene.mockup === 'admin') {
+          [
+            '✓ Fonnte WhatsApp: Auto Welcome & Booking Alerts',
+            '✓ AI Booking Reply Drafter (English & BM)',
+            '✓ Digital e-Signature Contracts & Google Calendar',
+            '✓ Print Lab: Photobook RM 300 • Canvas RM 150'
+          ].forEach((row, ri) => {
+            const ry = bodyY + ri * 38;
+            ctx.fillStyle = '#faf8f5';
+            ctx.strokeStyle = '#e7e2da';
+            drawRoundedRect(ctx, padX, ry, innerW, 30, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#141210';
+            ctx.font = `500 ${Math.round(W * 0.022)}px Inter, sans-serif`;
+            ctx.fillText(row, padX + 12, ry + 20);
+          });
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#141210';
+          ctx.font = `500 ${Math.round(W * 0.044)}px Georgia, serif`;
+          ctx.fillText('10 GB Free Forever • RM 0/mo', cardX + cardW / 2, bodyY + 42);
+          ctx.fillStyle = '#645e56';
+          ctx.font = `400 ${Math.round(W * 0.024)}px Inter, sans-serif`;
+          ctx.fillText('AI Face Sort · Website Builder · ToyyibPay FPX', cardX + cardW / 2, bodyY + 74);
+          ctx.fillStyle = '#141210';
+          drawRoundedRect(ctx, padX + 20, bodyY + 98, innerW - 40, 44, 10); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.round(W * 0.028)}px Inter, sans-serif`;
+          ctx.fillText('Start Free Studio at weddingclicks.us →', cardX + cardW / 2, bodyY + 126);
+        }
+        ctx.textAlign = 'center';
+      }
       ctx.restore();
 
       // Bottom progress bar
