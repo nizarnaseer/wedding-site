@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeddingClicks — A-to-Z Promo Ad Video Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0e0c0a;
+      color: #f5f2ed;
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 28px 18px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .top {
+      max-width: 860px;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #c9a96e;
+      background: rgba(201,169,110,0.14);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    p { color: #b8b0a4; font-size: 0.9rem; line-height: 1.5; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(201,169,110,0.4);
+      background: #1b1814;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-gold {
+      background: #c9a96e;
+      color: #141210;
+      border-color: #c9a96e;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stage {
+      background: #141210;
+      border: 1px solid rgba(201,169,110,0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+    }
+    canvas {
+      max-width: min(360px, 86vw);
+      max-height: 64vh;
+      border-radius: 12px;
+      background: #090807;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .status { font-size: 0.82rem; color: #c9a96e; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="eyebrow">WeddingClicks Ad Studio</div>
+    <h1>A-to-Z Demo Video Generator</h1>
+    <p>Generate and download a complete 30-second animated promo video showing every WeddingClicks feature &amp; benefit — ready for TikTok, Instagram Reels, WhatsApp Status &amp; Facebook Ads.</p>
+    <div class="controls">
+      <button class="btn" onclick="previewVideo('9:16')">Preview 9:16 (Reels / TikTok)</button>
+      <button class="btn" onclick="previewVideo('1:1')">Preview 1:1 (IG / FB Feed)</button>
+      <button class="btn btn-gold" id="btnRec916" onclick="recordAndDownload('9:16')">Download 9:16 Ad Video</button>
+      <button class="btn btn-gold" id="btnRec11" onclick="recordAndDownload('1:1')">Download 1:1 Ad Video</button>
+      <a class="btn" href="/admin?owner=1">← Back to Owner Admin</a>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="adCanvas" width="720" height="1280"></canvas>
+    <div class="status" id="adStatus">Click "Preview" or "Download" to render your A-to-Z WeddingClicks Ad Video.</div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        tag: 'THE PROBLEM',
+        title: 'Still sending messy\nGoogle Drive links?',
+        sub: 'Or paying expensive USD fees every month for Pixieset?',
+        pills: ['Slow Downloads', 'No AI Sorting', 'High Monthly USD'],
+        accent: '#c9a96e',
+        dur: 4200
+      },
+      {
+        tag: 'MEET WEDDINGCLICKS',
+        title: 'All-in-One AI Platform\nfor Photo Studios',
+        sub: 'Built for Wedding, Nikah, Portrait & Event Photographers in Malaysia.',
+        pills: ['Start Free (10 GB)', 'RM 0 Booking Fee', 'Own Domain'],
+        accent: '#c9a96e',
+        dur: 4200
+      },
+      {
+        tag: 'AI FACE RECOGNITION',
+        title: 'Sort Same Face &\nGuest Selfie Finder',
+        sub: 'AI groups every person into circular avatars. Guests snap 1 selfie to find all their photos.',
+        pills: ['Bride (42)', 'Groom (38)', 'Family (24)', '0 Extra API Cost'],
+        accent: '#4ade80',
+        dur: 4800
+      },
+      {
+        tag: 'AI CULLING & REELS',
+        title: 'Filter Blur Before Upload\n& Auto 9:16 Reels',
+        sub: 'Detect blurry & duplicate bursts before uploading, score best smiles, and export 9:16 Reels.',
+        pills: ['Blur Detector', 'Best Smiles Sort', '1-Click 9:16 Reel'],
+        accent: '#c9a96e',
+        dur: 4800
+      },
+      {
+        tag: '10 LUXURY THEMES + AI',
+        title: 'Your Studio Website\nin 60 Seconds',
+        sub: 'WordPress-style visual blocks, AI-written Hero & SEO copy, EN/BM toggle & custom domain.',
+        pills: ['10 Themes', 'Local SEO Schema', 'EN / BM Switcher'],
+        accent: '#c9a96e',
+        dur: 4600
+      },
+      {
+        tag: 'PAYMENTS & PRINT STORE',
+        title: 'ToyyibPay FPX, Contracts\n& QR Standees',
+        sub: 'Collect deposits with 0% commission, e-sign contracts, print A5 QR standees & sell Photobooks.',
+        pills: ['ToyyibPay FPX', 'DuitNow QR', 'Print & Album Store'],
+        accent: '#4ade80',
+        dur: 4600
+      },
+      {
+        tag: 'START TODAY',
+        title: 'Launch Your Free\nStudio Now',
+        sub: '10 GB Free Starter Plan • Upgrade anytime to Pro, Master or Agency.',
+        pills: ['weddingclicks.us', 'Start Free Studio →'],
+        accent: '#c9a96e',
+        dur: 4200
+      }
+    ];
+
+    let animCancel = null;
+
+    function wrapLines(ctx, text, maxW) {
+      const paras = String(text).split('\n');
+      const out = [];
+      for (const p of paras) {
+        const words = p.split(' ');
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && line) {
+            out.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) out.push(line);
+      }
+      return out;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawScene(ctx, W, H, scene, idx, total, progress) {
+      // Background gradient + subtle radial gold glow
+      ctx.fillStyle = '#0c0a08';
+      ctx.fillRect(0, 0, W, H);
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.32, 20, W * 0.5, H * 0.32, W * 0.75);
+      grad.addColorStop(0, 'rgba(201,169,110,0.18)');
+      grad.addColorStop(1, 'rgba(12,10,8,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Top brand bar
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = `600 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('WEDDINGCLICKS.US', W / 2, H * 0.08);
+
+      // Smooth fade & slide-up entrance
+      const alpha = Math.min(1, progress * 4);
+      const slideY = (1 - Math.min(1, progress * 3.5)) * 26;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(0, slideY);
+
+      // Tag pill
+      const tagW = W * 0.44;
+      const tagH = Math.round(W * 0.056);
+      const tagY = H * 0.22;
+      ctx.fillStyle = 'rgba(201,169,110,0.14)';
+      ctx.strokeStyle = scene.accent;
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, (W - tagW) / 2, tagY, tagW, tagH, tagH / 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = scene.accent;
+      ctx.font = `700 ${Math.round(W * 0.024)}px Inter, sans-serif`;
+      ctx.fillText(scene.tag, W / 2, tagY + tagH * 0.64);
+
+      // Main Title
+      ctx.fillStyle = '#ffffff';
+      const titleSize = Math.round(W * 0.072);
+      ctx.font = `600 ${titleSize}px Georgia, serif`;
+      const titleLines = wrapLines(ctx, scene.title, W * 0.84);
+      let curY = tagY + tagH + H * 0.09;
+      for (const ln of titleLines) {
+        ctx.fillText(ln, W / 2, curY);
+        curY += titleSize * 1.18;
+      }
+
+      // Subtitle
+      ctx.fillStyle = '#c8c0b5';
+      const subSize = Math.round(W * 0.032);
+      ctx.font = `400 ${subSize}px Inter, sans-serif`;
+      const subLines = wrapLines(ctx, scene.sub, W * 0.8);
+      curY += H * 0.025;
+      for (const ln of subLines) {
+        ctx.fillText(ln, W / 2, curY);
+        curY += subSize * 1.45;
+      }
+
+      // Feature Pills
+      curY += H * 0.04;
+      const pillH = Math.round(W * 0.068);
+      const pillW = W * 0.72;
+      scene.pills.forEach((p, pIdx) => {
+        const py = curY + pIdx * (pillH + 12);
+        if (py + pillH > H * 0.88) return;
+        ctx.fillStyle = pIdx === scene.pills.length - 1 && idx === total - 1 ? '#c9a96e' : 'rgba(255,255,255,0.06)';
+        ctx.strokeStyle = 'rgba(201,169,110,0.45)';
+        ctx.lineWidth = 1.2;
+        drawRoundedRect(ctx, (W - pillW) / 2, py, pillW, pillH, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pIdx === scene.pills.length - 1 && idx === total - 1 ? '#141210' : '#f5f2ed';
+        ctx.font = `600 ${Math.round(W * 0.03)}px Inter, sans-serif`;
+        ctx.fillText(p, W / 2, py + pillH * 0.63);
+      });
+      ctx.restore();
+
+      // Bottom progress bar
+      const overall = (idx + progress) / total;
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(W * 0.1, H * 0.93, W * 0.8, 5);
+      ctx.fillStyle = '#c9a96e';
+      ctx.fillRect(W * 0.1, H * 0.93, W * 0.8 * overall, 5);
+    }
+
+    async function runAnimation(ratio, record) {
+      if (animCancel) animCancel();
+      let cancelled = false;
+      animCancel = () => { cancelled = true; };
+
+      const canvas = document.getElementById('adCanvas');
+      const W = ratio === '1:1' ? 1080 : 720;
+      const H = ratio === '1:1' ? 1080 : 1280;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const st = document.getElementById('adStatus');
+
+      let rec = null, chunks = [];
+      if (record) {
+        if (typeof MediaRecorder === 'undefined') {
+          alert('Your browser does not support MediaRecorder video export.');
+          return;
+        }
+        const stream = canvas.captureStream(30);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+        rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4000000 });
+        rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        rec.start();
+      }
+
+      for (let i = 0; i < SCENES.length; i++) {
+        if (cancelled) break;
+        const sc = SCENES[i];
+        st.textContent = `${record ? 'Recording' : 'Previewing'} Scene ${i + 1}/${SCENES.length}: ${sc.tag}…`;
+        const start = performance.now();
+        while (!cancelled) {
+          const elapsed = performance.now() - start;
+          const prog = Math.min(1, elapsed / sc.dur);
+          drawScene(ctx, W, H, sc, i, SCENES.length, prog);
+          if (prog >= 1) break;
+          await new Promise(r => requestAnimationFrame(r));
+        }
+      }
+
+      if (rec && !cancelled) {
+        rec.stop();
+        await new Promise(r => { rec.onstop = r; });
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `WeddingClicks_AtoZ_Ad_${ratio.replace(':', 'x')}.webm`;
+        a.click();
+        st.textContent = `Downloaded WeddingClicks_AtoZ_Ad_${ratio.replace(':', 'x')}.webm! Ready to upload to TikTok, Reels & FB Ads.`;
+      } else if (!cancelled) {
+        st.textContent = 'Preview finished! Click a Download button to export your ad video.';
+      }
+    }
+
+    function previewVideo(ratio) { runAnimation(ratio, false); }
+    function recordAndDownload(ratio) { runAnimation(ratio, true); }
+
+    // Draw initial cover frame
+    drawScene(document.getElementById('adCanvas').getContext('2d'), 720, 1280, SCENES[1], 1, SCENES.length, 1);
+  </script>
+</body>
+</html>
