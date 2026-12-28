@@ -20,22 +20,84 @@
   <meta name="twitter:description" content="Client galleries, custom studio websites, online booking, ToyyibPay FPX &amp; WhatsApp automation."/>
   <meta name="twitter:image" content="https://www.weddingclicks.us/og-image.jpg"/>
   <link rel="canonical" href="https://www.weddingclicks.us/"/>
+  <meta name="geo.region" content="MY"/>
+  <meta name="geo.placename" content="Kuala Lumpur, Malaysia"/>
   <meta name="keywords" content="WeddingClicks, photography studio platform Malaysia, client photo gallery Malaysia, AI face recognition wedding gallery, ToyyibPay photography booking, Pixieset alternative Malaysia"/>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "WeddingClicks",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "url": "https://www.weddingclicks.us/",
-    "description": "AI-powered client galleries, face recognition, custom studio websites, online booking, digital contracts, and ToyyibPay FPX invoicing for photography studios.",
-    "offers": {
-      "@type": "AggregateOffer",
-      "priceCurrency": "MYR",
-      "lowPrice": "0",
-      "highPrice": "149"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "WeddingClicks",
+        "url": "https://www.weddingclicks.us/",
+        "logo": "https://www.weddingclicks.us/apple-touch-icon.png"
+      },
+      {
+        "@type": "WebSite",
+        "name": "WeddingClicks",
+        "url": "https://www.weddingclicks.us/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "WeddingClicks",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://www.weddingclicks.us/",
+        "description": "AI-powered client galleries, face recognition, custom studio websites, online booking, digital contracts, and ToyyibPay FPX invoicing for photography studios.",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "MYR",
+          "lowPrice": "0",
+          "highPrice": "149"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I use my own domain (e.g. yourstudio.com)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every studio gets an instant free subdomain (yourname.weddingclicks.us) on signup, and paid plans let you connect any custom domain with automatic SSL routing from Studio Admin -> System Settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does cloud storage work for my galleries?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every plan includes dedicated cloud storage for your client galleries (10 GB on Starter, 100 GB on Pro Studio, 500 GB on Master Studio, and 1 TB on Agency Elite). You can upgrade or add extra storage anytime."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you take any commission on my photography bookings?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Zero commission on bookings. Client deposits and balance payments go straight into your own ToyyibPay FPX, Bank Account, or DuitNow QR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I customize my website design without coding?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open Edit Website Visually to switch between 10 full-site redesign themes, add WordPress-style blocks, upload photos straight from your laptop, and edit text inline with automatic saving."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do clients share wedding photos with family safely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Couples receive a private Master Link where they can lock intimate photos, then generate a separate Family Share Link and printable reception QR standee that automatically hides private photos."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>

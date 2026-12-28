@@ -292,22 +292,47 @@ module.exports = async (req, res) => {
         const sameAs = [cfg.instagramUrl, cfg.facebookUrl, cfg.tiktokUrl, cfg.googleReviewUrl].filter(Boolean);
         const ldJson = {
           '@context': 'https://schema.org',
-          '@type': 'PhotographyBusiness',
-          name: sName,
-          url: canonical,
-          description: seoDesc || `${sName} — Wedding, Nikah, Sanding & Portrait Photography in ${city}.`,
-          image: ogImg ? (ogImg.startsWith('http') ? ogImg : `https://www.weddingclicks.us${ogImg.startsWith('/') ? '' : '/'}${ogImg}`) : 'https://www.weddingclicks.us/og-image.jpg',
-          telephone: cfg.whatsapp ? `+${String(cfg.whatsapp).replace(/[^0-9]/g, '')}` : undefined,
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: city,
-            addressCountry: 'MY'
-          },
-          areaServed: { '@type': 'City', name: city },
-          priceRange: 'RM 350 - RM 4,500',
-          ...(sameAs.length ? { sameAs } : {})
+          '@graph': [
+            {
+              '@type': 'PhotographyBusiness',
+              name: sName,
+              url: canonical,
+              description: seoDesc || `${sName} — Wedding, Nikah, Sanding & Portrait Photography in ${city}.`,
+              image: ogImg ? (ogImg.startsWith('http') ? ogImg : `https://www.weddingclicks.us${ogImg.startsWith('/') ? '' : '/'}${ogImg}`) : 'https://www.weddingclicks.us/og-image.jpg',
+              telephone: cfg.whatsapp ? `+${String(cfg.whatsapp).replace(/[^0-9]/g, '')}` : undefined,
+              address: {
+                '@type': 'PostalAddress',
+                addressLocality: city,
+                addressCountry: 'MY'
+              },
+              areaServed: { '@type': 'City', name: city },
+              priceRange: 'RM 350 - RM 4,500',
+              ...(sameAs.length ? { sameAs } : {})
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: [
+                {
+                  '@type': 'Question',
+                  name: `How do we book ${sName} in ${city}?`,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: `Choose a package on ${sName}'s website, select your event date, and pay your booking deposit via ToyyibPay FPX, DuitNow QR, or Bank Transfer.`
+                  }
+                },
+                {
+                  '@type': 'Question',
+                  name: 'How are wedding photos delivered to couples and guests?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: `Photos are delivered in a private online gallery with AI Face Recognition ("Find My Photos"), ZIP downloads, and a separate Family Share QR link.`
+                  }
+                }
+              ]
+            }
+          ]
         };
-        const seoInject = `<meta name="keywords" content="${esc(kwList)}"/>\n<script type="application/ld+json">${JSON.stringify(ldJson).replace(/</g, '\\u003c')}</script>`;
+        const seoInject = `<meta name="geo.region" content="MY"/>\n<meta name="geo.placename" content="${esc(city)}, Malaysia"/>\n<meta name="keywords" content="${esc(kwList)}"/>\n<script type="application/ld+json">${JSON.stringify(ldJson).replace(/</g, '\\u003c')}</script>`;
         html = html.replace(/<\/head>/i, `${seoInject}\n</head>`);
       } catch (_) {}
     }

@@ -1,0 +1,22 @@
+# WeddingClicks
+
+> WeddingClicks (https://www.weddingclicks.us) is an AI-powered all-in-one platform for wedding, portrait, and event photography studios in Malaysia and Southeast Asia.
+
+## Core Platform Capabilities
+- **AI Client Galleries:** Automatic neural-network Face Recognition & Grouping ("Sort Same Face"), Guest Selfie Finder ("Find My Photos"), Pre-Upload Blur & Duplicate Burst Culler, Best Smiles & Sharpness scoring, Scene Tagging (Couple, Group, Solo, Details), Natural-Language Gallery Search, 4K Slideshow, and 1-Click 9:16 TikTok/Reels Highlight Maker.
+- **Studio Websites & Visual Builder:** 10 luxury full-site redesign themes, WordPress-style `+ Add Block` visual editor, 1-click AI Hero & SEO Copywriter, English / Bahasa Melayu (`EN | BM`) switcher, automatic LocalBusiness JSON-LD SEO, free subdomain (`yourstudio.weddingclicks.us`), and custom domain support with free SSL.
+- **Malaysian Payments & Studio CRM:** Direct ToyyibPay FPX, DuitNow QR, and Bank Transfer with 0% booking commission, digital e-Signature contracts, automated invoices & tax receipts, Google Calendar sync, AI Booking Reply Drafter (EN/BM), and Fonnte WhatsApp automation.
+- **Print & Album Store + Growth:** Built-in Canvas Frame & Hardcover Photobook ordering inside every 30-day/permanent gallery, Private Photo locking + Family Share QR Standees, and automated 5-star Google Review booster.
+
+## Pricing Plans (MYR)
+- **Starter (RM 0/mo):** 10 GB cloud storage (50% smart optimization), 30-day client galleries, unlimited bookings, up to 3 digital contracts, 15% Print Store commission.
+- **Pro Studio (RM 39/mo):** 100 GB cloud storage (20% light optimization), permanent galleries, custom domain & SSL, unlimited contracts, 0% Print Store commission.
+- **Master Studio (RM 79/mo):** 500 GB cloud storage (0% untouched originals), permanent galleries, custom domain & SSL, unlimited contracts, 0% Print Store commission.
+- **Agency Elite (RM 149/mo):** 1 TB cloud storage (0% untouched originals), permanent galleries, custom domain & SSL, unlimited contracts, 0% Print Store commission.
+
+## Key URLs
+- Homepage & Pricing: https://www.weddingclicks.us/
+- Interactive Promo Video Studio: https://www.weddingclicks.us/demo-video
+- Client Portal: https://www.weddingclicks.us/portal
+- Terms & Conditions: https://www.weddingclicks.us/terms.html
+- Privacy Policy: https://www.weddingclicks.us/privacy.html
