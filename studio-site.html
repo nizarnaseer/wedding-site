@@ -1701,16 +1701,43 @@
           }
         }
         const THEME_STYLES = {
-          obsidian:   { bg:'#0a0a0a', alt:'#11100e', card:'#141210', fg:'#e8e4df', muted:'#9e988e', ac:'#c9a96e', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'12px', btnRadius:'6px', border:'rgba(201,169,110,0.22)', shadow:'0 16px 40px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'transparent' },
-          alabaster:  { bg:'#faf8f5', alt:'#f2ede4', card:'#ffffff', fg:'#141210', muted:'#6b6359', ac:'#8c6d46', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'999px', border:'rgba(140,109,70,0.2)', shadow:'0 12px 32px rgba(90,70,40,0.08)', light:true, heroAlign:'center', navStyle:'light' },
-          emerald:    { bg:'#0d1814', alt:'#13241d', card:'#162b22', fg:'#edf5f0', muted:'#9ec2b0', ac:'#52a87b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(82,168,123,0.28)', shadow:'0 18px 42px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'dark' },
-          rose:       { bg:'#1a1014', alt:'#24161c', card:'#2a1a21', fg:'#f9edf1', muted:'#cfaeb9', ac:'#d4849a', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'24px', btnRadius:'999px', border:'rgba(212,132,154,0.28)', shadow:'0 18px 45px rgba(20,5,12,0.5)', light:false, heroAlign:'center', navStyle:'dark' },
-          sapphire:   { bg:'#0b1120', alt:'#111b33', card:'#15213d', fg:'#e2e8f0', muted:'#94a3b8', ac:'#60a5fa', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'6px', btnRadius:'4px', border:'rgba(96,165,250,0.25)', shadow:'0 14px 36px rgba(2,6,23,0.55)', light:false, heroAlign:'left', navStyle:'dark' },
-          ivory:      { bg:'#ffffff', alt:'#f7f7f7', card:'#ffffff', fg:'#111111', muted:'#666666', ac:'#111111', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'0px', btnRadius:'0px', border:'rgba(0,0,0,0.14)', shadow:'none', light:true, heroAlign:'center', navStyle:'light' },
-          terracotta: { bg:'#fdf6f0', alt:'#f5e8dc', card:'#fffaf5', fg:'#2c1d16', muted:'#7c5d4e', ac:'#b45309', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(180,83,9,0.22)', shadow:'0 12px 30px rgba(120,60,20,0.08)', light:true, heroAlign:'center', navStyle:'light' },
-          sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light' },
-          burgundy:   { bg:'#1c0c10', alt:'#281117', card:'#30141c', fg:'#f7ebee', muted:'#c9a8b0', ac:'#d99b66', hFont:"'Playfair Display', Georgia, serif", bFont:"Georgia, serif", radius:'8px', btnRadius:'2px', border:'rgba(217,155,102,0.32)', shadow:'0 20px 50px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark' },
-          slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark' },
+          obsidian:   { bg:'#0a0a0a', alt:'#11100e', card:'#141210', fg:'#e8e4df', muted:'#9e988e', ac:'#c9a96e', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'12px', btnRadius:'6px', border:'rgba(201,169,110,0.22)', shadow:'0 16px 40px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'transparent', wheel:'compass' },
+          alabaster:  { bg:'#faf8f5', alt:'#f2ede4', card:'#ffffff', fg:'#141210', muted:'#6b6359', ac:'#8c6d46', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'999px', border:'rgba(140,109,70,0.2)', shadow:'0 12px 32px rgba(90,70,40,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'rings' },
+          emerald:    { bg:'#0d1814', alt:'#13241d', card:'#162b22', fg:'#edf5f0', muted:'#9ec2b0', ac:'#52a87b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(82,168,123,0.28)', shadow:'0 18px 42px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'dark', wheel:'octagon' },
+          rose:       { bg:'#1a1014', alt:'#24161c', card:'#2a1a21', fg:'#f9edf1', muted:'#cfaeb9', ac:'#d4849a', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'24px', btnRadius:'999px', border:'rgba(212,132,154,0.28)', shadow:'0 18px 45px rgba(20,5,12,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'lotus' },
+          sapphire:   { bg:'#0b1120', alt:'#111b33', card:'#15213d', fg:'#e2e8f0', muted:'#94a3b8', ac:'#60a5fa', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'6px', btnRadius:'4px', border:'rgba(96,165,250,0.25)', shadow:'0 14px 36px rgba(2,6,23,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'aperture' },
+          ivory:      { bg:'#ffffff', alt:'#f7f7f7', card:'#ffffff', fg:'#111111', muted:'#666666', ac:'#111111', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'0px', btnRadius:'0px', border:'rgba(0,0,0,0.14)', shadow:'none', light:true, heroAlign:'center', navStyle:'light', wheel:'grid' },
+          terracotta: { bg:'#fdf6f0', alt:'#f5e8dc', card:'#fffaf5', fg:'#2c1d16', muted:'#7c5d4e', ac:'#b45309', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(180,83,9,0.22)', shadow:'0 12px 30px rgba(120,60,20,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'sunburst' },
+          sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light', wheel:'leaf' },
+          burgundy:   { bg:'#1c0c10', alt:'#281117', card:'#30141c', fg:'#f7ebee', muted:'#c9a8b0', ac:'#d99b66', hFont:"'Playfair Display', Georgia, serif", bFont:"Georgia, serif", radius:'8px', btnRadius:'2px', border:'rgba(217,155,102,0.32)', shadow:'0 20px 50px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark', wheel:'diamond' },
+          slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark', wheel:'crosshair' },
+        };
+
+        window.applyHeroWheel = function (wheelType) {
+          const svg = document.querySelector('#hero .hero-mandala');
+          if (!svg) return;
+          svg.style.display = wheelType === 'none' ? 'none' : '';
+          if (wheelType === 'rings') {
+            svg.innerHTML = `<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="0.25" stroke-dasharray="2 2"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="0.22"/>`;
+          } else if (wheelType === 'diamond') {
+            svg.innerHTML = `<polygon points="50,4 96,50 50,96 4,50" fill="none" stroke="currentColor" stroke-width="0.32"/><polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="currentColor" stroke-width="0.25"/><rect x="24" y="24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="0.25"/>`;
+          } else if (wheelType === 'grid') {
+            svg.innerHTML = `<line x1="25" y1="0" x2="25" y2="100" stroke="currentColor" stroke-width="0.25"/><line x1="50" y1="0" x2="50" y2="100" stroke="currentColor" stroke-width="0.25"/><line x1="75" y1="0" x2="75" y2="100" stroke="currentColor" stroke-width="0.25"/><line x1="0" y1="25" x2="100" y2="25" stroke="currentColor" stroke-width="0.25"/><line x1="0" y1="50" x2="100" y2="50" stroke="currentColor" stroke-width="0.25"/><line x1="0" y1="75" x2="100" y2="75" stroke="currentColor" stroke-width="0.25"/>`;
+          } else if (wheelType === 'octagon') {
+            svg.innerHTML = `<rect x="18" y="18" width="64" height="64" fill="none" stroke="currentColor" stroke-width="0.3"/><rect x="18" y="18" width="64" height="64" transform="rotate(45 50 50)" fill="none" stroke="currentColor" stroke-width="0.3"/><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.22"/><circle cx="50" cy="50" r="22" fill="none" stroke="currentColor" stroke-width="0.22"/>`;
+          } else if (wheelType === 'lotus') {
+            svg.innerHTML = `<ellipse cx="50" cy="50" rx="14" ry="42" fill="none" stroke="currentColor" stroke-width="0.25"/><ellipse cx="50" cy="50" rx="14" ry="42" transform="rotate(45 50 50)" fill="none" stroke="currentColor" stroke-width="0.25"/><ellipse cx="50" cy="50" rx="14" ry="42" transform="rotate(90 50 50)" fill="none" stroke="currentColor" stroke-width="0.25"/><ellipse cx="50" cy="50" rx="14" ry="42" transform="rotate(135 50 50)" fill="none" stroke="currentColor" stroke-width="0.25"/><circle cx="50" cy="50" r="8" fill="none" stroke="currentColor" stroke-width="0.3"/>`;
+          } else if (wheelType === 'aperture') {
+            svg.innerHTML = `<polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="none" stroke="currentColor" stroke-width="0.35"/><polygon points="50,18 78,34 78,66 50,82 22,66 22,34" transform="rotate(15 50 50)" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" stroke-width="0.3"/>`;
+          } else if (wheelType === 'sunburst') {
+            svg.innerHTML = Array.from({length: 12}, (_, i) => `<line x1="50" y1="6" x2="50" y2="22" transform="rotate(${i*30} 50 50)" stroke="currentColor" stroke-width="0.3"/>`).join('') + `<circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="0.3"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="0.22" stroke-dasharray="1.5 2.5"/>`;
+          } else if (wheelType === 'leaf') {
+            svg.innerHTML = `<path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" fill="none" stroke="currentColor" stroke-width="0.28"/><path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" transform="rotate(60 50 50)" fill="none" stroke="currentColor" stroke-width="0.28"/><path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" transform="rotate(120 50 50)" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="0.2"/>`;
+          } else if (wheelType === 'crosshair') {
+            svg.innerHTML = `<rect x="12" y="12" width="76" height="76" fill="none" stroke="currentColor" stroke-width="0.25"/><line x1="50" y1="2" x2="50" y2="20" stroke="currentColor" stroke-width="0.35"/><line x1="50" y1="80" x2="50" y2="98" stroke="currentColor" stroke-width="0.35"/><line x1="2" y1="50" x2="20" y2="50" stroke="currentColor" stroke-width="0.35"/><line x1="80" y1="50" x2="98" y2="50" stroke="currentColor" stroke-width="0.35"/><circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="0.22"/>`;
+          } else {
+            svg.innerHTML = `<path d="M50 0 L55 45 L100 50 L55 55 L50 100 L45 55 L0 50 L45 45 Z" fill="none" stroke="currentColor" stroke-width="0.3"/><path d="M15 15 L46 46 L85 15 L54 54 L85 85 L54 54 L15 85 L46 54 Z" fill="none" stroke="currentColor" stroke-width="0.25"/><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="0.2"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="0.2"/>`;
+          }
         };
 
         function applyThemeColors(bg, fg, ac, presetKey) {
@@ -1738,6 +1765,7 @@
           }
           if ((!presetKey || presetKey === 'obsidian') && useBg.toLowerCase() === '#0a0a0a' && useAc.toLowerCase() === '#c9a96e') {
             st.textContent = '';
+            if (window.applyHeroWheel) window.applyHeroWheel(t.wheel || 'compass');
             return;
           }
           const btnText = t.light ? '#ffffff' : '#0a0a0a';
@@ -1745,6 +1773,7 @@
           const heroBgGrad = t.light
             ? `radial-gradient(circle at 50% 35%, ${t.alt} 0%, ${useBg} 75%)`
             : `radial-gradient(circle at 50% 35%, ${t.alt} 0%, ${useBg} 80%)`;
+          if (window.applyHeroWheel) window.applyHeroWheel(t.wheel || 'compass');
           st.textContent = `
             html, body { background: ${useBg} !important; color: ${useFg} !important; font-family: ${t.bFont} !important; }
             body > section, .section, .section-dark, #work, #about, #packages, #instagram, #contact, #reviews, #how-it-works {
@@ -1761,9 +1790,9 @@
             #hero .hero-bg {
               background: ${heroBgGrad} !important;
             }
-            #hero .hero-mandala path, #hero .hero-mandala circle {
+            #hero .hero-mandala * {
               stroke: ${useAc} !important;
-              opacity: ${t.light ? '0.16' : '0.35'} !important;
+              opacity: ${t.light ? '0.22' : '0.38'} !important;
             }
             #hero .hero-content {
               text-align: ${t.heroAlign} !important;
@@ -1877,42 +1906,7 @@
           const hero = document.querySelector('.hero, #hero');
           if (hero) hero.style.backgroundImage = `linear-gradient(rgba(10,10,12,0.55), rgba(10,10,12,0.85)), url('${c.heroImage}')`;
         }
-        function applyHeroWheel(wheelType) {
-          const svg = document.querySelector('#hero .hero-mandala');
-          if (!svg) return;
-          svg.style.display = wheelType === 'none' ? 'none' : '';
-          if (wheelType === 'rings') {
-            svg.innerHTML = `
-              <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.25"/>
-              <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.25" stroke-dasharray="2 2"/>
-              <circle cx="50" cy="50" r="24" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.25"/>
-              <circle cx="50" cy="50" r="12" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.2"/>
-            `;
-          } else if (wheelType === 'diamond') {
-            svg.innerHTML = `
-              <polygon points="50,4 96,50 50,96 4,50" fill="none" stroke="rgba(201,169,110,0.16)" stroke-width="0.3"/>
-              <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="rgba(201,169,110,0.12)" stroke-width="0.25"/>
-              <rect x="24" y="24" width="52" height="52" fill="none" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-            `;
-          } else if (wheelType === 'grid') {
-            svg.innerHTML = `
-              <line x1="25" y1="0" x2="25" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-              <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-              <line x1="75" y1="0" x2="75" y2="100" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-              <line x1="0" y1="25" x2="100" y2="25" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-              <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-              <line x1="0" y1="75" x2="100" y2="75" stroke="rgba(201,169,110,0.1)" stroke-width="0.25"/>
-            `;
-          } else if (wheelType === 'compass') {
-            svg.innerHTML = `
-              <path d="M50 0 L55 45 L100 50 L55 55 L50 100 L45 55 L0 50 L45 45 Z" fill="none" stroke="rgba(201,169,110,0.14)" stroke-width="0.3"/>
-              <path d="M15 15 L46 46 L85 15 L54 54 L85 85 L54 54 L15 85 L46 54 Z" fill="none" stroke="rgba(201,169,110,0.08)" stroke-width="0.3"/>
-              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(201,169,110,0.06)" stroke-width="0.2"/>
-              <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(201,169,110,0.06)" stroke-width="0.2"/>
-            `;
-          }
-        }
-        if (c.heroWheel) applyHeroWheel(c.heroWheel);
+        if (c.heroWheel && window.applyHeroWheel) window.applyHeroWheel(c.heroWheel);
         // Apply saved custom sections layout (Draft in ?edit=1 if present, else Published)
         const isEditModeNow = new URLSearchParams(window.location.search).get('edit') === '1';
         const activeLayoutHtml = isEditModeNow ? (c.draftSectionsHtml || c.customSectionsHtml) : c.customSectionsHtml;
@@ -2849,6 +2843,7 @@
             c.bgColor = t.bg;
             c.textColor = t.text;
             c.accentColor = t.accent;
+            c.heroWheel = (THEME_STYLES[themeKey] && THEME_STYLES[themeKey].wheel) || 'compass';
             const veSelEl = document.getElementById('veThemeSelect');
             if (veSelEl) veSelEl.value = themeKey;
             const pickerEl = document.getElementById('veAccentPicker');
