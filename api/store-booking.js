@@ -177,6 +177,9 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: 'Too many requests. Please try again in a minute.' });
   }
 
+  const photographerEmail = process.env.PHOTOGRAPHER_EMAIL || 'muhd.nizar1999@gmail.com';
+  const photographerPhone = process.env.PHOTOGRAPHER_PHONE || '601118736810';
+
   // GET — list bookings or mark full payment received
   if (req.method === 'GET') {
     const { ref, action } = req.query || {};
@@ -221,8 +224,6 @@ module.exports = async (req, res) => {
     const booking = typeof raw === 'string' ? JSON.parse(raw) : raw;
 
     const siteUrl = process.env.SITE_URL || 'https://weddingclicks.us';
-    const photographerEmail = process.env.PHOTOGRAPHER_EMAIL || 'muhd.nizar1999@gmail.com';
-    const photographerPhone = process.env.PHOTOGRAPHER_PHONE || '601118736810';
 
     // 2. Mark as Full Paid -> generate and email receipt to client and photographer
     if (action === 'full_paid') {
@@ -292,14 +293,16 @@ module.exports = async (req, res) => {
     studioSlug,
   } = req.body || {};
 
-  // Resolve photographer email automatically from tenant account when studioSlug is present
+  // Resolve photographer email & WhatsApp automatically from tenant account when studioSlug is present
   let resolvedPhotographerEmail = photographerEmail;
+  let resolvedPhotographerPhone = photographerPhone;
   if (studioSlug && studioSlug !== 'nizar-studio') {
     try {
       const tRaw = await redis('GET', `tenant:${String(studioSlug).toLowerCase()}`);
       if (tRaw) {
         const t = JSON.parse(tRaw);
         if (t.email) resolvedPhotographerEmail = t.email;
+        if (t.phone) resolvedPhotographerPhone = t.phone;
       }
     } catch (e) {}
   }
@@ -325,6 +328,7 @@ module.exports = async (req, res) => {
     totalAmount:   total,
     depositAmount: deposit,
     balance,
+    studioSlug:    studioSlug ? String(studioSlug).toLowerCase() : 'nizar-studio',
     paymentStatus: req.body?.paymentStatus || 'deposit_pending',
     paidAt:        req.body?.paidAt || null,
     reviewSent:    false,
@@ -355,7 +359,10 @@ module.exports = async (req, res) => {
         `\uD83D\uDCDD Notes: ${notes || 'None'}\n` +
         `\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n` +
         (approveLink ? `\u2705 Approve: ${approveLink}` : '');
-      await sendWhatsApp(waMsg);
+      await sendWhatsApp(waMsg, resolvedPhotographerPhone);
+      if (resolvedPhotographerEmail) {
+        await sendEmail(resolvedPhotographerEmail, `New Booking: ${bookingId} (${clientName || clientEmail})`, waMsg.replace(/\*/g, ''));
+      }
     }
 
     return res.status(200).json({ ok: true });
