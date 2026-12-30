@@ -259,9 +259,12 @@ module.exports = async (req, res) => {
 
   const { action: postAction } = req.body || {};
   if (postAction === 'save_contract' || postAction === 'save_questionnaire') {
-    const cleanRef = (req.body.bookingId || req.body.ref || '').toLowerCase();
-    if (!cleanRef) return res.status(400).json({ error: 'Missing bookingId' });
-    const raw = await redis('GET', `booking:${cleanRef}`);
+    const rawRef = (req.body.bookingId || req.body.ref || '').trim();
+    if (!rawRef) return res.status(400).json({ error: 'Missing bookingId' });
+    let cleanRef = rawRef;
+    let raw = await redis('GET', `booking:${cleanRef}`);
+    if (!raw) { cleanRef = rawRef.toUpperCase(); raw = await redis('GET', `booking:${cleanRef}`); }
+    if (!raw) { cleanRef = rawRef.toLowerCase(); raw = await redis('GET', `booking:${cleanRef}`); }
     if (!raw) return res.status(404).json({ error: 'Booking not found' });
     const bk = JSON.parse(raw);
 
