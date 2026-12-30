@@ -1702,27 +1702,58 @@
         }
         const THEME_STYLES = {
           obsidian:   { bg:'#0a0a0a', alt:'#11100e', card:'#141210', fg:'#e8e4df', muted:'#9e988e', ac:'#c9a96e', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'12px', btnRadius:'6px', border:'rgba(201,169,110,0.22)', shadow:'0 16px 40px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'transparent', wheel:'compass' },
-          alabaster:  { bg:'#faf8f5', alt:'#f2ede4', card:'#ffffff', fg:'#141210', muted:'#6b6359', ac:'#8c6d46', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'999px', border:'rgba(140,109,70,0.2)', shadow:'0 12px 32px rgba(90,70,40,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'rings' },
-          emerald:    { bg:'#0d1814', alt:'#13241d', card:'#162b22', fg:'#edf5f0', muted:'#9ec2b0', ac:'#52a87b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(82,168,123,0.28)', shadow:'0 18px 42px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'dark', wheel:'octagon' },
-          rose:       { bg:'#1a1014', alt:'#24161c', card:'#2a1a21', fg:'#f9edf1', muted:'#cfaeb9', ac:'#d4849a', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'24px', btnRadius:'999px', border:'rgba(212,132,154,0.28)', shadow:'0 18px 45px rgba(20,5,12,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'lotus' },
-          sapphire:   { bg:'#0b1120', alt:'#111b33', card:'#15213d', fg:'#e2e8f0', muted:'#94a3b8', ac:'#60a5fa', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'6px', btnRadius:'4px', border:'rgba(96,165,250,0.25)', shadow:'0 14px 36px rgba(2,6,23,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'aperture' },
-          ivory:      { bg:'#ffffff', alt:'#f7f7f7', card:'#ffffff', fg:'#111111', muted:'#666666', ac:'#111111', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'0px', btnRadius:'0px', border:'rgba(0,0,0,0.14)', shadow:'none', light:true, heroAlign:'center', navStyle:'light', wheel:'grid' },
-          terracotta: { bg:'#fdf6f0', alt:'#f5e8dc', card:'#fffaf5', fg:'#2c1d16', muted:'#7c5d4e', ac:'#b45309', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(180,83,9,0.22)', shadow:'0 12px 30px rgba(120,60,20,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'sunburst' },
-          sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light', wheel:'leaf' },
+          alabaster:  { bg:'#faf8f5', alt:'#f2ede4', card:'#ffffff', fg:'#141210', muted:'#6b6359', ac:'#8c6d46', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'999px', border:'rgba(140,109,70,0.2)', shadow:'0 12px 32px rgba(90,70,40,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'frame' },
+          emerald:    { bg:'#0d1814', alt:'#13241d', card:'#162b22', fg:'#edf5f0', muted:'#9ec2b0', ac:'#52a87b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(82,168,123,0.28)', shadow:'0 18px 42px rgba(0,0,0,0.45)', light:false, heroAlign:'center', navStyle:'dark', wheel:'orbs' },
+          rose:       { bg:'#1a1014', alt:'#24161c', card:'#2a1a21', fg:'#f9edf1', muted:'#cfaeb9', ac:'#d4849a', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'24px', btnRadius:'999px', border:'rgba(212,132,154,0.28)', shadow:'0 18px 45px rgba(20,5,12,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'beams' },
+          sapphire:   { bg:'#0b1120', alt:'#111b33', card:'#15213d', fg:'#e2e8f0', muted:'#94a3b8', ac:'#60a5fa', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'6px', btnRadius:'4px', border:'rgba(96,165,250,0.25)', shadow:'0 14px 36px rgba(2,6,23,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'brackets' },
+          ivory:      { bg:'#ffffff', alt:'#f7f7f7', card:'#ffffff', fg:'#111111', muted:'#666666', ac:'#111111', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'0px', btnRadius:'0px', border:'rgba(0,0,0,0.14)', shadow:'none', light:true, heroAlign:'center', navStyle:'light', wheel:'frame' },
+          terracotta: { bg:'#fdf6f0', alt:'#f5e8dc', card:'#fffaf5', fg:'#2c1d16', muted:'#7c5d4e', ac:'#b45309', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(180,83,9,0.22)', shadow:'0 12px 30px rgba(120,60,20,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'beams' },
+          sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light', wheel:'orbs' },
           burgundy:   { bg:'#1c0c10', alt:'#281117', card:'#30141c', fg:'#f7ebee', muted:'#c9a8b0', ac:'#d99b66', hFont:"'Playfair Display', Georgia, serif", bFont:"Georgia, serif", radius:'8px', btnRadius:'2px', border:'rgba(217,155,102,0.32)', shadow:'0 20px 50px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark', wheel:'diamond' },
-          slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark', wheel:'crosshair' },
+          slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark', wheel:'none' },
           noir:       { bg:'#12100d', alt:'#1a1712', card:'#201c16', fg:'#f5efe6', muted:'#b5aa99', ac:'#e5c17b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'10px', btnRadius:'999px', border:'rgba(229,193,123,0.3)', shadow:'0 18px 44px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark', wheel:'doubleStar' },
-          sakura:     { bg:'#fcf7f8', alt:'#f5e8ec', card:'#ffffff', fg:'#2d1b22', muted:'#7d5b67', ac:'#be4b6e', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(190,75,110,0.2)', shadow:'0 12px 30px rgba(190,75,110,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'sakura' },
-          aegean:     { bg:'#f4f8fb', alt:'#e6f0f7', card:'#ffffff', fg:'#0f2942', muted:'#54708a', ac:'#1d6fa5', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(29,111,165,0.2)', shadow:'0 12px 30px rgba(15,41,66,0.08)', light:true, heroAlign:'left', navStyle:'light', wheel:'waves' },
-          mocha:      { bg:'#1b1410', alt:'#261c16', card:'#2e221b', fg:'#f4ebe1', muted:'#b8a494', ac:'#c68b59', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'8px', border:'rgba(198,139,89,0.28)', shadow:'0 16px 40px rgba(0,0,0,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'spiral' },
+          sakura:     { bg:'#fcf7f8', alt:'#f5e8ec', card:'#ffffff', fg:'#2d1b22', muted:'#7d5b67', ac:'#be4b6e', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(190,75,110,0.2)', shadow:'0 12px 30px rgba(190,75,110,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'beams' },
+          aegean:     { bg:'#f4f8fb', alt:'#e6f0f7', card:'#ffffff', fg:'#0f2942', muted:'#54708a', ac:'#1d6fa5', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(29,111,165,0.2)', shadow:'0 12px 30px rgba(15,41,66,0.08)', light:true, heroAlign:'left', navStyle:'light', wheel:'orbs' },
+          mocha:      { bg:'#1b1410', alt:'#261c16', card:'#2e221b', fg:'#f4ebe1', muted:'#b8a494', ac:'#c68b59', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'8px', border:'rgba(198,139,89,0.28)', shadow:'0 16px 40px rgba(0,0,0,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'brackets' },
           lavender:   { bg:'#f7f5fb', alt:'#ede8f6', card:'#ffffff', fg:'#231936', muted:'#6c5f85', ac:'#7c4dff', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(124,77,255,0.2)', shadow:'0 14px 32px rgba(35,25,54,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'crescent' },
-          amber:      { bg:'#1a1109', alt:'#26190d', card:'#2f1f10', fg:'#fff5eb', muted:'#cbb299', ac:'#f59e0b', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'8px', btnRadius:'6px', border:'rgba(245,158,11,0.3)', shadow:'0 16px 40px rgba(0,0,0,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'prism' },
+          amber:      { bg:'#1a1109', alt:'#26190d', card:'#2f1f10', fg:'#fff5eb', muted:'#cbb299', ac:'#f59e0b', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'8px', btnRadius:'6px', border:'rgba(245,158,11,0.3)', shadow:'0 16px 40px rgba(0,0,0,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'brackets' },
         };
 
         window.applyHeroWheel = function (wheelType) {
+          const hero = document.getElementById('hero');
           const svg = document.querySelector('#hero .hero-mandala');
+          let decor = document.getElementById('veHeroDecorLayer');
+          if (decor) decor.remove();
+
+          const nonRotating = ['none', 'frame', 'orbs', 'beams', 'brackets'];
+          if (nonRotating.includes(wheelType)) {
+            if (svg) svg.style.display = 'none';
+            if (hero && wheelType !== 'none') {
+              decor = document.createElement('div');
+              decor.id = 'veHeroDecorLayer';
+              decor.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;';
+              const ac = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#c9a96e';
+              if (wheelType === 'frame') {
+                decor.innerHTML = `<div style="position:absolute;inset:26px;border:1px solid ${ac};opacity:0.22;"></div><div style="position:absolute;inset:34px;border:1px solid ${ac};opacity:0.12;"></div>`;
+              } else if (wheelType === 'orbs') {
+                decor.innerHTML = `<div style="position:absolute;top:-12%;left:-8%;width:52vw;height:52vw;border-radius:50%;background:radial-gradient(circle,${ac} 0%,transparent 70%);opacity:0.16;filter:blur(40px);"></div><div style="position:absolute;bottom:-15%;right:-10%;width:48vw;height:48vw;border-radius:50%;background:radial-gradient(circle,${ac} 0%,transparent 70%);opacity:0.14;filter:blur(45px);"></div>`;
+              } else if (wheelType === 'beams') {
+                decor.innerHTML = `<div style="position:absolute;inset:-20%;background:linear-gradient(125deg,transparent 30%,${ac} 48%,transparent 65%);opacity:0.09;"></div><div style="position:absolute;inset:-20%;background:linear-gradient(125deg,transparent 55%,${ac} 68%,transparent 82%);opacity:0.06;"></div>`;
+              } else if (wheelType === 'brackets') {
+                decor.innerHTML = `
+                  <div style="position:absolute;top:28px;left:28px;width:44px;height:44px;border-top:2px solid ${ac};border-left:2px solid ${ac};opacity:0.42;"></div>
+                  <div style="position:absolute;top:28px;right:28px;width:44px;height:44px;border-top:2px solid ${ac};border-right:2px solid ${ac};opacity:0.42;"></div>
+                  <div style="position:absolute;bottom:28px;left:28px;width:44px;height:44px;border-bottom:2px solid ${ac};border-left:2px solid ${ac};opacity:0.42;"></div>
+                  <div style="position:absolute;bottom:28px;right:28px;width:44px;height:44px;border-bottom:2px solid ${ac};border-right:2px solid ${ac};opacity:0.42;"></div>
+                `;
+              }
+              hero.insertBefore(decor, hero.firstChild);
+            }
+            return;
+          }
+
           if (!svg) return;
-          svg.style.display = wheelType === 'none' ? 'none' : '';
+          svg.style.display = '';
           if (wheelType === 'rings') {
             svg.innerHTML = `<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="0.25" stroke-dasharray="2 2"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="12" fill="none" stroke="currentColor" stroke-width="0.22"/>`;
           } else if (wheelType === 'diamond') {
@@ -2958,8 +2989,13 @@
               <option value="columns">3-Column Feature Row</option>
               <option value="cta">Custom Booking Banner</option>
             </select>
-            <select id="veWheelSelect" title="Hero BG Wheel / Pattern">
-              <option value="compass">BG Wheel: Compass</option>
+            <select id="veWheelSelect" title="Hero BG Style">
+              <option value="frame">Hero BG: Editorial Frame (Static)</option>
+              <option value="orbs">Hero BG: Ambient Glow Orbs</option>
+              <option value="beams">Hero BG: Silk Light Beams</option>
+              <option value="brackets">Hero BG: Viewfinder Brackets</option>
+              <option value="none">Hero BG: Clean / None</option>
+              <option value="compass">Wheel: Compass</option>
               <option value="rings">BG Wheel: Rings</option>
               <option value="octagon">BG Wheel: Sacred Octagon</option>
               <option value="lotus">BG Wheel: Lotus Mandala</option>
