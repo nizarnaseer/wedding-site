@@ -1711,6 +1711,12 @@
           sage:       { bg:'#f3f6f2', alt:'#e6ede4', card:'#ffffff', fg:'#1e2b22', muted:'#5c7062', ac:'#4d7c5b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(77,124,91,0.22)', shadow:'0 12px 28px rgba(30,60,40,0.07)', light:true, heroAlign:'center', navStyle:'light', wheel:'leaf' },
           burgundy:   { bg:'#1c0c10', alt:'#281117', card:'#30141c', fg:'#f7ebee', muted:'#c9a8b0', ac:'#d99b66', hFont:"'Playfair Display', Georgia, serif", bFont:"Georgia, serif", radius:'8px', btnRadius:'2px', border:'rgba(217,155,102,0.32)', shadow:'0 20px 50px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark', wheel:'diamond' },
           slate:      { bg:'#141619', alt:'#1b1e23', card:'#21252b', fg:'#e5e7eb', muted:'#9ca3af', ac:'#d4d4d8', hFont:"system-ui, -apple-system, sans-serif", bFont:"system-ui, -apple-system, sans-serif", radius:'2px', btnRadius:'2px', border:'rgba(255,255,255,0.14)', shadow:'0 12px 30px rgba(0,0,0,0.4)', light:false, heroAlign:'left', navStyle:'dark', wheel:'crosshair' },
+          noir:       { bg:'#12100d', alt:'#1a1712', card:'#201c16', fg:'#f5efe6', muted:'#b5aa99', ac:'#e5c17b', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'10px', btnRadius:'999px', border:'rgba(229,193,123,0.3)', shadow:'0 18px 44px rgba(0,0,0,0.55)', light:false, heroAlign:'center', navStyle:'dark', wheel:'doubleStar' },
+          sakura:     { bg:'#fcf7f8', alt:'#f5e8ec', card:'#ffffff', fg:'#2d1b22', muted:'#7d5b67', ac:'#be4b6e', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'22px', btnRadius:'999px', border:'rgba(190,75,110,0.2)', shadow:'0 12px 30px rgba(190,75,110,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'sakura' },
+          aegean:     { bg:'#f4f8fb', alt:'#e6f0f7', card:'#ffffff', fg:'#0f2942', muted:'#54708a', ac:'#1d6fa5', hFont:"'Cormorant Garamond', serif", bFont:"'Inter', sans-serif", radius:'14px', btnRadius:'8px', border:'rgba(29,111,165,0.2)', shadow:'0 12px 30px rgba(15,41,66,0.08)', light:true, heroAlign:'left', navStyle:'light', wheel:'waves' },
+          mocha:      { bg:'#1b1410', alt:'#261c16', card:'#2e221b', fg:'#f4ebe1', muted:'#b8a494', ac:'#c68b59', hFont:"Georgia, serif", bFont:"'Inter', sans-serif", radius:'16px', btnRadius:'8px', border:'rgba(198,139,89,0.28)', shadow:'0 16px 40px rgba(0,0,0,0.5)', light:false, heroAlign:'center', navStyle:'dark', wheel:'spiral' },
+          lavender:   { bg:'#f7f5fb', alt:'#ede8f6', card:'#ffffff', fg:'#231936', muted:'#6c5f85', ac:'#7c4dff', hFont:"'Playfair Display', Georgia, serif", bFont:"'Inter', sans-serif", radius:'20px', btnRadius:'999px', border:'rgba(124,77,255,0.2)', shadow:'0 14px 32px rgba(35,25,54,0.08)', light:true, heroAlign:'center', navStyle:'light', wheel:'crescent' },
+          amber:      { bg:'#1a1109', alt:'#26190d', card:'#2f1f10', fg:'#fff5eb', muted:'#cbb299', ac:'#f59e0b', hFont:"'Inter', sans-serif", bFont:"'Inter', sans-serif", radius:'8px', btnRadius:'6px', border:'rgba(245,158,11,0.3)', shadow:'0 16px 40px rgba(0,0,0,0.55)', light:false, heroAlign:'left', navStyle:'dark', wheel:'prism' },
         };
 
         window.applyHeroWheel = function (wheelType) {
@@ -1735,6 +1741,18 @@
             svg.innerHTML = `<path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" fill="none" stroke="currentColor" stroke-width="0.28"/><path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" transform="rotate(60 50 50)" fill="none" stroke="currentColor" stroke-width="0.28"/><path d="M50 8 C66 26 66 74 50 92 C34 74 34 26 50 8 Z" transform="rotate(120 50 50)" fill="none" stroke="currentColor" stroke-width="0.28"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="0.2"/>`;
           } else if (wheelType === 'crosshair') {
             svg.innerHTML = `<rect x="12" y="12" width="76" height="76" fill="none" stroke="currentColor" stroke-width="0.25"/><line x1="50" y1="2" x2="50" y2="20" stroke="currentColor" stroke-width="0.35"/><line x1="50" y1="80" x2="50" y2="98" stroke="currentColor" stroke-width="0.35"/><line x1="2" y1="50" x2="20" y2="50" stroke="currentColor" stroke-width="0.35"/><line x1="80" y1="50" x2="98" y2="50" stroke="currentColor" stroke-width="0.35"/><circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="0.22"/>`;
+          } else if (wheelType === 'doubleStar') {
+            svg.innerHTML = `<polygon points="50,4 61,39 96,50 61,61 50,96 39,61 4,50 39,39" fill="none" stroke="currentColor" stroke-width="0.3"/><polygon points="50,12 58,42 88,50 58,58 50,88 42,58 12,50 42,42" transform="rotate(45 50 50)" fill="none" stroke="currentColor" stroke-width="0.25"/><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="0.2"/>`;
+          } else if (wheelType === 'sakura') {
+            svg.innerHTML = Array.from({length: 5}, (_, i) => `<path d="M50 50 C42 28 42 12 50 8 C58 12 58 28 50 50 Z" transform="rotate(${i*72} 50 50)" fill="none" stroke="currentColor" stroke-width="0.32"/>`).join('') + `<circle cx="50" cy="50" r="6" fill="none" stroke="currentColor" stroke-width="0.3"/><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="0.18" stroke-dasharray="1 3"/>`;
+          } else if (wheelType === 'waves') {
+            svg.innerHTML = `<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="0.24"/><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="0.24" stroke-dasharray="6 3"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="0.24" stroke-dasharray="3 4"/><circle cx="50" cy="50" r="14" fill="none" stroke="currentColor" stroke-width="0.24"/>`;
+          } else if (wheelType === 'spiral') {
+            svg.innerHTML = Array.from({length: 8}, (_, i) => `<circle cx="50" cy="36" r="18" transform="rotate(${i*45} 50 50)" fill="none" stroke="currentColor" stroke-width="0.22"/>`).join('');
+          } else if (wheelType === 'crescent') {
+            svg.innerHTML = `<circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="0.25"/><circle cx="56" cy="46" r="32" fill="none" stroke="currentColor" stroke-width="0.25"/><polygon points="26,22 28,28 34,30 28,32 26,38 24,32 18,30 24,28" fill="none" stroke="currentColor" stroke-width="0.28"/><polygon points="74,66 76,71 81,73 76,75 74,80 72,75 67,73 72,71" fill="none" stroke="currentColor" stroke-width="0.25"/>`;
+          } else if (wheelType === 'prism') {
+            svg.innerHTML = `<polygon points="50,6 92,78 8,78" fill="none" stroke="currentColor" stroke-width="0.3"/><polygon points="50,94 92,22 8,22" fill="none" stroke="currentColor" stroke-width="0.3"/><circle cx="50" cy="50" r="20" fill="none" stroke="currentColor" stroke-width="0.25"/>`;
           } else {
             svg.innerHTML = `<path d="M50 0 L55 45 L100 50 L55 55 L50 100 L45 55 L0 50 L45 45 Z" fill="none" stroke="currentColor" stroke-width="0.3"/><path d="M15 15 L46 46 L85 15 L54 54 L85 85 L54 54 L15 85 L46 54 Z" fill="none" stroke="currentColor" stroke-width="0.25"/><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="0.2"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="0.2"/>`;
           }
@@ -2778,15 +2796,21 @@
             sage:       { name: '8. Sage Garden',        bg: '#f3f6f2', text: '#1e2b22', accent: '#4d7c5b', img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=160&q=70' },
             burgundy:   { name: '9. Burgundy Velvet',    bg: '#1c0c10', text: '#f7ebee', accent: '#d99b66', img: 'https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=160&q=70' },
             slate:      { name: '10. Slate Monochrome',  bg: '#141619', text: '#e5e7eb', accent: '#a1a1aa', img: 'https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=160&q=70' },
+            noir:       { name: '11. Champagne Noir',    bg: '#12100d', text: '#f5efe6', accent: '#e5c17b', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=160&q=70' },
+            sakura:     { name: '12. Kyoto Blossom',     bg: '#fcf7f8', text: '#2d1b22', accent: '#be4b6e', img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=160&q=70' },
+            aegean:     { name: '13. Aegean Coastal',    bg: '#f4f8fb', text: '#0f2942', accent: '#1d6fa5', img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=160&q=70' },
+            mocha:      { name: '14. Mocha Espresso',    bg: '#1b1410', text: '#f4ebe1', accent: '#c68b59', img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=160&q=70' },
+            lavender:   { name: '15. Lavender Mist',     bg: '#f7f5fb', text: '#231936', accent: '#7c4dff', img: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=160&q=70' },
+            amber:      { name: '16. Sunset Amber',      bg: '#1a1109', text: '#fff5eb', accent: '#f59e0b', img: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=160&q=70' },
           };
 
-          // Top-of-Website Theme Gallery Bar (10 Themes with Example Image Preview beside each)
+          // Top-of-Website Theme Gallery Bar (16 Themes with Example Image Preview beside each)
           const topThemeBar = document.createElement('div');
           topThemeBar.id = 'veTopThemeBar';
           topThemeBar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999998;background:rgba(16,14,12,0.96);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,169,110,0.45);padding:8px 14px;font-family:Inter,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,0.5);';
           topThemeBar.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
-              <span style="font-size:0.75rem;font-weight:700;color:#c9a96e;letter-spacing:1px;text-transform:uppercase;">Choose Website Theme (10 Styles)</span>
+              <span style="font-size:0.75rem;font-weight:700;color:#c9a96e;letter-spacing:1px;text-transform:uppercase;">Choose Website Theme (16 Styles)</span>
               <button type="button" id="veToggleTopThemes" style="background:#262320;color:#e8e4df;border:1px solid rgba(201,169,110,0.4);border-radius:6px;padding:3px 10px;font-size:0.72rem;cursor:pointer;">▲ Hide Themes</button>
             </div>
             <div id="veTopThemeStrip" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
@@ -2811,7 +2835,7 @@
           toggleTopBtn.addEventListener('click', () => {
             const hidden = topStrip.style.display === 'none';
             topStrip.style.display = hidden ? 'flex' : 'none';
-            toggleTopBtn.textContent = hidden ? '▲ Hide Themes' : '▼ Show 10 Themes';
+            toggleTopBtn.textContent = hidden ? '▲ Hide Themes' : '▼ Show 16 Themes';
           });
 
           function selectStudioTheme(themeKey) {
@@ -2846,6 +2870,8 @@
             c.heroWheel = (THEME_STYLES[themeKey] && THEME_STYLES[themeKey].wheel) || 'compass';
             const veSelEl = document.getElementById('veThemeSelect');
             if (veSelEl) veSelEl.value = themeKey;
+            const veWheelEl = document.getElementById('veWheelSelect');
+            if (veWheelEl) veWheelEl.value = c.heroWheel;
             const pickerEl = document.getElementById('veAccentPicker');
             if (pickerEl) pickerEl.value = t.accent;
             applyThemeColors(t.bg, t.text, t.accent, themeKey);
@@ -2891,6 +2917,12 @@
               <option value="sage">8. Sage Garden</option>
               <option value="burgundy">9. Burgundy Velvet</option>
               <option value="slate">10. Slate Monochrome</option>
+              <option value="noir">11. Champagne Noir</option>
+              <option value="sakura">12. Kyoto Blossom</option>
+              <option value="aegean">13. Aegean Coastal</option>
+              <option value="mocha">14. Mocha Espresso</option>
+              <option value="lavender">15. Lavender Mist</option>
+              <option value="amber">16. Sunset Amber</option>
             </select>
             <select id="veFontSelect" title="Curated Font Pairings (10)">
               <option value="editorial">Fonts: Editorial Serif + Sans</option>
@@ -2928,11 +2960,35 @@
             </select>
             <select id="veWheelSelect" title="Hero BG Wheel / Pattern">
               <option value="compass">BG Wheel: Compass</option>
-              <option value="rings">BG Wheel: Botanical Rings</option>
-              <option value="diamond">BG Wheel: Diamond Frame</option>
+              <option value="rings">BG Wheel: Rings</option>
+              <option value="octagon">BG Wheel: Sacred Octagon</option>
+              <option value="lotus">BG Wheel: Lotus Mandala</option>
+              <option value="aperture">BG Wheel: Camera Aperture</option>
               <option value="grid">BG Wheel: Minimal Grid</option>
+              <option value="sunburst">BG Wheel: Sunburst</option>
+              <option value="leaf">BG Wheel: Botanical Leaf</option>
+              <option value="diamond">BG Wheel: Art Deco Diamond</option>
+              <option value="crosshair">BG Wheel: Viewfinder</option>
+              <option value="doubleStar">BG Wheel: Double Star</option>
+              <option value="sakura">BG Wheel: Sakura Blossom</option>
+              <option value="waves">BG Wheel: Coastal Waves</option>
+              <option value="spiral">BG Wheel: Spiral Rings</option>
+              <option value="crescent">BG Wheel: Crescent Stars</option>
+              <option value="prism">BG Wheel: Golden Prism</option>
               <option value="none">BG Wheel: None (Clean)</option>
               <option value="custom_img">BG: Paste Photo URL…</option>
+            </select>
+            <select id="veRadiusSelect" title="Card Corner Style">
+              <option value="">Corners: Theme Default</option>
+              <option value="0px">Corners: Sharp (0px)</option>
+              <option value="12px">Corners: Classic (12px)</option>
+              <option value="22px">Corners: Soft Pill (22px)</option>
+            </select>
+            <select id="veOverlaySelect" title="Hero Photo Darkness">
+              <option value="">Hero Tint: Default</option>
+              <option value="0.25">Hero Tint: Light (25%)</option>
+              <option value="0.55">Hero Tint: Medium (55%)</option>
+              <option value="0.80">Hero Tint: Dark (80%)</option>
             </select>
             <input type="color" id="veAccentPicker" value="${c.accentColor || '#c9a96e'}" title="Accent Color" style="width:28px;height:26px;padding:0;border:none;background:none;cursor:pointer;"/>
             <button type="button" id="veUndoBtn" title="Undo last edit">↩ Undo</button>
@@ -3109,7 +3165,7 @@
 
           const veWheel = document.getElementById('veWheelSelect');
           if (veWheel) {
-            if (c.heroWheel && ['compass','rings','diamond','grid','none'].includes(c.heroWheel)) veWheel.value = c.heroWheel;
+            if (c.heroWheel) veWheel.value = c.heroWheel;
             veWheel.addEventListener('change', (e) => {
               const val = e.target.value;
               if (val === 'custom_img') {
@@ -3124,6 +3180,37 @@
               }
               c.heroWheel = val;
               applyHeroWheel(val);
+              scheduleVeAutoSave();
+            });
+          }
+
+          function applyCardRadius(rad) {
+            let st = document.getElementById('veCustomRadiusStyle');
+            if (!st) { st = document.createElement('style'); st.id = 'veCustomRadiusStyle'; document.head.appendChild(st); }
+            st.textContent = rad ? `.pkg-card, .package-card, .review-card, .studio-banner, .step-card, .ve-custom-col, .gallery-item, .work-card, .testimonial-card, img { border-radius: ${rad} !important; }` : '';
+          }
+          function applyHeroOverlay(alpha) {
+            const hero = document.querySelector('.hero, #hero');
+            if (!hero || !c.heroImage) return;
+            const a = Number(alpha || 0.55);
+            hero.style.backgroundImage = `linear-gradient(rgba(10,10,12,${a}), rgba(10,10,12,${Math.min(0.95, a + 0.25)})), url('${c.heroImage}')`;
+          }
+          const veRadSel = document.getElementById('veRadiusSelect');
+          if (veRadSel) {
+            if (c.cardRadius) { veRadSel.value = c.cardRadius; applyCardRadius(c.cardRadius); }
+            veRadSel.addEventListener('change', (e) => {
+              c.cardRadius = e.target.value;
+              applyCardRadius(c.cardRadius);
+              scheduleVeAutoSave();
+            });
+          }
+          const veOvSel = document.getElementById('veOverlaySelect');
+          if (veOvSel) {
+            if (c.heroOverlay) { veOvSel.value = c.heroOverlay; applyHeroOverlay(c.heroOverlay); }
+            veOvSel.addEventListener('change', (e) => {
+              c.heroOverlay = e.target.value;
+              applyHeroOverlay(c.heroOverlay);
+              scheduleVeAutoSave();
             });
           }
 
