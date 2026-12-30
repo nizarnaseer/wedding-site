@@ -908,6 +908,62 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: 'Invalid studio email/slug or password.' });
   }
 
+  if (req.method === 'POST' && qAction === 'tenant_forgot_password') {
+    const idVal = String(body?.identifier || '').trim().toLowerCase();
+    if (!idVal) return res.status(400).json({ error: 'Enter your studio email or subdomain.' });
+    const slugs = (await redisCmd('SMEMBERS', 'tenant-slugs')) || [];
+    let matched = null;
+    for (const s of slugs) {
+      const raw = await redisCmd('GET', `tenant:${s}`);
+      if (!raw) continue;
+      const t = JSON.parse(raw);
+      if (t.slug === idVal || t.email === idVal) { matched = t; break; }
+    }
+    if (!matched) return res.status(404).json({ error: 'No studio found with that email or subdomain.' });
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await redisCmd('SET', `pwreset:${matched.slug}`, JSON.stringify({ code, expiresAt: Date.now() + 15 * 60 * 1000 }));
+    const mailSub = `WeddingClicks Password Reset Code: ${code}`;
+    const mailBody = `Hi ${matched.studioName},\n\nYour 6-digit password reset verification code is: ${code}\n\nThis code expires in 15 minutes. If you did not request a reset, you can safely ignore this email.\n\n— WeddingClicks Platform`;
+    let emailSent = false;
+    try { emailSent = await sendPlatformEmail({ to: matched.email, subject: mailSub, text: mailBody }); } catch (_) {}
+    return res.status(200).json({ ok: true, slug: matched.slug, maskedEmail: matched.email.replace(/(.{2}).*(@.*)/, '$1***$2'), emailSent });
+  }
+
+  if (req.method === 'POST' && qAction === 'tenant_reset_password') {
+    const { slug, code, newPassword } = body || {};
+    const cleanSlug = String(slug || '').trim().toLowerCase();
+    if (!cleanSlug || !code || !newPassword || String(newPassword).length < 4) {
+      return res.status(400).json({ error: 'Studio, 6-digit code, and new password (min 4 chars) are required.' });
+    }
+    const rawReset = await redisCmd('GET', `pwreset:${cleanSlug}`);
+    if (!rawReset) return res.status(400).json({ error: 'Reset code expired or not requested.' });
+    const rec = JSON.parse(rawReset);
+    if (Date.now() > Number(rec.expiresAt || 0) || String(rec.code) !== String(code).trim()) {
+      return res.status(400).json({ error: 'Invalid or expired reset code.' });
+    }
+    const rawT = await redisCmd('GET', `tenant:${cleanSlug}`);
+    if (!rawT) return res.status(404).json({ error: 'Studio not found.' });
+    const t = JSON.parse(rawT);
+    const crypto = require('crypto');
+    t.passwordHash = crypto.createHash('sha256').update(String(newPassword)).digest('hex');
+    await redisCmd('SET', `tenant:${cleanSlug}`, JSON.stringify(t));
+    await redisCmd('DEL', `pwreset:${cleanSlug}`);
+    return res.status(200).json({ ok: true });
+  }
+
+  if (req.method === 'POST' && qAction === 'tenant_delete') {
+    const cleanSlug = String(body?.slug || '').trim().toLowerCase();
+    if (!cleanSlug || cleanSlug === 'nizar-studio') {
+      return res.status(400).json({ error: 'Cannot delete default primary studio.' });
+    }
+    await redisCmd('SREM', 'tenant-slugs', cleanSlug);
+    await redisCmd('DEL', `tenant:${cleanSlug}`);
+    await redisCmd('DEL', `site_customizer:${cleanSlug}`);
+    await redisCmd('DEL', `tenant_data:${cleanSlug}:site_packages`);
+    await redisCmd('DEL', `tenant_data:${cleanSlug}:gallery`);
+    return res.status(200).json({ ok: true, deleted: cleanSlug });
+  }
+
   if (req.method === 'POST' && qAction === 'tenant_update_quota') {
     const { slug, limitGB, plan } = body || {};
     if (!slug) return res.status(400).json({ error: 'Missing slug' });

@@ -861,7 +861,25 @@
         <input type="text" id="liId" placeholder="ali@studio.com or ali-visuals"/>
         <label>Password</label>
         <input type="password" id="liPass" placeholder="Enter your password"/>
-        <button class="btn btn-dark" style="width:100%;margin-top:18px;padding:12px;" onclick="loginTenant()">Sign In to Studio</button>
+        <div style="text-align:right;margin-top:6px;">
+          <a href="#" onclick="toggleForgotBox(true);return false;" style="font-size:0.76rem;color:var(--bronze);font-weight:600;text-decoration:none;">Forgot Password?</a>
+        </div>
+        <button class="btn btn-dark" style="width:100%;margin-top:14px;padding:12px;" onclick="loginTenant()">Sign In to Studio</button>
+
+        <div id="forgotPwBox" style="display:none;margin-top:14px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.84rem;">Reset Password via Email</strong>
+            <button type="button" onclick="toggleForgotBox(false)" style="background:none;border:none;cursor:pointer;color:var(--ink-muted);">✕</button>
+          </div>
+          <input type="text" id="fpId" placeholder="Enter studio email or subdomain" style="margin-bottom:8px;"/>
+          <button type="button" class="btn" style="width:100%;padding:8px;font-size:0.8rem;" onclick="sendPasswordResetCode()">Send 6-Digit Reset Code</button>
+          <div id="fpStep2" style="display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+            <div id="fpMsg" style="font-size:0.74rem;color:#16a34a;margin-bottom:8px;"></div>
+            <input type="text" id="fpCode" placeholder="6-digit code from email" style="margin-bottom:8px;"/>
+            <input type="password" id="fpNewPass" placeholder="New password (min 4 chars)" style="margin-bottom:8px;"/>
+            <button type="button" class="btn btn-dark" style="width:100%;padding:9px;font-size:0.8rem;" onclick="confirmPasswordReset()">Update Password</button>
+          </div>
+        </div>
 
         <div id="activeSessionBox" style="display:none;margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
           <div id="activeSessionTitle" style="font-weight:600;font-size:0.86rem;"></div>
@@ -1194,6 +1212,44 @@
         closeAuthModal();
         openSubCheckout(plan);
       }
+    }
+
+    function toggleForgotBox(show) {
+      const b = document.getElementById('forgotPwBox');
+      if (b) b.style.display = show ? 'block' : 'none';
+      const li = document.getElementById('liId')?.value.trim();
+      if (show && li && document.getElementById('fpId')) document.getElementById('fpId').value = li;
+    }
+
+    let fpResolvedSlug = '';
+    async function sendPasswordResetCode() {
+      const identifier = (document.getElementById('fpId')?.value || '').trim();
+      if (!identifier) return alert('Enter your studio email or subdomain.');
+      const res = await fetch('/api/settings?action=tenant_forgot_password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Could not send reset code.');
+      fpResolvedSlug = data.slug;
+      document.getElementById('fpStep2').style.display = 'block';
+      document.getElementById('fpMsg').textContent = `6-digit code sent to ${data.maskedEmail}. Check your inbox!`;
+    }
+
+    async function confirmPasswordReset() {
+      const code = (document.getElementById('fpCode')?.value || '').trim();
+      const newPassword = document.getElementById('fpNewPass')?.value || '';
+      if (!fpResolvedSlug || !code || newPassword.length < 4) return alert('Enter the 6-digit code and a new password (min 4 chars).');
+      const res = await fetch('/api/settings?action=tenant_reset_password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: fpResolvedSlug, code, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Failed to reset password.');
+      alert('Password updated! You can now sign in with your new password.');
+      toggleForgotBox(false);
     }
 
     async function loginTenant() {

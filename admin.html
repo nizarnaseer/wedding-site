@@ -1573,6 +1573,9 @@
 
       <!-- ══════════════════ SECTION: BOOKINGS ══════════════════ -->
       <section id="section-bookings" class="section-pane">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+          <button type="button" class="btn-sm btn-sm-gold" onclick="sendTestBookingDemo()">+ Send Test Booking (Verify Alerts)</button>
+        </div>
         <div class="split-panel">
           <!-- Left side: Booking list -->
           <div class="split-left">
@@ -5970,6 +5973,7 @@
                 ${Object.values(adminSaasPackagesCache).map(p => `<option value="${p.id}" ${t.plan===p.id?'selected':''}>${p.name} (${p.limitGB} GB)</option>`).join('')}
               </select>
               <a class="btn-sm btn-sm-gold" href="/admin?studio=${encodeURIComponent(t.slug)}">Open Studio Admin</a>
+              ${t.slug !== 'nizar-studio' ? `<button class="btn-sm" style="border-color:rgba(239,68,68,0.45);color:#f87171;" onclick="adminDeleteTenant('${t.slug}')">Delete</button>` : ''}
             </div>
           </div>
         `;
@@ -6022,6 +6026,45 @@
     if (!res.ok) { alert(data.error || 'Failed'); loadAdminSaasData(); return; }
     showToast(`Switched ${slug} to ${data.tenant.planLabel}`);
     loadAdminSaasData();
+  }
+
+  async function adminDeleteTenant(slug) {
+    if (!confirm(`Permanently delete studio "${slug}"? This removes it from the directory.`)) return;
+    const res = await fetch('/api/settings?action=tenant_delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug })
+    });
+    const data = await res.json();
+    if (!res.ok) return alert(data.error || 'Delete failed');
+    showToast(`Deleted studio "${slug}"`);
+    loadAdminSaasData();
+  }
+
+  async function sendTestBookingDemo() {
+    const slug = (new URLSearchParams(window.location.search).get('studio') || 'nizar-studio').trim().toLowerCase();
+    const ref = 'WC-TEST' + Date.now().toString(36).slice(-4).toUpperCase();
+    const res = await fetch('/api/store-booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        bookingId: ref,
+        studioSlug: slug,
+        clientName: 'Test Couple (Demo)',
+        clientEmail: (document.getElementById('web3formsApiKeyInput')?.value || '').trim() || 'demo@weddingclicks.us',
+        clientPhone: (document.getElementById('spPhone')?.value || '').trim() || '0123456789',
+        packageName: 'Full-Day Wedding (Test)',
+        eventDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+        totalAmount: 1800,
+        depositAmount: 300,
+        location: 'Kuala Lumpur',
+        notes: '1-Click Test Booking from Admin',
+        notify: true
+      })
+    });
+    if (!res.ok) return alert('Test booking failed.');
+    showToast(`Test booking ${ref} created & alerts sent!`);
+    if (typeof loadBookings === 'function') loadBookings();
   }
 
   function generateAiStudioCopy() {
